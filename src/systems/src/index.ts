@@ -47,6 +47,7 @@ export { wfrpDefinition };
 export * from './coc/index.ts';
 export * from './eote/index.ts';
 export * from './fate/index.ts';
+export * from './generic/index.ts';
 export * from './risus/index.ts';
 export * from './wfrp/index.ts';
 

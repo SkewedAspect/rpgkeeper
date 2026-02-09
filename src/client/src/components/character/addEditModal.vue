@@ -83,6 +83,25 @@
                                 </BFormGroup>
                             </BCol>
                         </BFormRow>
+
+                        <!-- Generic template picker -->
+                        <BFormRow v-if="isNew && char.system === 'generic'">
+                            <BCol>
+                                <BFormGroup
+                                    id="char-template-group"
+                                    description="Choose a template to start with, or leave blank for a blank sheet."
+                                    label="Template"
+                                    label-for="char-template"
+                                >
+                                    <BFormSelect
+                                        id="char-template"
+                                        v-model="selectedTemplateId"
+                                        :options="templateOptions"
+                                    />
+                                </BFormGroup>
+                            </BCol>
+                        </BFormRow>
+
                         <BFormRow>
                             <BCol class="flex-grow-0 flex-shrink-0 w-auto" style="min-width: 5rem;">
                                 <BFormGroup
@@ -201,18 +220,28 @@
 
 <script lang="ts" setup>
     import { get } from 'lodash';
-    import { computed, ref, useTemplateRef } from 'vue';
+    import { computed, ref, useTemplateRef, watch } from 'vue';
     import { useVuelidate } from '@vuelidate/core';
     import { maxLength, minLength, required } from '@vuelidate/validators';
 
     // Interfaces
-    import type { Character } from '@rpgk/core';
+    import type { Character, Supplement } from '@rpgk/core';
+    import {
+        type GenericSystemDetails,
+        type GenericTemplateData,
+        GenericTemplateDataSchema,
+        type StatDefinition,
+        zeroValue,
+    } from '@rpgk/systems';
 
     // Managers
     import systemsMan from '../../lib/managers/systems';
 
     // Stores
     import { useSystemStore } from '../../lib/resource-access/stores/systems';
+
+    // Resource Access
+    import suppRA from '../../lib/resource-access/supplement';
 
     // Utils
     import dropboxUtil from '../../lib/utils/dropbox';
@@ -228,8 +257,10 @@
     // Types
     //------------------------------------------------------------------------------------------------------------------
 
-    // Using `any` for generic character handling - the details vary by system
-    type NewChar = Omit<Character<any>, 'details' | 'accountID' | 'noteID' | 'created' | 'updated'>;
+    // Using `any` for generic character handling - the details vary by system.
+    // details is optional — included when a generic template is selected.
+    type NewChar = Omit<Character<any>, 'details' | 'accountID' | 'noteID' | 'created' | 'updated'>
+        & { details ?: object };
 
     //------------------------------------------------------------------------------------------------------------------
     // Component Definition
@@ -262,6 +293,10 @@
 
     const innerModal = useTemplateRef<InstanceType<typeof BModal>>('innerModal');
 
+    // Generic template selection
+    const genericTemplates = ref<Supplement[]>([]);
+    const selectedTemplateId = ref<string>('');
+
     //------------------------------------------------------------------------------------------------------------------
     // Computed
     //------------------------------------------------------------------------------------------------------------------
@@ -285,6 +320,28 @@
             { id: '', name: 'Please select a system...', disabled: true },
             ...systemOptions,
         ];
+    });
+
+    const templateOptions = computed(() =>
+    {
+        return [
+            { value: '', text: 'Blank (no template)' },
+            ...genericTemplates.value.map((tmpl) => ({ value: tmpl.id ?? '', text: tmpl.name })),
+        ];
+    });
+
+    // Load generic templates when the system is set to 'generic'
+    watch(() => char.value.system, async(newSystem) =>
+    {
+        if(newSystem === 'generic' && isNew.value)
+        {
+            genericTemplates.value = await suppRA.list('generic', 'template');
+        }
+        else
+        {
+            genericTemplates.value = [];
+            selectedTemplateId.value = '';
+        }
     });
 
     //------------------------------------------------------------------------------------------------------------------
@@ -329,6 +386,7 @@
     function show(selectedChar : Character) : void
     {
         v$.value.$reset();
+        selectedTemplateId.value = '';
 
         // Destructure just the properties we want
         const { id, name, portrait, thumbnail, color, campaign, description, system } = selectedChar;
@@ -359,13 +417,61 @@
         emit('hidden');
     }
 
+    function buildGenericDetails() : GenericSystemDetails | undefined
+    {
+        if(char.value.system !== 'generic' || !selectedTemplateId.value) { return undefined; }
+
+        const template = genericTemplates.value.find((tmpl) => tmpl.id === selectedTemplateId.value);
+        if(!template) { return undefined; }
+
+        // Validate the template data before trusting it
+        const parsed = GenericTemplateDataSchema.safeParse(template);
+        if(!parsed.success)
+        {
+            console.error('Invalid generic template data:', parsed.error);
+            return undefined;
+        }
+
+        const templateData = parsed.data as GenericTemplateData;
+
+        // Build default values from stat configs
+        const values : Record<string, unknown> = {};
+        for(const stat of templateData.stats as StatDefinition[])
+        {
+            const config = stat.config as Record<string, unknown>;
+            if(config.default !== undefined)
+            {
+                values[stat.id] = config.default;
+            }
+            else
+            {
+                values[stat.id] = zeroValue(stat.type);
+            }
+        }
+
+        return {
+            stats: templateData.stats,
+            layout: templateData.layout,
+            values,
+        };
+    }
+
     function onSave(bvModalEvent : { preventDefault : () => void }) : void
     {
         v$.value.$touch();
 
         if(v$.value.$errors.length === 0)
         {
-            emit('save', char.value);
+            const charData : NewChar = { ...char.value };
+
+            // If this is a new generic character with a template, include the details
+            const genericDetails = buildGenericDetails();
+            if(genericDetails)
+            {
+                charData.details = genericDetails;
+            }
+
+            emit('save', charData);
         }
         else
         {
