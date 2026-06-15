@@ -49,6 +49,7 @@
     "rpgdicejs": "^2.0.3",
     "socket.io": "^4.8.3",
     "trivialperms": "^2.0.0",
+    "vuedraggable": "^4.1.0",
     "zod": "^4.3.6",
     "zod-validation-error": "^5.0.0"
   },

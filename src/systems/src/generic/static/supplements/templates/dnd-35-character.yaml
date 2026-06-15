@@ -1,0 +1,1067 @@
+id: generic-template-dnd-35-character
+name: "D&D 3.5 Character"
+stats:
+  # Character Info
+  - id: class
+    name: Class
+    type: string
+    config: {}
+    display:
+      widget: string
+  - id: level
+    name: Level
+    type: number
+    config:
+      min: 1
+      default: 1
+    display:
+      widget: number
+  - id: race
+    name: Race
+    type: string
+    config: {}
+    display:
+      widget: string
+  - id: alignment
+    name: Alignment
+    type: choice
+    config:
+      options:
+        - Lawful Good
+        - Neutral Good
+        - Chaotic Good
+        - Lawful Neutral
+        - True Neutral
+        - Chaotic Neutral
+        - Lawful Evil
+        - Neutral Evil
+        - Chaotic Evil
+      default: True Neutral
+    display:
+      widget: choice
+  - id: deity
+    name: Deity
+    type: string
+    config: {}
+    display:
+      widget: string
+  - id: size
+    name: Size
+    type: choice
+    config:
+      options:
+        - Fine
+        - Diminutive
+        - Tiny
+        - Small
+        - Medium
+        - Large
+        - Huge
+        - Gargantuan
+        - Colossal
+      default: Medium
+    display:
+      widget: choice
+  - id: xp
+    name: XP
+    type: number
+    config:
+      min: 0
+      default: 0
+    display:
+      widget: number
+  - id: speed
+    name: Speed
+    type: number
+    config:
+      min: 0
+      default: 30
+    display:
+      widget: number
+  # Ability Scores — interleaved score + modifier so the 4-column grid reads score|mod|score|mod per row
+  - id: strength
+    name: Strength
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: str-modifier
+    name: STR Modifier
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: dexterity
+    name: Dexterity
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: dex-modifier
+    name: DEX Modifier
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: constitution
+    name: Constitution
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: con-modifier
+    name: CON Modifier
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: intelligence
+    name: Intelligence
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: int-modifier
+    name: INT Modifier
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: wisdom
+    name: Wisdom
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: wis-modifier
+    name: WIS Modifier
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: charisma
+    name: Charisma
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: cha-modifier
+    name: CHA Modifier
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  # Combat
+  # min: -10 because 3.5 characters are dying (not dead) from 0 to -9, dead at -10
+  - id: hit-points
+    name: Hit Points
+    type: pool
+    config:
+      min: -10
+      default:
+        current: 8
+        max: 8
+    display:
+      widget: pool
+  - id: armor-class
+    name: Armor Class
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: touch-ac
+    name: Touch AC
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: flat-footed-ac
+    name: Flat-Footed AC
+    type: number
+    config:
+      default: 10
+    display:
+      widget: number
+  - id: initiative
+    name: Initiative
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: base-attack-bonus
+    name: Base Attack Bonus
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: grapple
+    name: Grapple
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  # Saving Throws
+  - id: fortitude
+    name: Fortitude
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: reflex
+    name: Reflex
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: will
+    name: Will
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  # Skills — PHB list, alphabetical, total-modifier semantics (no computed stats yet)
+  - id: appraise
+    name: Appraise
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: balance
+    name: Balance
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: bluff
+    name: Bluff
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: climb
+    name: Climb
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: concentration
+    name: Concentration
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: craft
+    name: Craft
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: decipher-script
+    name: Decipher Script
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: diplomacy
+    name: Diplomacy
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: disable-device
+    name: Disable Device
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: disguise
+    name: Disguise
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: escape-artist
+    name: Escape Artist
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: forgery
+    name: Forgery
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: gather-information
+    name: Gather Information
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: handle-animal
+    name: Handle Animal
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: heal
+    name: Heal
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: hide
+    name: Hide
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: intimidate
+    name: Intimidate
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: jump
+    name: Jump
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: knowledge
+    name: Knowledge
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: listen
+    name: Listen
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: move-silently
+    name: Move Silently
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: open-lock
+    name: Open Lock
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: perform
+    name: Perform
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: profession
+    name: Profession
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: ride
+    name: Ride
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: search
+    name: Search
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: sense-motive
+    name: Sense Motive
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: sleight-of-hand
+    name: Sleight of Hand
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: spellcraft
+    name: Spellcraft
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: spot
+    name: Spot
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: survival
+    name: Survival
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: swim
+    name: Swim
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: tumble
+    name: Tumble
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: use-magic-device
+    name: Use Magic Device
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  - id: use-rope
+    name: Use Rope
+    type: number
+    config:
+      default: 0
+    display:
+      widget: number
+  # Weapons — list of block items with per-weapon extra props
+  - id: weapons
+    name: Weapons
+    type: list
+    config:
+      itemType:
+        id: weapon
+        name: Weapon
+        type: block
+        config:
+          extraProps:
+            - id: attack-bonus
+              name: Attack Bonus
+              type: number
+              config: {}
+              display:
+                widget: number
+            - id: damage
+              name: Damage
+              type: string
+              config: {}
+              display:
+                widget: string
+            - id: critical
+              name: Critical
+              type: string
+              config: {}
+              display:
+                widget: string
+            - id: range
+              name: Range
+              type: string
+              config: {}
+              display:
+                widget: string
+            - id: weapon-type
+              name: Type
+              type: string
+              config: {}
+              display:
+                widget: string
+        display:
+          widget: block
+    display:
+      widget: list
+  # Feats
+  - id: feats
+    name: Feats
+    type: list
+    config:
+      itemType:
+        id: feat
+        name: Feat
+        type: block
+        config: {}
+        display:
+          widget: block
+    display:
+      widget: list
+  # Special Abilities
+  - id: special-abilities
+    name: Special Abilities
+    type: list
+    config:
+      itemType:
+        id: special-ability
+        name: Special Ability
+        type: block
+        config: {}
+        display:
+          widget: block
+    display:
+      widget: list
+  # Spell Slots — pool per level (current = remaining today, max = slots/day)
+  - id: level-0-slots
+    name: Level 0
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-1-slots
+    name: Level 1
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-2-slots
+    name: Level 2
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-3-slots
+    name: Level 3
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-4-slots
+    name: Level 4
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-5-slots
+    name: Level 5
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-6-slots
+    name: Level 6
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-7-slots
+    name: Level 7
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-8-slots
+    name: Level 8
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  - id: level-9-slots
+    name: Level 9
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 0
+        max: 0
+    display:
+      widget: pool
+  # Spells — list of block with spell-level + school extra props
+  - id: spells
+    name: Spells
+    type: list
+    config:
+      itemType:
+        id: spell
+        name: Spell
+        type: block
+        config:
+          extraProps:
+            - id: spell-level
+              name: Spell Level
+              type: number
+              config:
+                min: 0
+              display:
+                widget: number
+            - id: school
+              name: School
+              type: string
+              config: {}
+              display:
+                widget: string
+        display:
+          widget: block
+    display:
+      widget: list
+  # Equipment
+  - id: equipment
+    name: Equipment
+    type: list
+    config:
+      itemType:
+        id: item
+        name: Item
+        type: block
+        config: {}
+        display:
+          widget: block
+    display:
+      widget: list
+  # Money
+  - id: gold
+    name: Gold
+    type: number
+    config:
+      min: 0
+      default: 0
+    display:
+      widget: number
+  - id: silver
+    name: Silver
+    type: number
+    config:
+      min: 0
+      default: 0
+    display:
+      widget: number
+  - id: copper
+    name: Copper
+    type: number
+    config:
+      min: 0
+      default: 0
+    display:
+      widget: number
+  # Languages & Notes
+  - id: languages
+    name: Languages
+    type: string
+    config: {}
+    display:
+      widget: string
+  - id: notes
+    name: Notes
+    type: string
+    config: {}
+    display:
+      widget: string
+layout:
+  # Row 1: full-width Character section
+  - type: group
+    nodeID: c2b98ada-7776-45d9-8d53-ed369678baee
+    label: Character
+    children:
+      - type: grid
+        nodeID: deb81013-cf89-4af6-83c9-d6abce6c9e25
+        columns: 3
+        children:
+          - type: stat
+            nodeID: fe95d03a-a015-41b5-9c2f-7ffecad0becf
+            statID: class
+          - type: stat
+            nodeID: e335497d-29df-45d8-bc3b-07be2543db35
+            statID: level
+          - type: stat
+            nodeID: 4afbadfc-61e8-484f-b46a-72823690b8dc
+            statID: race
+          - type: stat
+            nodeID: dd0aedfd-f846-471d-97a9-eb9298019d45
+            statID: alignment
+          - type: stat
+            nodeID: d286bf7d-1b9a-419b-a970-b63bebb23cd8
+            statID: deity
+          - type: stat
+            nodeID: 2d1678cc-c115-4882-97d6-1f525607ab2f
+            statID: size
+          - type: stat
+            nodeID: 0a875a29-606f-495a-81ec-c3759f616f91
+            statID: xp
+          - type: stat
+            nodeID: 5b4b8be6-f296-46eb-9b46-2fbc2458c378
+            statID: speed
+  # Body: two flowing columns to avoid inter-row gaps — sections stack down each column
+  - type: row
+    nodeID: 1e0b8e81-d1d7-4721-9b67-54e96e410654
+    children:
+      - type: column
+        nodeID: a6572017-a3d6-41fc-a2ec-bdb72a4f802e
+        width: 6
+        children:
+          - type: group
+            nodeID: 48294d92-2c12-45e6-8445-7d32773cf895
+            label: Abilities
+            children:
+              - type: grid
+                nodeID: d8f5a7f9-daef-4c94-9de4-0f3699169067
+                columns: 4
+                children:
+                  - type: stat
+                    nodeID: 9bf2956b-a009-4687-92e3-937aba7b3a9e
+                    statID: strength
+                  - type: stat
+                    nodeID: 40edda32-6b09-4de4-9f82-1b0a210315a5
+                    statID: str-modifier
+                  - type: stat
+                    nodeID: 7bf25fc1-7de8-421d-90d9-43856febe30e
+                    statID: dexterity
+                  - type: stat
+                    nodeID: 1c17ce4b-ad91-432f-8b6e-3b9c57ab0b1c
+                    statID: dex-modifier
+                  - type: stat
+                    nodeID: 8a0aa985-f982-43d5-9e5e-95918fef7601
+                    statID: constitution
+                  - type: stat
+                    nodeID: 1241aaef-9240-453b-b399-f9b27a6262d0
+                    statID: con-modifier
+                  - type: stat
+                    nodeID: 64ae2529-f761-46dc-8377-cdca28d24276
+                    statID: intelligence
+                  - type: stat
+                    nodeID: 9306f35a-5bfe-48ff-9f9c-4532c934e1ad
+                    statID: int-modifier
+                  - type: stat
+                    nodeID: a72e9e79-ae2c-4ae1-a9fe-5c3e4fb44a16
+                    statID: wisdom
+                  - type: stat
+                    nodeID: a1e405a8-41ad-4a0d-a546-1896ab2d0ea2
+                    statID: wis-modifier
+                  - type: stat
+                    nodeID: 0d168c80-4fb5-4d99-97f9-1db7540ddc24
+                    statID: charisma
+                  - type: stat
+                    nodeID: 8d6e53b2-6d04-4f6e-bc43-39defbf15cbf
+                    statID: cha-modifier
+          - type: group
+            nodeID: c58f17a8-f768-4cdf-a564-c084aea06ba5
+            label: Saving Throws
+            children:
+              - type: grid
+                nodeID: 0bef86c6-d03e-470d-bf55-c026fbc3e217
+                columns: 3
+                children:
+                  - type: stat
+                    nodeID: 5dea43cb-32fe-4572-aeb4-36de490fda6d
+                    statID: fortitude
+                  - type: stat
+                    nodeID: cc05631f-3485-4e9c-92b9-b6fc95730767
+                    statID: reflex
+                  - type: stat
+                    nodeID: 09611644-28f5-484a-b09e-4429a47029be
+                    statID: will
+          - type: group
+            nodeID: 6b70e8c0-f523-402b-afe9-f2d8e1e5ea64
+            label: Combat
+            children:
+              - type: stat
+                nodeID: 0d1d7cca-6918-487a-8723-55ab2a761821
+                statID: hit-points
+              - type: stat
+                nodeID: 744d2a05-f43c-42bd-8190-e7d7e2a17ba4
+                statID: armor-class
+              - type: stat
+                nodeID: 42292f85-097c-4c26-80e7-777ed1c9b241
+                statID: touch-ac
+              - type: stat
+                nodeID: 2a525c4c-408f-48fe-bf84-4dcf508adce5
+                statID: flat-footed-ac
+              - type: stat
+                nodeID: 3d07906a-1068-4e84-8a98-b67bf1ca318d
+                statID: initiative
+              - type: stat
+                nodeID: 1db1ac6c-67a8-4a44-9be9-82eeed8467f3
+                statID: base-attack-bonus
+              - type: stat
+                nodeID: 5f43437e-05ce-4ac5-8efe-d61f37eaebee
+                statID: grapple
+          - type: group
+            nodeID: 5ca70a1a-875e-4b9c-bb75-a78230fa0f7a
+            label: Skills
+            children:
+              - type: grid
+                nodeID: d72e0428-6f18-47b7-b01e-68a740ac32a1
+                columns: 3
+                children:
+                  - type: stat
+                    nodeID: 4c2e6abe-bdbe-492e-a617-1dd6f7d203e5
+                    statID: appraise
+                  - type: stat
+                    nodeID: d0e68179-03dd-4ac1-83e2-8f50ec446852
+                    statID: balance
+                  - type: stat
+                    nodeID: 0a0e5456-4dd5-4cd4-b700-9b0328c1fa0c
+                    statID: bluff
+                  - type: stat
+                    nodeID: 85760172-db4d-471c-83ba-e45a652e92bd
+                    statID: climb
+                  - type: stat
+                    nodeID: 6ca97e5d-7c90-4166-9ed2-8b945951510b
+                    statID: concentration
+                  - type: stat
+                    nodeID: c79472d0-f21e-4aee-a833-cc113c2eb5e3
+                    statID: craft
+                  - type: stat
+                    nodeID: bb15c07b-5fce-4d73-8466-a825e7639632
+                    statID: decipher-script
+                  - type: stat
+                    nodeID: 57009a19-3131-4675-a814-095dc460c6b5
+                    statID: diplomacy
+                  - type: stat
+                    nodeID: 0ef7eb33-a925-4fe7-95ab-245c8f736c95
+                    statID: disable-device
+                  - type: stat
+                    nodeID: 7025c5f4-14a4-4166-9d18-1b88a6b23753
+                    statID: disguise
+                  - type: stat
+                    nodeID: 41c77d02-3892-46be-bda2-ca82ef103e00
+                    statID: escape-artist
+                  - type: stat
+                    nodeID: d9e356e4-37da-4ec8-9e0f-63d14167221a
+                    statID: forgery
+                  - type: stat
+                    nodeID: ba182768-3c20-4bc9-b812-2ddbe50fe09d
+                    statID: gather-information
+                  - type: stat
+                    nodeID: 3dfd827f-78b4-4d8e-95c6-7ca282852992
+                    statID: handle-animal
+                  - type: stat
+                    nodeID: 263d5165-82b2-4be0-a477-dfc42a15df2f
+                    statID: heal
+                  - type: stat
+                    nodeID: bb328c23-e72b-4213-ba96-02e057aba5fe
+                    statID: hide
+                  - type: stat
+                    nodeID: 2f95a6dc-da84-40a2-9f36-98e9a391731d
+                    statID: intimidate
+                  - type: stat
+                    nodeID: 6ed8b428-6cce-42ae-a589-2db64b4f2b2b
+                    statID: jump
+                  - type: stat
+                    nodeID: 67615324-51b2-4ca1-bead-0d59a63e3764
+                    statID: knowledge
+                  - type: stat
+                    nodeID: c663e2eb-5f52-4fea-848c-5ad8de29109a
+                    statID: listen
+                  - type: stat
+                    nodeID: 21743085-f31d-43ce-af53-bdd11d24e11a
+                    statID: move-silently
+                  - type: stat
+                    nodeID: 2ce98407-3f3d-479c-af27-b62cc6f8bf37
+                    statID: open-lock
+                  - type: stat
+                    nodeID: 76fdc1dc-e951-497b-aaf5-0a6eb8defdfe
+                    statID: perform
+                  - type: stat
+                    nodeID: e297727f-f223-45b2-a146-70958e4f2800
+                    statID: profession
+                  - type: stat
+                    nodeID: 2d738939-bb8d-4cb4-ac59-465b68fd8462
+                    statID: ride
+                  - type: stat
+                    nodeID: 4cfdeca4-53d5-44fd-9a1f-ce46dfcb77fc
+                    statID: search
+                  - type: stat
+                    nodeID: 07116a12-0d29-4a84-b754-c5f23b25e6ef
+                    statID: sense-motive
+                  - type: stat
+                    nodeID: a40b8d2c-d095-4f1c-b385-6e92c8a9a977
+                    statID: sleight-of-hand
+                  - type: stat
+                    nodeID: 93da73f4-716e-4ec3-bf4a-db4c8e2cc4c8
+                    statID: spellcraft
+                  - type: stat
+                    nodeID: e52ec78c-8d2e-4b23-a624-49bc49a6138a
+                    statID: spot
+                  - type: stat
+                    nodeID: 1cc28cfa-2f26-4c53-a103-e79dcb654322
+                    statID: survival
+                  - type: stat
+                    nodeID: db3337c6-7855-441a-9f8a-38d8014b9d55
+                    statID: swim
+                  - type: stat
+                    nodeID: f5aa8926-2e3d-4628-a89c-e49d84995c86
+                    statID: tumble
+                  - type: stat
+                    nodeID: 3fce43d5-4977-4a7a-94aa-4383ba00a6f7
+                    statID: use-magic-device
+                  - type: stat
+                    nodeID: b0ddecf4-5987-41d0-84f5-4cc0808965b5
+                    statID: use-rope
+      - type: column
+        nodeID: 399c4640-fe5f-4dc7-a81e-baaf4985a9a9
+        width: 6
+        children:
+          - type: stat
+            nodeID: 32c2db4b-51c9-4df2-b3ca-ffaed64bbb4e
+            statID: weapons
+          - type: stat
+            nodeID: b5a7b0e5-0cca-4d3a-aa51-a30d303d79f5
+            statID: feats
+          - type: stat
+            nodeID: cbf89d23-8018-4cf0-a2f4-45995fbbf12a
+            statID: special-abilities
+          - type: group
+            nodeID: 1f147f0d-c01e-4659-83e8-cb3bb0e9fcdb
+            label: Spell Slots
+            children:
+              - type: grid
+                nodeID: 7832e487-c877-4d64-bd50-99b4e53b27ad
+                columns: 5
+                children:
+                  - type: stat
+                    nodeID: 1b65b605-fbdd-4566-9754-106b6c7f923e
+                    statID: level-0-slots
+                  - type: stat
+                    nodeID: 9cecc2d9-6b3f-4c04-929f-4c50e57bffb2
+                    statID: level-1-slots
+                  - type: stat
+                    nodeID: 1081da35-aac5-4489-b00e-8d327772a182
+                    statID: level-2-slots
+                  - type: stat
+                    nodeID: 7acbaddf-169d-4af6-b42d-34d9925d4c19
+                    statID: level-3-slots
+                  - type: stat
+                    nodeID: bb3c49cc-923d-4b70-8b8f-e27eb5e0b09a
+                    statID: level-4-slots
+                  - type: stat
+                    nodeID: 906e725b-9037-4c0f-9778-ef7a8305ab41
+                    statID: level-5-slots
+                  - type: stat
+                    nodeID: 9cdaccf8-43e7-4429-9db4-3521dc6d62a9
+                    statID: level-6-slots
+                  - type: stat
+                    nodeID: c890d9ea-3e66-4f78-b233-ae7e032502b0
+                    statID: level-7-slots
+                  - type: stat
+                    nodeID: c75ff6d5-8043-44b0-8194-da5cd328ad25
+                    statID: level-8-slots
+                  - type: stat
+                    nodeID: a2e9a031-7762-4028-82f4-e73224477276
+                    statID: level-9-slots
+          - type: stat
+            nodeID: ee1cea41-db05-4412-ad57-3de9105ffe58
+            statID: spells
+          - type: stat
+            nodeID: 8978c975-d032-4c18-af46-0eb09771b118
+            statID: equipment
+          - type: group
+            nodeID: 25d6e51b-0ae1-436a-a27e-0f630e2ae20a
+            label: Money
+            children:
+              - type: grid
+                nodeID: 02a7e75f-e54f-4d69-83cf-d0165565ae84
+                columns: 3
+                children:
+                  - type: stat
+                    nodeID: c497fbe8-ea0e-4645-83fc-92b8b71311ad
+                    statID: gold
+                  - type: stat
+                    nodeID: 74a2a2e9-81a1-4343-a528-fb0bcbebae56
+                    statID: silver
+                  - type: stat
+                    nodeID: a05a10a7-be43-4191-93ae-cfc73bfad773
+                    statID: copper
+  # Full-width Languages & Notes footer
+  - type: group
+    nodeID: 3c286d2a-1fef-44d6-8106-e54e6e887d77
+    label: Languages & Notes
+    children:
+      - type: stat
+        nodeID: ad61e6e4-3370-4961-b267-a019d20a546a
+        statID: languages
+      - type: stat
+        nodeID: 27596dac-7173-4f8b-b8ab-a5bc1bff4e2d
+        statID: notes

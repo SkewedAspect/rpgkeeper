@@ -37,7 +37,7 @@
     <div
         v-else-if="node.type === 'grid'"
         class="layout-grid"
-        :style="{ display: 'grid', gridTemplateColumns: `repeat(${ node.columns }, 1fr)`, gap: '0.5rem' }"
+        :style="{ display: 'grid', gridTemplateColumns: `repeat(${ node.columns }, minmax(0, 1fr))`, gap: '0.5rem' }"
     >
         <LayoutRenderer
             v-for="(child, index) in node.children"
@@ -67,11 +67,11 @@
 
     <!-- Stat: leaf node, delegates to StatRenderer -->
     <StatRenderer
-        v-else-if="node.type === 'stat' && statDef && statId"
+        v-else-if="node.type === 'stat' && statDef && statID"
         :stat="statDef"
-        :model-value="values[statId]"
+        :model-value="values[statID]"
         :readonly="readonly"
-        @update:model-value="onUpdateValue(statId, $event)"
+        @update:model-value="onUpdateValue(statID, $event)"
     />
 </template>
 
@@ -85,6 +85,13 @@
     .layout-column {
         min-width: 0;
     }
+
+    .layout-grid {
+        :deep(.form-control),
+        :deep(.form-select) {
+            min-width: 0;
+        }
+    }
 </style>
 
 <!--------------------------------------------------------------------------------------------------------------------->
@@ -93,7 +100,7 @@
     import { computed } from 'vue';
 
     // Interfaces
-    import type { LayoutNode, StatDefinition, StatRef } from '../../models.ts';
+    import type { LayoutNode, StatDefinition } from '../../models.ts';
 
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
@@ -111,11 +118,10 @@
         readonly : boolean;
     }
 
-    // eslint-disable-next-line @typescript-eslint/prefer-function-type
-    interface Events { (e : 'update:value', statId : string, value : unknown) : void }
-
     const props = defineProps<Props>();
-    const emit = defineEmits<Events>();
+    const emit = defineEmits<{
+        'update:value' : [ statID : string, value : unknown ]
+    }>();
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed
@@ -126,14 +132,14 @@
         return new Map(props.stats.map((stat) => [ stat.id, stat ]));
     });
 
-    const statId = computed<string | undefined>(() =>
+    const statID = computed<string | undefined>(() =>
     {
-        return props.node.type === 'stat' ? (props.node as StatRef).id : undefined;
+        return props.node.type === 'stat' ? props.node.statID : undefined;
     });
 
     const statDef = computed<StatDefinition | undefined>(() =>
     {
-        return statId.value ? statsMap.value.get(statId.value) : undefined;
+        return statID.value ? statsMap.value.get(statID.value) : undefined;
     });
 
     //------------------------------------------------------------------------------------------------------------------

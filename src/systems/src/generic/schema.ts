@@ -25,6 +25,7 @@ export const BooleanConfigSchema = z.object({
 
 export const PoolConfigSchema = z.object({
     min: z.number().optional(),
+    overflow: z.boolean().optional(),
     default: z.object({
         current: z.number(),
         max: z.number(),
@@ -86,7 +87,18 @@ const choiceStatBranch = z.object({
     display: DisplayConfigSchema,
 });
 
-// Block extraProps cannot themselves be blocks (no recursion). "Flat" excludes block and list.
+export const BlankConfigSchema = z.object({});
+
+const blankStatBranch = z.object({
+    id: z.string(),
+    name: z.string(),
+    type: z.literal('blank'),
+    config: BlankConfigSchema,
+    display: DisplayConfigSchema,
+});
+
+// Block extraProps cannot themselves be blocks (no recursion). "Flat" excludes block, list, and blank — a spacer
+// has no meaning as a block property.
 const FlatStatDefinitionSchema = z.discriminatedUnion('type', [
     numberStatBranch, stringStatBranch, booleanStatBranch, poolStatBranch, choiceStatBranch,
 ]);
@@ -111,6 +123,7 @@ export const StatDefinitionSchema : z.ZodType = z.discriminatedUnion('type', [
     booleanStatBranch,
     poolStatBranch,
     choiceStatBranch,
+    blankStatBranch,
     z.object({
         id: z.string(),
         name: z.string(),
@@ -134,7 +147,8 @@ export const StatDefinitionSchema : z.ZodType = z.discriminatedUnion('type', [
 // Define leaf schema first (no children, no forward reference)
 export const StatRefSchema = z.object({
     type: z.literal('stat'),
-    id: z.string(),
+    nodeID: z.string(),
+    statID: z.string(),
 });
 
 // LayoutNodeSchema is recursive: container nodes have children that are layout nodes. Same z.lazy() pattern.
@@ -151,17 +165,20 @@ const LayoutNodeSchema : z.ZodType = z.lazy(() => z.discriminatedUnion('type', [
 
 export const LayoutRowSchema = z.object({
     type: z.literal('row'),
+    nodeID: z.string(),
     children: z.array(LayoutNodeSchema),
 });
 
 export const LayoutColumnSchema = z.object({
     type: z.literal('column'),
+    nodeID: z.string(),
     width: z.number(),
     children: z.array(LayoutNodeSchema),
 });
 
 export const LayoutGridSchema = z.object({
     type: z.literal('grid'),
+    nodeID: z.string(),
     columns: z.number()
         .int()
         .min(1),
@@ -170,6 +187,7 @@ export const LayoutGridSchema = z.object({
 
 export const StatGroupSchema = z.object({
     type: z.literal('group'),
+    nodeID: z.string(),
     label: z.string(),
     children: z.array(LayoutNodeSchema),
 });
@@ -184,6 +202,7 @@ export const GenericDetailsSchema = z.object({
     stats: z.array(StatDefinitionSchema),
     layout: z.array(LayoutNodeSchema),
     values: z.record(z.string(), z.unknown()),
+    templateID: z.string().optional(),
 });
 
 export const GenericTemplateDataSchema = z.object({

@@ -3,7 +3,7 @@
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
-    <BContainer v-if="char" id="coc-character" fluid>
+    <div v-if="char" id="coc-character">
         <div class="d-flex gap-2 bio-row">
             <PortraitCard class="d-none d-lg-block" :src="char.portrait" size="lg" />
             <div class="d-flex gap-2 flex-column flex-fill">
@@ -50,15 +50,13 @@
                 @save="onSave"
             />
         </div>
-    </BContainer>
+    </div>
 </template>
 
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <style lang="scss">
     #coc-character {
-        max-width: 1200px;
-
         @media screen and (max-width: 600px)
         {
             padding: 0 !important;

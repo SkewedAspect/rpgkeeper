@@ -3,7 +3,7 @@
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
-    <div id="eote-character" class="container-fluid" :class="`${ char.system }-system`">
+    <div id="eote-character" :class="`${ char.system }-system`">
         <div class="d-flex">
             <Portrait class="me-1 d-none d-lg-block" :src="char.portrait" size="lg" />
             <div class="d-flex flex-column w-50">

@@ -3,7 +3,7 @@
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
-    <BContainer v-if="char" id="wfrp-character" fluid>
+    <div v-if="char" id="wfrp-character">
         <div class="d-flex">
             <CharPortrait class="me-1 d-none d-lg-block" :src="char.portrait" size="lg" />
             <BioBlock class="me-1 ms-1 w-50" :readonly="!isAuthorized" />
@@ -12,7 +12,7 @@
             <StatsBlock class="w-50 me-1" :readonly="!isAuthorized" @save="onSave" />
             <SkillsBlock class="w-50 me-1" :readonly="!isAuthorized" @save="onSave" />
         </div>
-    </BContainer>
+    </div>
 </template>
 
 <!--------------------------------------------------------------------------------------------------------------------->

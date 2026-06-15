@@ -2,7 +2,39 @@
 // Generic Client Module
 //----------------------------------------------------------------------------------------------------------------------
 
+// Types
+import type { SystemClientDef } from '../../clientTypes.ts';
+
 // Components
-export { GenericCharacter } from './components/index.ts';
+import { GenericCharacter, GenericSchemaEditor } from './components/index.ts';
+
+//----------------------------------------------------------------------------------------------------------------------
+// Client Definition
+//----------------------------------------------------------------------------------------------------------------------
+
+export const genericClient : SystemClientDef = {
+    views: [
+        { id: 'sheet', title: 'Character', icon: 'file-user', component: GenericCharacter },
+        {
+            id: 'layout',
+            title: 'Layout Editor',
+            icon: 'drafting-compass',
+            component: GenericSchemaEditor,
+            width: 'fluid',
+        },
+    ],
+};
+
+//----------------------------------------------------------------------------------------------------------------------
+// Components
+//----------------------------------------------------------------------------------------------------------------------
+
+export { GenericCharacter, GenericSchemaEditor } from './components/index.ts';
+
+//----------------------------------------------------------------------------------------------------------------------
+// Utils
+//----------------------------------------------------------------------------------------------------------------------
+
+export { createDetailsFromTemplate } from './templateUtils.ts';
 
 //----------------------------------------------------------------------------------------------------------------------

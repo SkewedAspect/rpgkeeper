@@ -1,0 +1,85 @@
+id: generic-template-narrative-rules-light
+name: "Narrative / Rules-Light"
+stats:
+  - id: concept
+    name: High Concept
+    type: string
+    config: {}
+    display:
+      widget: string
+  - id: trouble
+    name: Trouble
+    type: string
+    config: {}
+    display:
+      widget: string
+  - id: stress
+    name: Stress
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 3
+        max: 3
+    display:
+      widget: pool
+  - id: stunts
+    name: Stunts
+    type: list
+    config:
+      itemType:
+        id: stunt
+        name: Stunt
+        type: block
+        config: {}
+        display:
+          widget: block
+    display:
+      widget: list
+  - id: refresh
+    name: Refresh
+    type: number
+    config:
+      min: 0
+      default: 3
+    display:
+      widget: number
+layout:
+  - type: row
+    nodeID: 1c8044ff-1e0e-40f3-b33a-5d3fe57a4c14
+    children:
+      - type: column
+        nodeID: 7b1c9559-2a09-4fbe-81e8-e95cbbc5d88a
+        width: 1
+        children:
+          - type: group
+            nodeID: d6136e11-afe3-48b1-95bd-14cdfc4e8c97
+            label: Aspects
+            children:
+              - type: stat
+                nodeID: b6863ea7-9bd5-44d7-b536-22c335210a89
+                statID: concept
+              - type: stat
+                nodeID: fd828f73-cf73-4e33-9284-2cdfc6471fc3
+                statID: trouble
+          - type: group
+            nodeID: 30ca6cf7-e459-43b6-8881-be0be91493af
+            label: Resources
+            children:
+              - type: stat
+                nodeID: 52ddcd08-14cc-4c7e-8628-c5ac2888bbf2
+                statID: stress
+              - type: stat
+                nodeID: 6778c904-9f60-4d36-bca0-904d01bb885d
+                statID: refresh
+      - type: column
+        nodeID: 05b1e279-f770-4444-93fe-3f4a4729db53
+        width: 1
+        children:
+          - type: group
+            nodeID: a4364b1b-80d4-4c5e-a012-30dfc62a495c
+            label: Stunts
+            children:
+              - type: stat
+                nodeID: 36402c62-93ab-429c-adde-4083cc3e30aa
+                statID: stunts

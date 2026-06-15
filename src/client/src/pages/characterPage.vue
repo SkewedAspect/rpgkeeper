@@ -36,50 +36,63 @@
                     </h4>
                 </li>
             </template>
-            <BTab active>
+            <!-- Unknown-system warning tab -->
+            <BTab v-if="!systemDef" active>
                 <template #title>
                     <Fa icon="file-user" />
-                    Sheet
+                    Character
                 </template>
 
-                <!-- Actual System Character Sheet -->
-                <Component :is="getCharacterComponent(char.system)" :is-authorized="isAuthorized">
+                <BContainer>
                     <!-- We put a warning here, mostly for the developer. -->
-                    <BContainer>
-                        <BAlert variant="warning" show>
-                            <h4>
-                                <Fa icon="exclamation-triangle" />
-                                Unknown system "{{ char.system }}"
-                            </h4>
-                            <div>
-                                This is an internal error, and you never be seen in normal operation. If you are a
-                                developer, you done messed up. If you're a user, then please report this as a bug.
-                            </div>
-                            <div class="text-end">
-                                <BButton
-                                    :href="bugLink"
-                                    target="_blank"
-                                    variant="warning"
-                                >
-                                    <Fa icon="bug" />
-                                    Report Bug
-                                </BButton>
-                                <BButton to="/dashboard" variant="warning">
-                                    <Fa icon="arrow-left" />
-                                    Back to Dashboard
-                                </BButton>
-                            </div>
-                        </BAlert>
-                    </BContainer>
-                </Component>
+                    <BAlert variant="warning" show>
+                        <h4>
+                            <Fa icon="exclamation-triangle" />
+                            Unknown system "{{ char.system }}"
+                        </h4>
+                        <div>
+                            This is an internal error, and you never be seen in normal operation. If you are a
+                            developer, you done messed up. If you're a user, then please report this as a bug.
+                        </div>
+                        <div class="text-end">
+                            <BButton
+                                :href="bugLink"
+                                target="_blank"
+                                variant="warning"
+                            >
+                                <Fa icon="bug" />
+                                Report Bug
+                            </BButton>
+                            <BButton to="/dashboard" variant="warning">
+                                <Fa icon="arrow-left" />
+                                Back to Dashboard
+                            </BButton>
+                        </div>
+                    </BAlert>
+                </BContainer>
             </BTab>
+
+            <!-- System view tabs -->
+            <BTab v-for="(view, index) in systemViews" :key="view.id" :active="index === 0">
+                <template #title>
+                    <Fa :icon="view.icon" />
+                    {{ view.title }}
+                </template>
+                <BContainer :fluid="view.width === 'fluid'">
+                    <Component :is="view.component" :is-authorized="isAuthorized" />
+                </BContainer>
+            </BTab>
+
+            <!-- Notes always last -->
             <BTab>
                 <template #title>
                     <Fa icon="book" />
                     Notes
                 </template>
 
-                <NoteBook />
+                <BContainer>
+                    <NoteBook />
+                </BContainer>
             </BTab>
         </BTabs>
     </BContainer>
@@ -89,18 +102,34 @@
 
 <style lang="scss">
     #character-page {
-        max-width: 1200px;
-
         .main-tabs {
             position: relative;
 
+            // Keep the tabs + system name at the page reading width, even when the active pane (e.g. the layout
+            // editor) is fluid and spans the full viewport. The nav is a full-width flex row capped and centered,
+            // with the pills pushed right and the absolute system-name anchored to this same band.
             .nav.nav-pills {
-                float: right;
+                position: relative;
+                max-width: 1200px;
+                margin-left: auto;
+                margin-right: auto;
+                justify-content: flex-end;
+            }
+
+            // When the active pane is fluid (its wrapper is a .container-fluid), drop the chrome's cap so the
+            // tabs + system name track the content to full width. Degrades to the capped chrome where :has()
+            // is unsupported.
+            &:has(.tab-pane.active > .container-fluid) .nav.nav-pills {
+                max-width: none;
             }
 
             .tab-content {
-                clear: both;
                 padding-top: 0.5rem;
+
+                // Contained panes share that same reading width; fluid panes (.container-fluid) span the page.
+                .container {
+                    max-width: 1200px;
+                }
             }
         }
     }
@@ -109,7 +138,7 @@
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script setup lang="ts">
-    import { type Component, computed, onBeforeMount, ref } from 'vue';
+    import { computed, onBeforeMount, ref } from 'vue';
     import { useRoute } from 'vue-router';
 
     // Stores
@@ -125,17 +154,11 @@
     import NoteBook from '../components/notes/noteBook.vue';
 
     // Character components from @rpgk/systems
-    import { characterComponents } from '@rpgk/systems/client';
+    import { type CharacterView, systemClients } from '@rpgk/systems/client';
 
     //------------------------------------------------------------------------------------------------------------------
     // Refs
     //------------------------------------------------------------------------------------------------------------------
-
-    // Get character component by system ID
-    function getCharacterComponent(systemId : string) : Component | undefined
-    {
-        return characterComponents[systemId];
-    }
 
     const accountStore = useAccountStore();
     const charactersStore = useCharacterStore();
@@ -152,6 +175,18 @@
     const char = computed(() => charactersStore.current);
     const saving = computed(() => charactersStore.saving);
     const system = computed(() => systemsStore.current);
+
+    const systemDef = computed(() =>
+    {
+        return char.value ? systemClients[char.value.system] : undefined;
+    });
+
+    const systemViews = computed<CharacterView[]>(() =>
+    {
+        const views = systemDef.value?.views ?? [];
+        const character = char.value;
+        return character ? views.filter((view) => !view.visible || view.visible(character)) : [];
+    });
 
     const isAuthorized = computed(() =>
     {

@@ -1,12 +1,15 @@
 //----------------------------------------------------------------------------------------------------------------------
 // Generic System Models
+//
+// Type definitions and value helpers for the Generic RPG system: stat primitives, per-type config shapes, layout
+// node types, and the top-level character/template interfaces.
 //----------------------------------------------------------------------------------------------------------------------
 
 //----------------------------------------------------------------------------------------------------------------------
 // Stat Primitive Types
 //----------------------------------------------------------------------------------------------------------------------
 
-export type StatPrimitiveType = 'number' | 'string' | 'boolean' | 'pool' | 'choice' | 'block' | 'list';
+export type StatPrimitiveType = 'number' | 'string' | 'boolean' | 'pool' | 'choice' | 'block' | 'list' | 'blank';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Per-Type Configs (what the template defines)
@@ -32,6 +35,7 @@ export interface BooleanConfig
 export interface PoolConfig
 {
     min ?: number;
+    overflow ?: boolean;
     default ?: { current : number; max : number };
 }
 
@@ -51,8 +55,10 @@ export interface ListConfig
     itemType : StatDefinition;
 }
 
+export type BlankConfig = Record<string, never>;
+
 export type StatConfig = NumberConfig | StringConfig | BooleanConfig | PoolConfig | ChoiceConfig | BlockConfig
-    | ListConfig;
+    | ListConfig | BlankConfig;
 
 //----------------------------------------------------------------------------------------------------------------------
 // Display Config
@@ -102,6 +108,7 @@ export function zeroValue(type : StatPrimitiveType) : unknown
         case 'choice': return '';
         case 'block': return { title: '', content: '' };
         case 'list': return [];
+        case 'blank': return null;
         default: return null;
     }
 }
@@ -126,12 +133,14 @@ export interface StatDefinition
 export interface LayoutRow
 {
     type : 'row';
+    nodeID : string;
     children : LayoutNode[];
 }
 
 export interface LayoutColumn
 {
     type : 'column';
+    nodeID : string;
     width : number;
     children : LayoutNode[];
 }
@@ -139,6 +148,7 @@ export interface LayoutColumn
 export interface LayoutGrid
 {
     type : 'grid';
+    nodeID : string;
     columns : number;
     children : LayoutNode[];
 }
@@ -146,6 +156,7 @@ export interface LayoutGrid
 export interface StatGroup
 {
     type : 'group';
+    nodeID : string;
     label : string;
     children : LayoutNode[];
 }
@@ -153,7 +164,8 @@ export interface StatGroup
 export interface StatRef
 {
     type : 'stat';
-    id : string;
+    nodeID : string;
+    statID : string;
 }
 
 export type LayoutNode = LayoutRow | LayoutColumn | LayoutGrid | StatGroup | StatRef;
@@ -167,6 +179,9 @@ export interface GenericSystemDetails
     stats : StatDefinition[];
     layout : LayoutNode[];
     values : Record<string, unknown>;
+
+    // Origin template this character's sheet was last applied from. Absent on characters created before this existed.
+    templateID ?: string;
 }
 
 export interface GenericTemplateData

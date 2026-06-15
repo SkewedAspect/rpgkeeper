@@ -110,6 +110,7 @@ function extractSystemAndType(filePath : string) : { system : string; type : str
         qualities: 'quality',
         races: 'race',
         species: 'species',
+        templates: 'template',
     };
 
     let type = typeFolder;

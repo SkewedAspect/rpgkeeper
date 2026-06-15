@@ -3,7 +3,7 @@
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
-    <BContainer v-if="char" id="risus-character" fluid>
+    <div v-if="char" id="risus-character">
         <div class="d-flex bio-row">
             <PortraitCard class="me-1 d-none d-lg-block" :src="char.portrait" size="lg" />
             <BioCard
@@ -31,15 +31,13 @@
                 @save="onSave"
             />
         </div>
-    </BContainer>
+    </div>
 </template>
 
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <style lang="scss">
     #risus-character {
-        max-width: 1200px;
-
         @media screen and (max-width: 600px)
         {
             padding: 0 !important;

@@ -2,40 +2,42 @@
 // @rpgk/systems/client - Client Entry Point (Vue Components)
 //----------------------------------------------------------------------------------------------------------------------
 
-import type { Component } from 'vue';
+// Types
+import type { SystemClientDef } from './clientTypes.ts';
 
-// Import Vue components
-import { CocCharacter } from './coc/client/index.ts';
-import { EoteCharacter } from './eote/client/index.ts';
-import { FateCharacter } from './fate/client/index.ts';
-import { GenericCharacter } from './generic/client/index.ts';
-import { RisusCharacter } from './risus/client/index.ts';
-import { WfrpCharacter } from './wfrp/client/index.ts';
+// System Client Defs
+import { cocClient } from './coc/client/index.ts';
+import { eoteClient } from './eote/client/index.ts';
+import { fateClient } from './fate/client/index.ts';
+import { genericClient } from './generic/client/index.ts';
+import { risusClient } from './risus/client/index.ts';
+import { wfrpClient } from './wfrp/client/index.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
-// Character components map - lookup by system ID
+// System Clients - lookup by system ID
 //----------------------------------------------------------------------------------------------------------------------
 
-export const characterComponents : Record<string, Component> = {
-    coc: CocCharacter,
-    eote: EoteCharacter,
-    genesys: EoteCharacter, // Genesys uses the same component as EotE
-    fate: FateCharacter,
-    generic: GenericCharacter,
-    risus: RisusCharacter,
-    wfrp: WfrpCharacter,
+export const systemClients : Record<string, SystemClientDef> = {
+    coc: cocClient,
+    eote: eoteClient,
+    genesys: eoteClient, // Genesys uses the same client def as EotE
+    fate: fateClient,
+    generic: genericClient,
+    risus: risusClient,
+    wfrp: wfrpClient,
     // dnd35 has no Vue component
 };
 
 //----------------------------------------------------------------------------------------------------------------------
-// Export individual components for direct imports
+// Types
 //----------------------------------------------------------------------------------------------------------------------
 
-export { CocCharacter };
-export { EoteCharacter };
-export { FateCharacter };
-export { GenericCharacter };
-export { RisusCharacter };
-export { WfrpCharacter };
+export type { CharacterView, SystemClientDef, TabWidth } from './clientTypes.ts';
+
+//----------------------------------------------------------------------------------------------------------------------
+// Generic utilities
+//----------------------------------------------------------------------------------------------------------------------
+
+export { createDetailsFromTemplate } from './generic/client/index.ts';
 
 //----------------------------------------------------------------------------------------------------------------------

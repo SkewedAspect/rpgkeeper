@@ -1,0 +1,176 @@
+id: generic-template-simple-dnd-like
+name: "Simple D&D-like"
+stats:
+  - id: str
+    name: Strength
+    type: number
+    config:
+      min: 1
+      max: 30
+      default: 10
+    display:
+      widget: number
+  - id: dex
+    name: Dexterity
+    type: number
+    config:
+      min: 1
+      max: 30
+      default: 10
+    display:
+      widget: number
+  - id: con
+    name: Constitution
+    type: number
+    config:
+      min: 1
+      max: 30
+      default: 10
+    display:
+      widget: number
+  - id: int
+    name: Intelligence
+    type: number
+    config:
+      min: 1
+      max: 30
+      default: 10
+    display:
+      widget: number
+  - id: wis
+    name: Wisdom
+    type: number
+    config:
+      min: 1
+      max: 30
+      default: 10
+    display:
+      widget: number
+  - id: cha
+    name: Charisma
+    type: number
+    config:
+      min: 1
+      max: 30
+      default: 10
+    display:
+      widget: number
+  - id: hp
+    name: Hit Points
+    type: pool
+    config:
+      min: 0
+      default:
+        current: 10
+        max: 10
+    display:
+      widget: pool
+  - id: class
+    name: Class
+    type: choice
+    config:
+      options:
+        - Fighter
+        - Wizard
+        - Rogue
+        - Cleric
+      default: Fighter
+    display:
+      widget: choice
+  - id: level
+    name: Level
+    type: number
+    config:
+      min: 1
+      max: 20
+      default: 1
+    display:
+      widget: number
+  - id: equipment
+    name: Equipment
+    type: list
+    config:
+      itemType:
+        id: item
+        name: Item
+        type: string
+        config: {}
+        display:
+          widget: string
+    display:
+      widget: list
+  - id: background
+    name: Background
+    type: string
+    config: {}
+    display:
+      widget: string
+layout:
+  - type: row
+    nodeID: 7f29649e-ddc2-4246-84d3-6ae98c59eb26
+    children:
+      - type: column
+        nodeID: 4a5d5e67-87b7-4d09-98dc-4f51738aac34
+        width: 2
+        children:
+          - type: group
+            nodeID: 30091ed5-f435-4364-b986-97bbfc8be9c9
+            label: Attributes
+            children:
+              - type: grid
+                nodeID: 738156ef-a4c5-40f3-893c-3994cf31916c
+                columns: 3
+                children:
+                  - type: stat
+                    nodeID: f4af5b1c-6607-440b-a130-4c91852ccf68
+                    statID: str
+                  - type: stat
+                    nodeID: 6bd796c3-3a0f-40cc-8dc8-e457e5b92e6f
+                    statID: dex
+                  - type: stat
+                    nodeID: a65219a9-0a8b-4f65-a37b-81d443281620
+                    statID: con
+                  - type: stat
+                    nodeID: bff9d5d7-17fe-486e-8070-f01a96e13e3e
+                    statID: int
+                  - type: stat
+                    nodeID: 615c0da0-aba2-4fea-9f4d-2f63e50fd763
+                    statID: wis
+                  - type: stat
+                    nodeID: 629656b8-73ee-4c96-ac58-001e94e2023d
+                    statID: cha
+          - type: group
+            nodeID: be513c54-13df-4fae-a2ba-cc77d9340cca
+            label: Background
+            children:
+              - type: stat
+                nodeID: 7384ea77-fe5c-4ba8-a3d4-5e1efd3ca1b6
+                statID: background
+      - type: column
+        nodeID: 81eb0e44-4e97-4885-9dbd-bbf8b6a72bd4
+        width: 1
+        children:
+          - type: group
+            nodeID: 982628a0-7fec-4a88-ba67-19bf42042345
+            label: Info
+            children:
+              - type: stat
+                nodeID: 76a7bd60-d8d1-4284-8dff-3a5cfe420b86
+                statID: class
+              - type: stat
+                nodeID: 56e6a7f7-5c83-4aca-a41d-0bd0a6da2c74
+                statID: level
+          - type: group
+            nodeID: ed1b763e-636f-4c5b-8203-b3bff7b97103
+            label: Combat
+            children:
+              - type: stat
+                nodeID: 6272348a-07a2-494e-8487-79f86eae5547
+                statID: hp
+          - type: group
+            nodeID: 57c94ab3-720f-45e9-a253-53b5493913f1
+            label: Equipment
+            children:
+              - type: stat
+                nodeID: 7c0c5db9-dc88-4bdd-952c-48a46402e80a
+                statID: equipment

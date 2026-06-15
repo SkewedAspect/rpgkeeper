@@ -53,7 +53,7 @@
                     type="number"
                     :model-value="poolValue.current"
                     :min="poolConfig.min ?? 0"
-                    :max="poolValue.max"
+                    :max="poolConfig.overflow ? undefined : poolValue.max"
                     :disabled="readonly"
                     style="max-width: 80px;"
                     @update:model-value="onPoolUpdate('current', Number($event))"
@@ -67,6 +67,16 @@
                     style="max-width: 80px;"
                     @update:model-value="onPoolUpdate('max', Number($event))"
                 />
+                <BButton
+                    v-if="!readonly"
+                    variant="outline-secondary"
+                    size="sm"
+                    title="Reset to max"
+                    :disabled="poolValue.current === poolValue.max"
+                    @click="onPoolUpdate('current', poolValue.max)"
+                >
+                    <Fa icon="rotate-left" />
+                </BButton>
             </div>
         </BFormGroup>
 
@@ -106,35 +116,35 @@
 
         <!-- List -->
         <div v-else-if="stat.type === 'list'" class="stat-list mb-2">
-            <label class="form-label fw-bold">{{ stat.name }}</label>
-            <div v-for="(item, index) in listValue" :key="index" class="d-flex align-items-start gap-2 mb-1">
-                <StatRenderer
-                    :stat="listItemDef(index)"
-                    :model-value="item"
-                    :readonly="readonly"
-                    class="flex-grow-1"
-                    @update:model-value="onListItemUpdate(index, $event)"
-                />
-                <BButton
-                    v-if="!readonly"
-                    variant="outline-danger"
-                    size="sm"
-                    class="mt-1"
-                    @click="onListRemove(index)"
-                >
-                    <Fa icon="times" />
-                </BButton>
-            </div>
-            <BButton
-                v-if="!readonly"
-                variant="outline-secondary"
-                size="sm"
-                @click="onListAdd"
-            >
-                <Fa icon="plus" />
-                Add
-            </BButton>
+            <RpgkCard :title="stat.name">
+                <template v-if="!readonly" #header-right>
+                    <BButton variant="primary" size="sm" @click="onListAdd">
+                        <Fa icon="plus" />
+                        Add
+                    </BButton>
+                </template>
+
+                <div v-for="(item, index) in listValue" :key="index" class="d-flex align-items-start gap-2 mb-1">
+                    <StatRenderer
+                        :stat="listItemDef(index)"
+                        :model-value="item"
+                        :readonly="readonly"
+                        class="flex-grow-1"
+                        @update:model-value="onListItemUpdate(index, $event)"
+                    />
+                    <BButton v-if="!readonly" variant="outline-danger" size="sm" class="mt-1" @click="onListRemove(index)">
+                        <Fa icon="times" />
+                    </BButton>
+                </div>
+
+                <div v-if="listValue.length === 0" class="text-muted fst-italic small">
+                    No items yet.
+                </div>
+            </RpgkCard>
         </div>
+
+        <!-- Blank (spacer) -->
+        <div v-else-if="stat.type === 'blank'" class="stat-blank" />
     </div>
 </template>
 
@@ -177,11 +187,10 @@
         readonly : boolean;
     }
 
-    // eslint-disable-next-line @typescript-eslint/prefer-function-type
-    interface Events { (e : 'update:modelValue', value : unknown) : void }
-
     const props = defineProps<Props>();
-    const emit = defineEmits<Events>();
+    const emit = defineEmits<{
+        'update:modelValue' : [ value : unknown ]
+    }>();
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed Helpers
@@ -213,22 +222,24 @@
         return (props.modelValue as unknown[]) ?? [];
     });
 
-    // Local buffer for string inputs — only emits on blur to avoid save-induced re-renders
-    // that destroy the textarea mid-resize (scrollHeight-of-null crash).
+    // Local buffer for string inputs. Syncs in from the committed (parent) value; emits back only on blur.
+    // Two reasons this exists:
+    //   1. Prevents server-response race: after a debounced save completes, the store replaces the character
+    //      object with the server response, which would overwrite localString mid-type if we bound directly.
+    //   2. Keeps isLongString stable during typing — the textarea/input decision is locked to the last
+    //      committed value, so the control never swaps under the user's cursor and drops focus.
     const localString = ref('');
+    const isLongString = ref(false);
 
     watch(() => props.modelValue, (newVal) =>
     {
         if(props.stat.type === 'string')
         {
-            localString.value = (newVal as string) ?? '';
+            const str = (newVal as string) ?? '';
+            localString.value = str;
+            isLongString.value = str.length > 80 || str.includes('\n');
         }
     }, { immediate: true });
-
-    const isLongString = computed(() =>
-    {
-        return localString.value.length > 80 || localString.value.includes('\n');
-    });
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods
