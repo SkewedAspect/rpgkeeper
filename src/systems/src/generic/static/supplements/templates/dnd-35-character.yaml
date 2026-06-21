@@ -1054,14 +1054,13 @@ layout:
                   - type: stat
                     nodeID: a05a10a7-be43-4191-93ae-cfc73bfad773
                     statID: copper
-  # Full-width Languages & Notes footer
-  - type: group
-    nodeID: 3c286d2a-1fef-44d6-8106-e54e6e887d77
-    label: Languages & Notes
-    children:
-      - type: stat
-        nodeID: ad61e6e4-3370-4961-b267-a019d20a546a
-        statID: languages
-      - type: stat
-        nodeID: 27596dac-7173-4f8b-b8ab-a5bc1bff4e2d
-        statID: notes
+          - type: group
+            nodeID: 3c286d2a-1fef-44d6-8106-e54e6e887d77
+            label: Languages & Notes
+            children:
+              - type: stat
+                nodeID: ad61e6e4-3370-4961-b267-a019d20a546a
+                statID: languages
+              - type: stat
+                nodeID: 27596dac-7173-4f8b-b8ab-a5bc1bff4e2d
+                statID: notes
