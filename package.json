@@ -46,7 +46,6 @@
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "pkg-dir": "^8.0.0",
-    "rpgdicejs": "^2.0.3",
     "socket.io": "^4.8.3",
     "trivialperms": "^2.0.0",
     "vue-draggable-plus": "^0.6.1",
