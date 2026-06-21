@@ -26,20 +26,22 @@
             </BButton>
         </div>
 
-        <Draggable
-            class="row-body d-flex gap-2"
+        <VueDraggable
             :model-value="node.children"
-            :item-key="(child : LayoutNode) => child.nodeID"
+            class="row-body d-flex gap-2"
             group="layout-nodes"
             handle=".node-drag-handle"
+            :animation="150"
             :disabled="ctx.readonly.value"
-            :move="onMove"
-            @update:model-value="ctx.setChildren(node.nodeID, $event)"
+            :move="moveValidator"
+            @update:model-value="onChildrenUpdate"
         >
-            <template #item="{ element }">
-                <LayoutEditorNode :node="element" />
-            </template>
-        </Draggable>
+            <LayoutEditorNode
+                v-for="child in node.children"
+                :key="child.nodeID"
+                :node="child"
+            />
+        </VueDraggable>
 
         <div v-if="node.children.length === 0" class="empty-state text-muted fst-italic small">
             Empty row. Add a column.
@@ -67,20 +69,22 @@
             </BButton>
         </div>
 
-        <Draggable
-            class="column-body d-flex flex-column gap-2"
+        <VueDraggable
             :model-value="node.children"
-            :item-key="(child : LayoutNode) => child.nodeID"
+            class="column-body d-flex flex-column gap-2"
             group="layout-nodes"
             handle=".node-drag-handle"
+            :animation="150"
             :disabled="ctx.readonly.value"
-            :move="onMove"
-            @update:model-value="ctx.setChildren(node.nodeID, $event)"
+            :move="moveValidator"
+            @update:model-value="onChildrenUpdate"
         >
-            <template #item="{ element }">
-                <LayoutEditorNode :node="element" />
-            </template>
-        </Draggable>
+            <LayoutEditorNode
+                v-for="child in node.children"
+                :key="child.nodeID"
+                :node="child"
+            />
+        </VueDraggable>
 
         <div v-if="node.children.length === 0" class="empty-state text-muted fst-italic small">
             Empty column. Add a section.
@@ -99,21 +103,23 @@
             <span class="flex-grow-1">Grid ({{ node.columns }} cols)</span>
         </div>
 
-        <Draggable
+        <VueDraggable
+            :model-value="node.children"
             class="grid-body"
             :style="{ display: 'grid', gridTemplateColumns: `repeat(${ node.columns }, minmax(0, 1fr))`, gap: '0.5rem' }"
-            :model-value="node.children"
-            :item-key="(child : LayoutNode) => child.nodeID"
             group="layout-nodes"
             handle=".node-drag-handle"
+            :animation="150"
             :disabled="ctx.readonly.value"
-            :move="onMove"
-            @update:model-value="ctx.setChildren(node.nodeID, $event)"
+            :move="moveValidator"
+            @update:model-value="onChildrenUpdate"
         >
-            <template #item="{ element }">
-                <LayoutEditorNode :node="element" />
-            </template>
-        </Draggable>
+            <LayoutEditorNode
+                v-for="child in node.children"
+                :key="child.nodeID"
+                :node="child"
+            />
+        </VueDraggable>
 
         <div v-if="node.children.length === 0" class="empty-state text-muted fst-italic small">
             Empty grid. Drop stats here.
@@ -148,20 +154,22 @@
         </div>
 
         <div class="card-body py-2">
-            <Draggable
-                class="group-body d-flex flex-column gap-2"
+            <VueDraggable
                 :model-value="node.children"
-                :item-key="(child : LayoutNode) => child.nodeID"
+                class="group-body d-flex flex-column gap-2"
                 group="layout-nodes"
                 handle=".node-drag-handle"
+                :animation="150"
                 :disabled="ctx.readonly.value"
-                :move="onMove"
-                @update:model-value="ctx.setChildren(node.nodeID, $event)"
+                :move="moveValidator"
+                @update:model-value="onChildrenUpdate"
             >
-                <template #item="{ element }">
-                    <LayoutEditorNode :node="element" />
-                </template>
-            </Draggable>
+                <LayoutEditorNode
+                    v-for="child in node.children"
+                    :key="child.nodeID"
+                    :node="child"
+                />
+            </VueDraggable>
 
             <div v-if="node.children.length === 0" class="empty-state text-muted fst-italic small py-2">
                 No stats in this section.
@@ -292,25 +300,44 @@
     :deep(.sortable-drag) {
         opacity: 0.5;
     }
+
+    // The placeholder marking where the dragged item will land (SortableJS's default ghost class).
+    :deep(.sortable-ghost) {
+        opacity: 0.4;
+        outline: 2px dashed var(--bs-primary, #0d6efd);
+        outline-offset: -2px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 6px;
+    }
+
+    // Columns take their natural height instead of stretching to the tallest sibling, so a short section's drop
+    // zone isn't a thin strip with dead space below it.
+    .row-body {
+        align-items: flex-start;
+    }
+
+    // Keep short/empty containers droppable.
+    .column-body,
+    .group-body,
+    .grid-body {
+        min-height: 2rem;
+    }
 </style>
 
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script lang="ts" setup>
     import { computed } from 'vue';
-    import Draggable from 'vuedraggable';
+    import { VueDraggable } from 'vue-draggable-plus';
 
     // Interfaces
     import { type LayoutNode, type StatDefinition, zeroValue } from '../../models.ts';
-
-    // Layout helpers
-    import { canDrop } from '../../layout.ts';
 
     // Context
     import { useEditorContext } from '../editorContext.ts';
 
     // Helpers
-    import { STAT_TYPE_OPTIONS } from '../editorHelpers.ts';
+    import { STAT_TYPE_OPTIONS, moveValidator } from '../editorHelpers.ts';
 
     // Components
     import StatRenderer from './statRenderer.vue';
@@ -354,14 +381,12 @@
     const statTypeOptions = STAT_TYPE_OPTIONS;
 
     //------------------------------------------------------------------------------------------------------------------
-    // Drag Validation
+    // Methods
     //------------------------------------------------------------------------------------------------------------------
 
-    interface MoveEvent { draggedContext : { element : LayoutNode } }
-
-    function onMove(evt : MoveEvent) : boolean
+    function onChildrenUpdate(children : LayoutNode[]) : void
     {
-        return canDrop(evt.draggedContext.element.type, props.node.type);
+        ctx.setChildren(props.node.nodeID, children);
     }
 </script>
 

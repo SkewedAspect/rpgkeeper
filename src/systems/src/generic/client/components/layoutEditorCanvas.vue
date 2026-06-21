@@ -4,21 +4,23 @@
 
 <template>
     <div class="layout-editor-canvas" @click.self="ctx.clearSelection()">
-        <Draggable
-            class="canvas-root d-flex flex-column gap-2"
+        <VueDraggable
             :model-value="ctx.layout.value"
-            :item-key="(node : LayoutNode) => node.nodeID"
+            class="canvas-root d-flex flex-column gap-2"
             group="layout-nodes"
             handle=".node-drag-handle"
+            :animation="150"
             :disabled="ctx.readonly.value"
-            :move="onMove"
-            @update:model-value="ctx.setChildren(null, $event)"
+            :move="moveValidator"
+            @update:model-value="onRootUpdate"
             @click.self="ctx.clearSelection()"
         >
-            <template #item="{ element }">
-                <LayoutEditorNode :node="element" />
-            </template>
-        </Draggable>
+            <LayoutEditorNode
+                v-for="node in ctx.layout.value"
+                :key="node.nodeID"
+                :node="node"
+            />
+        </VueDraggable>
 
         <!-- Empty state -->
         <div v-if="ctx.layout.value.length === 0" class="text-muted fst-italic text-center py-5">
@@ -56,21 +58,30 @@
     :deep(.sortable-drag) {
         opacity: 0.5;
     }
+
+    // The placeholder marking where the dragged item will land (SortableJS's default ghost class).
+    :deep(.sortable-ghost) {
+        opacity: 0.4;
+        outline: 2px dashed var(--bs-primary, #0d6efd);
+        outline-offset: -2px;
+        background: rgba(13, 110, 253, 0.08);
+        border-radius: 6px;
+    }
 </style>
 
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script lang="ts" setup>
-    import Draggable from 'vuedraggable';
+    import { VueDraggable } from 'vue-draggable-plus';
 
     // Interfaces
     import type { LayoutNode } from '../../models.ts';
 
-    // Layout helpers
-    import { canDrop } from '../../layout.ts';
-
     // Context
     import { useEditorContext } from '../editorContext.ts';
+
+    // Helpers
+    import { moveValidator } from '../editorHelpers.ts';
 
     // Components
     import LayoutEditorNode from './layoutEditorNode.vue';
@@ -83,14 +94,12 @@
     const ctx = useEditorContext();
 
     //------------------------------------------------------------------------------------------------------------------
-    // Drag Validation
+    // Methods
     //------------------------------------------------------------------------------------------------------------------
 
-    interface MoveEvent { draggedContext : { element : LayoutNode } }
-
-    function onMove(evt : MoveEvent) : boolean
+    function onRootUpdate(children : LayoutNode[]) : void
     {
-        return canDrop(evt.draggedContext.element.type, 'root');
+        ctx.setChildren(null, children);
     }
 </script>
 

@@ -31,6 +31,10 @@ export interface CharacterView
 
     // Optional visibility predicate; when present, the view only shows if it returns true.
     visible ?: (character : Character) => boolean;
+
+    // When true, the view is only shown to an authorized (owning) user — e.g. editing tools. Read-only viewers
+    // never see it, rather than landing in a disabled editor with no indication.
+    requiresAuth ?: boolean;
 }
 
 export interface SystemClientDef

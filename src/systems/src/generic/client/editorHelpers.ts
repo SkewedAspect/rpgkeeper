@@ -7,7 +7,10 @@
 import type { ColorVariant } from 'bootstrap-vue-next';
 
 // Models
-import type { StatConfig, StatPrimitiveType } from '../models.ts';
+import type { LayoutNode, StatConfig, StatPrimitiveType } from '../models.ts';
+
+// Layout
+import { canDrop } from '../layout.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Stat Type Option Lists
@@ -76,6 +79,46 @@ export function defaultConfigForType(type : StatPrimitiveType) : StatConfig
             };
         default: return {};
     }
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+// Drag Validation
+//
+// vue-draggable-plus hands `:move` the raw SortableJS event (no component-context wrapper), so we recover the node and
+// parent kinds from the rendered element classes and defer the rule to canDrop().
+//----------------------------------------------------------------------------------------------------------------------
+
+type ParentKind = LayoutNode['type'] | 'root';
+
+const NODE_KINDS : LayoutNode['type'][] = [ 'row', 'column', 'grid', 'group', 'stat' ];
+
+interface SortableMoveEvent
+{
+    dragged : HTMLElement;
+    to : HTMLElement;
+}
+
+function nodeKindFromElement(el : HTMLElement) : LayoutNode['type'] | null
+{
+    return NODE_KINDS.find((kind) => el.classList.contains(`editor-${ kind }`)) ?? null;
+}
+
+function parentKindFromContainer(el : HTMLElement) : ParentKind | null
+{
+    if(el.classList.contains('canvas-root')) { return 'root'; }
+    if(el.classList.contains('row-body')) { return 'row'; }
+    if(el.classList.contains('column-body')) { return 'column'; }
+    if(el.classList.contains('grid-body')) { return 'grid'; }
+    if(el.classList.contains('group-body')) { return 'group'; }
+    return null;
+}
+
+export function moveValidator(evt : SortableMoveEvent) : boolean
+{
+    const draggedKind = nodeKindFromElement(evt.dragged);
+    const parentKind = parentKindFromContainer(evt.to);
+    if(!draggedKind || !parentKind) { return true; }
+    return canDrop(draggedKind, parentKind);
 }
 
 //----------------------------------------------------------------------------------------------------------------------

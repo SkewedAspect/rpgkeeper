@@ -21,6 +21,7 @@ export const genericClient : SystemClientDef = {
             icon: 'drafting-compass',
             component: GenericSchemaEditor,
             width: 'fluid',
+            requiresAuth: true,
         },
     ],
 };

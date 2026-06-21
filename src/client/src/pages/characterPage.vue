@@ -176,6 +176,13 @@
     const saving = computed(() => charactersStore.saving);
     const system = computed(() => systemsStore.current);
 
+    const isAuthorized = computed(() =>
+    {
+        return !!account.value
+            && !!char.value
+            && (account.value.id || 'nope!') === char.value.accountID;
+    });
+
     const systemDef = computed(() =>
     {
         return char.value ? systemClients[char.value.system] : undefined;
@@ -185,14 +192,13 @@
     {
         const views = systemDef.value?.views ?? [];
         const character = char.value;
-        return character ? views.filter((view) => !view.visible || view.visible(character)) : [];
-    });
+        if(!character) { return []; }
 
-    const isAuthorized = computed(() =>
-    {
-        return !!account.value
-            && !!char.value
-            && (account.value.id || 'nope!') === char.value.accountID;
+        return views.filter((view) =>
+        {
+            if(view.requiresAuth && !isAuthorized.value) { return false; }
+            return !view.visible || view.visible(character);
+        });
     });
 
     const bugLink = computed(() =>
