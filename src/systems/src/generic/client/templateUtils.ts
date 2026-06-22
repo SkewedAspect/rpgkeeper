@@ -32,14 +32,18 @@ export function createDetailsFromTemplate(
 
     for(const stat of template.stats)
     {
-        const config = stat.config as Record<string, unknown>;
-        if(config.default !== undefined)
+        // Base-bound stats live on the character root, not in details.values — don't seed a junk entry for them.
+        if(stat.base !== true)
         {
-            values[stat.id] = deepClone(config.default);
-        }
-        else
-        {
-            values[stat.id] = zeroValue(stat.type);
+            const config = stat.config as Record<string, unknown>;
+            if(config.default !== undefined)
+            {
+                values[stat.id] = deepClone(config.default);
+            }
+            else
+            {
+                values[stat.id] = zeroValue(stat.type);
+            }
         }
     }
 

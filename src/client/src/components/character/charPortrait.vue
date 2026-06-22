@@ -55,6 +55,14 @@
                 max-width: 100px !important;
             }
         }
+
+        // Fill the containing column instead of a fixed size — for generic-system layouts where the portrait
+        // sits in a proportional column and a fixed min-width would overflow and swallow the row gap.
+        &.portrait-fluid {
+            min-width: 0;
+            max-width: 100%;
+            width: 100%;
+        }
     }
 </style>
 

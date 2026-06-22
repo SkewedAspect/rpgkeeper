@@ -156,6 +156,19 @@
                         />
                     </BFormGroup>
 
+                    <BFormCheckbox
+                        :model-value="selectedStat.base === true"
+                        :disabled="ctx.readonly.value"
+                        switch
+                        class="mt-3"
+                        @update:model-value="ctx.updateStatDef(selectedStat.id, 'base', $event as boolean)"
+                    >
+                        Base character field
+                    </BFormCheckbox>
+                    <p v-if="baseIDInvalid" class="text-warning small mt-1 mb-0">
+                        id must be one of: {{ bindableFieldList }}
+                    </p>
+
                     <!-- Type-specific config -->
                     <div class="mt-3">
                         <label class="form-label fw-bold">Configuration</label>
@@ -210,6 +223,7 @@
     import { computed } from 'vue';
 
     // Interfaces
+    import { BINDABLE_CHARACTER_FIELDS } from '@rpgk/core';
     import type {
         LayoutColumn,
         LayoutGrid,
@@ -304,6 +318,16 @@
     });
 
     const typeOptions = STAT_TYPE_OPTIONS;
+
+    const bindableFieldList = BINDABLE_CHARACTER_FIELDS.join(', ');
+
+    // Warn when a stat is flagged base-bound but its id isn't an allow-listed field — the binding will silently fall
+    // back to details.values until the id matches.
+    const baseIDInvalid = computed<boolean>(() =>
+    {
+        const stat = selectedStat.value;
+        return !!stat && stat.base === true && !(BINDABLE_CHARACTER_FIELDS as readonly string[]).includes(stat.id);
+    });
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods

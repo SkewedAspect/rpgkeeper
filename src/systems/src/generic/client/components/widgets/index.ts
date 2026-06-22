@@ -15,6 +15,7 @@ import type { StatPrimitiveType } from '../../../models.ts';
 // Widgets
 import NumberWidget from './numberWidget.vue';
 import StringWidget from './stringWidget.vue';
+import ImageWidget from './imageWidget.vue';
 import BooleanWidget from './booleanWidget.vue';
 import PoolWidget from './poolWidget.vue';
 import ChoiceWidget from './choiceWidget.vue';
@@ -38,7 +39,7 @@ export interface WidgetSet
 
 export const WIDGETS : Record<StatPrimitiveType, WidgetSet> = {
     number: { default: 'input', widgets: { input: NumberWidget as Component } },
-    string: { default: 'textarea', widgets: { textarea: StringWidget as Component } },
+    string: { default: 'textarea', widgets: { textarea: StringWidget as Component, image: ImageWidget as Component } },
     boolean: { default: 'checkbox', widgets: { checkbox: BooleanWidget as Component } },
     pool: { default: 'input', widgets: { input: PoolWidget as Component } },
     choice: { default: 'select', widgets: { select: ChoiceWidget as Component } },

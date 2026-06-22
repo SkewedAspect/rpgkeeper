@@ -117,19 +117,25 @@ export const ListConfigSchema : z.ZodObject<{ itemType : z.ZodType }> = z.object
     itemType: z.lazy(() => StatDefinitionSchema),
 });
 
+// `base` marks a stat as bound to a base character field (e.g. portrait) rather than details.values. It lives on the
+// FULL stat union only — block extraProps (the Flat union) can't be base-bound, so the shared branches are extended
+// here instead of carrying the flag themselves.
+const baseFlag = { base: z.boolean().optional() };
+
 export const StatDefinitionSchema : z.ZodType = z.discriminatedUnion('type', [
-    numberStatBranch,
-    stringStatBranch,
-    booleanStatBranch,
-    poolStatBranch,
-    choiceStatBranch,
-    blankStatBranch,
+    numberStatBranch.extend(baseFlag),
+    stringStatBranch.extend(baseFlag),
+    booleanStatBranch.extend(baseFlag),
+    poolStatBranch.extend(baseFlag),
+    choiceStatBranch.extend(baseFlag),
+    blankStatBranch.extend(baseFlag),
     z.object({
         id: z.string(),
         name: z.string(),
         type: z.literal('block'),
         config: BlockConfigSchema,
         display: DisplayConfigSchema,
+        base: z.boolean().optional(),
     }),
     z.object({
         id: z.string(),
@@ -137,6 +143,7 @@ export const StatDefinitionSchema : z.ZodType = z.discriminatedUnion('type', [
         type: z.literal('list'),
         config: ListConfigSchema,
         display: DisplayConfigSchema,
+        base: z.boolean().optional(),
     }),
 ]);
 

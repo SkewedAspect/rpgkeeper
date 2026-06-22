@@ -587,7 +587,7 @@
         selectedNodeID.value = statRef.nodeID;
     }
 
-    function updateStatDef(statID : string, field : 'name' | 'config' | 'display', value : unknown) : void
+    function updateStatDef(statID : string, field : 'name' | 'config' | 'display' | 'base', value : unknown) : void
     {
         const stat = draftStats.value.find((entry) => entry.id === statID);
         if(!stat) { return; }
@@ -596,6 +596,7 @@
         if(field === 'name') { stat.name = value as string; }
         else if(field === 'config') { stat.config = value as StatConfig; }
         else if(field === 'display') { stat.display = value as DisplayConfig; }
+        else if(field === 'base') { stat.base = value as boolean; }
     }
 
     function changeStatType(statID : string, newType : StatPrimitiveType) : void
@@ -681,8 +682,12 @@
 
         for(const stat of newStats)
         {
-            const keepValue = stat.id in oldValues && valueIsKept(savedStatByID.get(stat.id), stat);
-            newValues[stat.id] = keepValue ? oldValues[stat.id] : defaultValueForStat(stat);
+            // Base-bound stats store their value on the character root, not details.values — skip them entirely.
+            if(stat.base !== true)
+            {
+                const keepValue = stat.id in oldValues && valueIsKept(savedStatByID.get(stat.id), stat);
+                newValues[stat.id] = keepValue ? oldValues[stat.id] : defaultValueForStat(stat);
+            }
         }
 
         char.value.details.stats = newStats;

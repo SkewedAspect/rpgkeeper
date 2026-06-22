@@ -10,7 +10,7 @@
                 :key="index"
                 :node="node"
                 :stats="char.details.stats"
-                :values="char.details.values"
+                :values="renderValues"
                 :readonly="!isAuthorized"
                 @update:value="onStatUpdate"
             />
@@ -50,8 +50,13 @@
     import { storeToRefs } from 'pinia';
 
     // Interfaces
-    import type { Character, Supplement } from '@rpgk/core';
-    import type { GenericSystemDetails, GenericTemplateData } from '../../models.ts';
+    import {
+        BINDABLE_CHARACTER_FIELDS,
+        type BindableCharacterField,
+        type Character,
+        type Supplement,
+    } from '@rpgk/core';
+    import type { GenericSystemDetails, GenericTemplateData, StatDefinition } from '../../models.ts';
 
     // Utils
     import { createDetailsFromTemplate } from '../templateUtils.ts';
@@ -114,6 +119,36 @@
     });
 
     //------------------------------------------------------------------------------------------------------------------
+    // Base-Field Binding
+    //------------------------------------------------------------------------------------------------------------------
+
+    // A stat is base-bound iff it opts in (base === true) AND its id is in the security allow-list. The allow-list
+    // membership is the gate: a `base` stat whose id isn't bindable falls back to details.values and can NEVER write
+    // an arbitrary character key.
+    function isBaseBound(stat : StatDefinition) : stat is StatDefinition & { id : BindableCharacterField }
+    {
+        return stat.base === true && (BINDABLE_CHARACTER_FIELDS as readonly string[]).includes(stat.id);
+    }
+
+    // The renderer reads everything from a single values map. For base-bound stats we splice the live character-root
+    // value in over details.values so the widget edits the character field, not a stale details entry.
+    const renderValues = computed<Record<string, unknown>>(() =>
+    {
+        if(!char.value) { return {}; }
+
+        const values : Record<string, unknown> = { ...char.value.details.values };
+        for(const stat of char.value.details.stats ?? [])
+        {
+            if(isBaseBound(stat))
+            {
+                values[stat.id] = char.value[stat.id];
+            }
+        }
+
+        return values;
+    });
+
+    //------------------------------------------------------------------------------------------------------------------
     // Save Debounce
     //------------------------------------------------------------------------------------------------------------------
 
@@ -149,7 +184,19 @@
     function onStatUpdate(statID : string, value : unknown) : void
     {
         if(!char.value) { return; }
-        char.value.details.values[statID] = value;
+
+        // Route base-bound stats to the character root, everything else to details.values. The write to the root
+        // only happens through the isBaseBound gate, which guarantees statID is an allow-listed BindableCharacterField.
+        const stat = (char.value.details.stats ?? []).find((entry) => entry.id === statID);
+        if(stat && isBaseBound(stat))
+        {
+            char.value[stat.id] = value == null ? '' : String(value);
+        }
+        else
+        {
+            char.value.details.values[statID] = value;
+        }
+
         scheduleSave();
     }
 

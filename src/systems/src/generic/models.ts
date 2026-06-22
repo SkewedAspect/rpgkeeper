@@ -124,6 +124,10 @@ export interface StatDefinition
     type : StatPrimitiveType;
     config : StatConfig;
     display : DisplayConfig;
+
+    // When true, this stat binds to a base character field (e.g. portrait) instead of details.values. The stat's id
+    // must be one of BINDABLE_CHARACTER_FIELDS for the binding to take effect.
+    base ?: boolean;
 }
 
 //----------------------------------------------------------------------------------------------------------------------

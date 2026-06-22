@@ -58,7 +58,7 @@ export interface SchemaEditorContext
     // Stat mutations
     addStat(parentNodeID : string, type : StatPrimitiveType) : void;
     addStatRef(parentNodeID : string, statID : string) : void;
-    updateStatDef(statID : string, field : 'name' | 'config' | 'display', value : unknown) : void;
+    updateStatDef(statID : string, field : 'name' | 'config' | 'display' | 'base', value : unknown) : void;
     changeStatType(statID : string, newType : StatPrimitiveType) : void;
     removeStat(statID : string) : void;
 }

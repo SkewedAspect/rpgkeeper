@@ -2,6 +2,13 @@ id: generic-template-dnd-35-character
 name: "D&D 3.5 Character"
 stats:
   # Character Info
+  - id: portrait
+    name: Portrait
+    type: string
+    base: true
+    config: {}
+    display:
+      widget: image
   - id: class
     name: Class
     type: string
@@ -740,39 +747,53 @@ stats:
     display:
       widget: string
 layout:
-  # Row 1: full-width Character section
-  - type: group
-    nodeID: c2b98ada-7776-45d9-8d53-ed369678baee
-    label: Character
+  # Row 1: portrait (col-3) beside the Character section (col-9)
+  - type: row
+    nodeID: 2daa93d1-b3f6-4f50-85c4-6be5d9a63abb
     children:
-      - type: grid
-        nodeID: deb81013-cf89-4af6-83c9-d6abce6c9e25
-        columns: 3
+      - type: column
+        nodeID: b8c9660b-e0ca-475d-834e-fba25ffb5c65
+        width: 3
         children:
           - type: stat
-            nodeID: fe95d03a-a015-41b5-9c2f-7ffecad0becf
-            statID: class
-          - type: stat
-            nodeID: e335497d-29df-45d8-bc3b-07be2543db35
-            statID: level
-          - type: stat
-            nodeID: 4afbadfc-61e8-484f-b46a-72823690b8dc
-            statID: race
-          - type: stat
-            nodeID: dd0aedfd-f846-471d-97a9-eb9298019d45
-            statID: alignment
-          - type: stat
-            nodeID: d286bf7d-1b9a-419b-a970-b63bebb23cd8
-            statID: deity
-          - type: stat
-            nodeID: 2d1678cc-c115-4882-97d6-1f525607ab2f
-            statID: size
-          - type: stat
-            nodeID: 0a875a29-606f-495a-81ec-c3759f616f91
-            statID: xp
-          - type: stat
-            nodeID: 5b4b8be6-f296-46eb-9b46-2fbc2458c378
-            statID: speed
+            nodeID: d6cfe384-29d7-488d-95b3-6bc205ba40bb
+            statID: portrait
+      - type: column
+        nodeID: b157d869-17d3-4e40-884e-f1fa07f5a29f
+        width: 9
+        children:
+          - type: group
+            nodeID: c2b98ada-7776-45d9-8d53-ed369678baee
+            label: Character
+            children:
+              - type: grid
+                nodeID: deb81013-cf89-4af6-83c9-d6abce6c9e25
+                columns: 3
+                children:
+                  - type: stat
+                    nodeID: fe95d03a-a015-41b5-9c2f-7ffecad0becf
+                    statID: class
+                  - type: stat
+                    nodeID: e335497d-29df-45d8-bc3b-07be2543db35
+                    statID: level
+                  - type: stat
+                    nodeID: 4afbadfc-61e8-484f-b46a-72823690b8dc
+                    statID: race
+                  - type: stat
+                    nodeID: dd0aedfd-f846-471d-97a9-eb9298019d45
+                    statID: alignment
+                  - type: stat
+                    nodeID: d286bf7d-1b9a-419b-a970-b63bebb23cd8
+                    statID: deity
+                  - type: stat
+                    nodeID: 2d1678cc-c115-4882-97d6-1f525607ab2f
+                    statID: size
+                  - type: stat
+                    nodeID: 0a875a29-606f-495a-81ec-c3759f616f91
+                    statID: xp
+                  - type: stat
+                    nodeID: 5b4b8be6-f296-46eb-9b46-2fbc2458c378
+                    statID: speed
   # Body: two flowing columns to avoid inter-row gaps — sections stack down each column
   - type: row
     nodeID: 1e0b8e81-d1d7-4721-9b67-54e96e410654
