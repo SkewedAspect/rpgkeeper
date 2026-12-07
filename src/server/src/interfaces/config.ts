@@ -28,8 +28,8 @@ export interface HTTPConfig
     host ?: string;
     port : number;
     trustProxy ?: number;
-    enableSecureCookie ?: boolean | 'auto';
-    enableSecureHeaders ?: boolean;
+    useSecureCookie ?: boolean | 'auto';
+    useSecureHeaders ?: boolean;
 }
 
 export interface DatabaseConfig extends Knex.Config

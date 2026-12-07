@@ -13,12 +13,12 @@ http:
 
   # `Secure` flag on the session cookie: true, false, or 'auto' to follow the protocol of each request. Behind a
   # proxy, true only works when `trustProxy` is set and the proxy forwards `X-Forwarded-Proto`. (env:
-  # ENABLE_SECURE_COOKIE)
-  enableSecureCookie: 'auto'
+  # USE_SECURE_COOKIE)
+  useSecureCookie: 'auto'
 
   # Send the headers that force browsers onto HTTPS (HSTS and `upgrade-insecure-requests`). Turn off when the site is
-  # served over plain HTTP, or the browser will refuse to load it. (env: ENABLE_SECURE_HEADERS)
-  enableSecureHeaders: true
+  # served over plain HTTP, or the browser will refuse to load it. (env: USE_SECURE_HEADERS)
+  useSecureHeaders: true
 
 # Database
 database:

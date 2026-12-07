@@ -12,7 +12,6 @@ import express, { type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import session from 'express-session';
 import passport from 'passport';
-import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import configUtil from '@strata-js/util-config';
 import logging from '@strata-js/util-logging';
@@ -53,6 +52,7 @@ import program from './utils/args.ts';
 import { getVersion } from './utils/version.ts';
 import { getDB, runMigrations } from './utils/database.ts';
 import { buildHTTPSettings } from './utils/httpSettings.ts';
+import { applyHTTPSecurity, withheldCookieLogger } from './utils/httpSecurity.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Server Configuration
@@ -125,31 +125,8 @@ async function main() : Promise<void>
     // Build the express app
     const app = express();
 
-    // Without this, a proxied request looks like plain HTTP from the proxy's own address: secure cookies are never
-    // issued and every client shares one rate limit bucket.
-    if(httpSettings.trustProxy > 0)
-    {
-        app.set('trust proxy', httpSettings.trustProxy);
-    }
-
     // Middleware
-    // Helmet's defaults assume HTTPS: `upgrade-insecure-requests` makes the browser rewrite every asset request to
-    // https://, which bricks the UI on a plain HTTP deployment.
-    app.use(helmet({
-        hsts: httpSettings.enableSecureHeaders,
-        contentSecurityPolicy: {
-            directives: {
-                upgradeInsecureRequests: httpSettings.enableSecureHeaders ? [] : null,
-                defaultSrc: [ "'self'" ],
-                scriptSrc: [ "'self'", "'unsafe-inline'", "'unsafe-eval'" ],
-                styleSrc: [ "'self'", "'unsafe-inline'" ],
-                imgSrc: [ "'self'", 'data:', 'https:' ],
-                connectSrc: [ "'self'", 'ws:', 'wss:' ],
-                fontSrc: [ "'self'", 'https:', 'data:' ],
-            },
-        },
-        crossOriginEmbedderPolicy: false,
-    }));
+    applyHTTPSecurity(app, httpSettings);
     app.use(express.json());
     app.use(cookieParser());
 
@@ -164,28 +141,13 @@ async function main() : Promise<void>
         store,
 
         // maxAge = 7 days
-        cookie: { maxAge: 7 * 24 * 60 * 60 * 1000, secure: httpSettings.enableSecureCookie, sameSite: 'lax' },
+        cookie: { maxAge: 7 * 24 * 60 * 60 * 1000, secure: httpSettings.useSecureCookie, sameSite: 'lax' },
         saveUninitialized: false,
     }));
 
-    // express-session silently withholds a secure cookie from a request it doesn't see as HTTPS, which shows up as
-    // logins that never stick and nothing in the logs. Say so, once.
-    if(httpSettings.enableSecureCookie === true)
+    if(httpSettings.useSecureCookie === true)
     {
-        let warned = false;
-        app.use((req, _resp, next) =>
-        {
-            if(!warned && !req.secure)
-            {
-                warned = true;
-                logger.warn(
-                    'enableSecureCookie is on, but a request arrived that is not HTTPS, so its session cookie was '
-                    + 'withheld. Behind a proxy, set trustProxy and make sure the proxy forwards X-Forwarded-Proto.'
-                );
-            }
-
-            next();
-        });
+        app.use(withheldCookieLogger(logger));
     }
 
     // Passport support

@@ -50,8 +50,8 @@ docker run -d -p 5678:5678 morgul/rpgkeeper:latest
 - `MOD_EMAILS` - Comma-separated list of email addresses that should automatically get moderator privileges when they create an account
 
 **HTTP / HTTPS:**
-- `ENABLE_SECURE_HEADERS` - `true` (default) or `false`. Sends the headers that force browsers onto HTTPS. Set to `false` if you serve RPGKeeper over plain HTTP, otherwise the page will not load.
-- `ENABLE_SECURE_COOKIE` - `auto` (default), `true` or `false`. Controls the `Secure` flag on the session cookie. `auto` follows the protocol of each request. `true` always sets it; behind a reverse proxy that also needs `TRUST_PROXY`, or logins will not stick.
+- `USE_SECURE_HEADERS` - `true` (default) or `false`. Sends the headers that force browsers onto HTTPS. Set to `false` if you serve RPGKeeper over plain HTTP, otherwise the page will not load.
+- `USE_SECURE_COOKIE` - `auto` (default), `true` or `false`. Controls the `Secure` flag on the session cookie. `auto` follows the protocol of each request. `true` always sets it; behind a reverse proxy that also needs `TRUST_PROXY`, or logins will not stick.
 - `TRUST_PROXY` - The number of reverse proxies in front of RPGKeeper (default `0`). The proxies must forward `X-Forwarded-Proto` and `X-Forwarded-For`. Leave at `0` if there is no proxy.
 
 Example:
@@ -66,7 +66,7 @@ docker run -d -p 5678:5678 \
 Example, serving over plain HTTP on a trusted network:
 ```bash
 docker run -d -p 5678:5678 \
-  -e ENABLE_SECURE_HEADERS="false" \
+  -e USE_SECURE_HEADERS="false" \
   -v /path/to/rpgk.db:/app/db/rpgk.db \
   morgul/rpgkeeper:latest
 ```
