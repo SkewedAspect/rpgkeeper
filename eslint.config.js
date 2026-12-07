@@ -138,11 +138,17 @@ export default [
                     flatTernaryExpressions: false,
                 },
             ],
-            // TODO: This rule conficts with the type-annotation-spacing rule. We need to disable this and use the
-            // deprecated key-spacing rule instead.
-            // @see: https://github.com/eslint-stylistic/eslint-stylistic/issues/476
-            // '@stylistic/key-spacing': [ 'error', { beforeColon: false, afterColon: true } ],
-            'key-spacing': [ 'error', { beforeColon: false, afterColon: true } ],
+            // ignoredNodes keeps key-spacing out of type-annotation positions, which type-annotation-spacing owns
+            // (they fight otherwise -- https://github.com/eslint-stylistic/eslint-stylistic/issues/476). ClassBody
+            // covers annotated class fields (`label : string = 'x'`), which hit the same conflict.
+            '@stylistic/key-spacing': [
+                'error',
+                {
+                    beforeColon: false,
+                    afterColon: true,
+                    ignoredNodes: [ 'TSTypeLiteral', 'TSInterfaceBody', 'ClassBody' ],
+                },
+            ],
             '@stylistic/keyword-spacing': [
                 'error',
                 {
