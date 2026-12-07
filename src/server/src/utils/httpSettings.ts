@@ -2,7 +2,8 @@
 // HTTP Settings
 //
 // Environment variables win over the config file, so a Docker deployment can change these without mounting its own
-// config. A value that can't be parsed throws: a typo must not silently fall back to a weaker setting.
+// config. A value that can't be parsed throws, whichever source it came from: a typo must not silently fall back to
+// a weaker setting.
 //----------------------------------------------------------------------------------------------------------------------
 
 // Interfaces
@@ -13,26 +14,38 @@ import type { HTTPConfig } from '../interfaces/config.ts';
 export interface HTTPSettings
 {
     trustProxy : number;
-    enableSecureCookie : boolean | 'auto';
-    enableSecureHeaders : boolean;
+    useSecureCookie : boolean | 'auto';
+    useSecureHeaders : boolean;
 }
+
+// What a config file actually holds is only known at runtime, and `secure` is the key `useSecureCookie` replaced.
+type RawHTTPConfig = { [Key in keyof HTTPConfig] ?: unknown } & { secure ?: unknown };
 
 type HTTPEnvironment = Record<string, string | undefined>;
 
+type SettingParser<T> = (name : string, value : unknown) => T;
+
+const HOP_COUNT_PATTERN = /^\d+$/;
+
 //----------------------------------------------------------------------------------------------------------------------
 
-function parseBoolean(name : string, value : string) : boolean
+function parseBoolean(name : string, value : unknown) : boolean
 {
-    const normalized = value.trim().toLowerCase();
-    if(normalized === 'true') { return true; }
-    if(normalized === 'false') { return false; }
+    if(typeof value === 'boolean') { return value; }
+
+    if(typeof value === 'string')
+    {
+        const normalized = value.trim().toLowerCase();
+        if(normalized === 'true') { return true; }
+        if(normalized === 'false') { return false; }
+    }
 
     throw new Error(`Invalid value for ${ name }: '${ value }'. Expected 'true' or 'false'.`);
 }
 
-function parseSecureCookie(name : string, value : string) : boolean | 'auto'
+function parseSecureCookie(name : string, value : unknown) : boolean | 'auto'
 {
-    if(value.trim().toLowerCase() === 'auto') { return 'auto'; }
+    if(typeof value === 'string' && value.trim().toLowerCase() === 'auto') { return 'auto'; }
 
     try
     {
@@ -44,34 +57,59 @@ function parseSecureCookie(name : string, value : string) : boolean | 'auto'
     }
 }
 
-function parseHopCount(name : string, value : string | number) : number
+function parseHopCount(name : string, value : unknown) : number
 {
-    const hops = typeof value === 'number' ? value : Number(value.trim() || NaN);
-    if(!Number.isInteger(hops) || hops < 0)
-    {
-        throw new Error(`Invalid value for ${ name }: '${ value }'. Expected a whole number of proxies, 0 or more.`);
-    }
+    if(typeof value === 'number' && Number.isInteger(value) && value >= 0) { return value; }
+    if(typeof value === 'string' && HOP_COUNT_PATTERN.test(value.trim())) { return Number(value.trim()); }
 
-    return hops;
+    throw new Error(`Invalid value for ${ name }: '${ value }'. Expected a whole number of proxies, 0 or more.`);
+}
+
+// An empty environment variable counts as unset: compose files pass one through whenever the host hasn't defined it.
+function getSetting<T>(
+    parse : SettingParser<T>,
+    envName : string,
+    env : HTTPEnvironment,
+    configName : string,
+    configValue : unknown,
+    fallback : T
+) : T
+{
+    const envValue = env[envName]?.trim();
+    if(envValue) { return parse(envName, envValue); }
+
+    if(configValue !== undefined && configValue !== null) { return parse(configName, configValue); }
+
+    return fallback;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export function buildHTTPSettings(config : HTTPConfig, env : HTTPEnvironment) : HTTPSettings
+export function buildHTTPSettings(config : RawHTTPConfig, env : HTTPEnvironment) : HTTPSettings
 {
-    const { TRUST_PROXY, ENABLE_SECURE_COOKIE, ENABLE_SECURE_HEADERS } = env;
+    if(config.secure !== undefined)
+    {
+        throw new Error('The http.secure setting has been replaced by http.useSecureCookie. Remove http.secure.');
+    }
 
     return {
-        trustProxy: parseHopCount(
-            TRUST_PROXY === undefined ? 'http.trustProxy' : 'TRUST_PROXY',
-            TRUST_PROXY ?? config.trustProxy ?? 0
+        trustProxy: getSetting(parseHopCount, 'TRUST_PROXY', env, 'http.trustProxy', config.trustProxy, 0),
+        useSecureCookie: getSetting(
+            parseSecureCookie,
+            'USE_SECURE_COOKIE',
+            env,
+            'http.useSecureCookie',
+            config.useSecureCookie,
+            'auto'
         ),
-        enableSecureCookie: ENABLE_SECURE_COOKIE === undefined
-            ? config.enableSecureCookie ?? 'auto'
-            : parseSecureCookie('ENABLE_SECURE_COOKIE', ENABLE_SECURE_COOKIE),
-        enableSecureHeaders: ENABLE_SECURE_HEADERS === undefined
-            ? config.enableSecureHeaders ?? true
-            : parseBoolean('ENABLE_SECURE_HEADERS', ENABLE_SECURE_HEADERS),
+        useSecureHeaders: getSetting(
+            parseBoolean,
+            'USE_SECURE_HEADERS',
+            env,
+            'http.useSecureHeaders',
+            config.useSecureHeaders,
+            true
+        ),
     };
 }
 
