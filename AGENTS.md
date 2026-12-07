@@ -100,7 +100,7 @@ import { broadcast } from '../utils/sio.ts';
 ### TypeScript Conventions
 
 - Use `import type` for type-only imports
-- Prefix interfaces with `I` when appropriate
+- No `I` prefix on interfaces
 - Async functions return `Promise<T>`
 - Use explicit return types on exported functions
 - Spaces around type annotations: `id : string` not `id: string`
