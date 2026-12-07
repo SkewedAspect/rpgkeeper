@@ -1,0 +1,379 @@
+id: generic-template-kitchen-sink
+name: "Kitchen Sink (Widget Demo)"
+stats:
+  # Number widgets
+  - id: ksNumber
+    name: Number
+    type: number
+    config:
+      default: 3
+    display:
+      widget: input
+  - id: ksRange
+    name: Range (0–20)
+    type: number
+    config:
+      min: 0
+      max: 20
+      default: 12
+    display:
+      widget: range
+  - id: ksNumberCard
+    name: Soak
+    type: number
+    config:
+      min: 0
+      max: 99
+      default: 15
+    display:
+      widget: card
+      labelPosition: top
+  # String widgets
+  - id: ksText
+    name: Text
+    type: string
+    config:
+      default: "Editable text..."
+    display:
+      widget: textarea
+  - id: portrait
+    name: Portrait
+    type: string
+    base: true
+    config: {}
+    display:
+      widget: image
+  # Boolean widgets
+  - id: ksCheckbox
+    name: Checkbox
+    type: boolean
+    config:
+      default: true
+    display:
+      widget: checkbox
+  - id: ksToggle
+    name: Toggle
+    type: boolean
+    config:
+      default: false
+    display:
+      widget: toggle
+  # Pool widgets
+  - id: ksPoolInput
+    name: Pool (inputs)
+    type: pool
+    config:
+      default:
+        current: 8
+        max: 10
+    display:
+      widget: input
+  - id: ksPoolBar
+    name: Pool (bar)
+    type: pool
+    config:
+      default:
+        current: 7
+        max: 10
+    display:
+      widget: bar
+  - id: ksPoolDots
+    name: Pool dots (circle)
+    type: pool
+    config:
+      default:
+        current: 3
+        max: 5
+    display:
+      widget: dots
+  - id: ksPoolDiamond
+    name: Pool dots (diamond)
+    type: pool
+    config:
+      default:
+        current: 2
+        max: 5
+    display:
+      widget: dots
+      fullIcon: "fas diamond"
+      emptyIcon: "far diamond"
+  - id: ksPoolStars
+    name: Pool dots (star)
+    type: pool
+    config:
+      default:
+        current: 4
+        max: 5
+    display:
+      widget: dots
+      fullIcon: "fas star"
+      emptyIcon: "far star"
+  - id: ksPoolMixed
+    name: Pool dots (mixed icons)
+    type: pool
+    config:
+      default:
+        current: 2
+        max: 5
+    display:
+      widget: dots
+      fullIcon: "fas skull"
+      emptyIcon: "far circle"
+      fixedWidth: true
+  - id: ksPoolCheckboxes
+    name: Pool checkboxes (0–4)
+    type: pool
+    config:
+      default:
+        current: 2
+        max: 4
+    display:
+      widget: checkboxes
+  - id: ksPoolClock
+    name: Pool clock (0–6)
+    type: pool
+    config:
+      default:
+        current: 3
+        max: 6
+    display:
+      widget: clock
+  - id: ksPoolCard
+    name: Strain
+    type: pool
+    config:
+      default:
+        current: 60
+        max: 200
+    display:
+      widget: card
+      labelPosition: top
+  # Choice widget
+  - id: ksChoice
+    name: Choice (dropdown)
+    type: choice
+    config:
+      options:
+        - Option A
+        - Option B
+        - Option C
+      default: Option B
+    display:
+      widget: select
+  # Stat-card group children
+  - id: ksMelee
+    name: Melee
+    type: number
+    config:
+      min: 0
+      max: 5
+      default: 1
+    display:
+      widget: input
+  - id: ksRanged
+    name: Ranged
+    type: number
+    config:
+      min: 0
+      max: 5
+      default: 1
+    display:
+      widget: input
+  - id: ksXpAvailable
+    name: Available
+    type: number
+    config:
+      min: 0
+      default: 60
+    display:
+      widget: input
+  - id: ksXpSpent
+    name: Spent
+    type: number
+    config:
+      min: 0
+      default: 200
+    display:
+      widget: input
+  # Block widget
+  - id: ksBlock
+    name: Block
+    type: block
+    config: {}
+    display:
+      widget: card
+  # List widget
+  - id: ksList
+    name: List
+    type: list
+    config:
+      itemType:
+        id: item
+        name: Item
+        type: block
+        config: {}
+        display:
+          widget: card
+    display:
+      widget: card
+  # Blank widget
+  - id: ksBlank
+    name: Spacer
+    type: blank
+    config: {}
+    display:
+      widget: spacer
+layout:
+  # Row 1: portrait beside Strings & Choice + the stat-card demos, consolidated into one column so the right
+  # side fills out alongside the portrait's height instead of leaving a large empty card.
+  - type: row
+    nodeID: 706617d4-ce8b-4056-8251-9bfd194e97ab
+    children:
+      - type: column
+        nodeID: e57b46df-ea9f-41e4-ac42-92877221cb3b
+        width: 3
+        children:
+          - type: stat
+            nodeID: b7f40d23-e3e6-448a-844d-c39f33e05737
+            statID: portrait
+      - type: column
+        nodeID: a6100e1b-59d7-449c-a6cb-27dfe4aa8c13
+        width: 9
+        children:
+          - type: group
+            nodeID: f19146fa-9070-4433-8adb-586bef937ac5
+            label: Strings & Choice
+            children:
+              - type: stat
+                nodeID: 3be8c69e-cb16-48e9-b438-eee963e0344b
+                statID: ksText
+              - type: stat
+                nodeID: c49b28c1-7327-4217-b88c-816862a38421
+                statID: ksChoice
+          - type: row
+            nodeID: 1f0c5b2a-3d4e-4f60-8a91-2c3d4e5f6071
+            children:
+              - type: column
+                nodeID: 2a1b3c4d-5e6f-4071-9182-3c4d5e6f7081
+                width: 4
+                children:
+                  - type: group
+                    nodeID: 3b2c4d5e-6f70-4182-a293-4d5e6f708192
+                    label: ""
+                    display:
+                      variant: stat-card
+                      joiner: "/"
+                      labelPosition: top
+                    children:
+                      - type: stat
+                        nodeID: 4c3d5e6f-7081-4293-b3a4-5e6f70819203
+                        statID: ksMelee
+                      - type: stat
+                        nodeID: 5d4e6f70-8192-43a4-c4b5-6f7081920314
+                        statID: ksRanged
+              - type: column
+                nodeID: 6e5f7081-9203-44b5-d5c6-708192031425
+                width: 4
+                children:
+                  - type: group
+                    nodeID: 7f608192-0314-45c6-e6d7-819203142536
+                    label: Experience
+                    display:
+                      variant: stat-card
+                      joiner: "/"
+                      labelPosition: top
+                    children:
+                      - type: stat
+                        nodeID: 80719203-1425-46d7-f7e8-920314253647
+                        statID: ksXpAvailable
+                      - type: stat
+                        nodeID: 91820314-2536-47e8-08f9-031425364758
+                        statID: ksXpSpent
+              - type: column
+                nodeID: a2930415-3647-48f9-1900-142536475869
+                width: 4
+                children:
+                  - type: group
+                    nodeID: b3a40516-4758-4900-2a11-25364758697a
+                    label: Defenses
+                    children:
+                      - type: stat
+                        nodeID: c4b50617-5869-4a11-3b22-364758697a8b
+                        statID: ksNumberCard
+                      - type: stat
+                        nodeID: d5c60718-697a-4b22-4c33-4758697a8b9c
+                        statID: ksPoolCard
+  # Row 2: Number widgets beside Pool + Boolean widgets
+  - type: row
+    nodeID: 92fafa83-187c-453d-91ad-1e2a74e0b174
+    children:
+      - type: column
+        nodeID: 5a1be5e1-2f9b-43ca-808a-e759507859fe
+        width: 6
+        children:
+          - type: group
+            nodeID: aa276e22-1fd5-47d6-8966-83081fd0994d
+            label: Number Widgets
+            children:
+              - type: stat
+                nodeID: 6874f6b8-289b-467e-a116-71d3a4a2f2a3
+                statID: ksNumber
+              - type: stat
+                nodeID: e246ac22-a0b8-472a-bd38-80b57e730a37
+                statID: ksRange
+              - type: stat
+                nodeID: 9042d71d-0652-42c2-8033-4f75665ca877
+                statID: ksBlank
+          - type: group
+            nodeID: 14d7ac2e-4db1-498d-a0d2-e333a20d7446
+            label: Boolean Widgets
+            children:
+              - type: stat
+                nodeID: 89cd49dc-88bc-4ff8-98f4-8840f789964f
+                statID: ksCheckbox
+              - type: stat
+                nodeID: 14f49ab6-250b-4360-9da9-a20cf662ef06
+                statID: ksToggle
+      - type: column
+        nodeID: 87cd1c86-8218-4031-8198-da527073cacf
+        width: 6
+        children:
+          - type: group
+            nodeID: d153a204-cb26-4cd6-ab51-f0632e719a30
+            label: Pool Widgets
+            children:
+              - type: stat
+                nodeID: 085ce97a-7584-4d6d-afa7-e9644699736d
+                statID: ksPoolInput
+              - type: stat
+                nodeID: dbde2f56-f36e-44de-9198-2bcc1e650120
+                statID: ksPoolBar
+              - type: stat
+                nodeID: 0b0e069d-64e8-4b31-9900-207da3f78411
+                statID: ksPoolDots
+              - type: stat
+                nodeID: 1c1f17ae-2b3c-4d5e-9f60-718293a4b5c6
+                statID: ksPoolDiamond
+              - type: stat
+                nodeID: 2d2e28bf-3c4d-4e6f-a071-8293a4b5c6d7
+                statID: ksPoolStars
+              - type: stat
+                nodeID: 3e3f39c0-4d5e-4f70-b182-93a4b5c6d7e8
+                statID: ksPoolMixed
+              - type: stat
+                nodeID: 4f404ad1-5e6f-4081-c293-a4b5c6d7e8f9
+                statID: ksPoolCheckboxes
+              - type: stat
+                nodeID: 50515be2-6f70-4192-d3a4-b5c6d7e8f90a
+                statID: ksPoolClock
+  # Row 4: Blocks & Lists (full-width top-level group)
+  - type: group
+    nodeID: f8b8e087-4515-4d22-838f-f7aef2b7d2b9
+    label: Blocks & Lists
+    children:
+      - type: stat
+        nodeID: 0c92ae72-6463-4e88-9b32-838323a71334
+        statID: ksBlock
+      - type: stat
+        nodeID: 27421ce3-99d7-4711-b7ab-eb48a6dfe12d
+        statID: ksList

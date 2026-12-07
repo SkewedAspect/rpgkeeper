@@ -72,8 +72,15 @@
                 </BContainer>
             </BTab>
 
-            <!-- System view tabs -->
-            <BTab v-for="(view, index) in systemViews" :key="view.id" :active="index === 0">
+            <!-- System view tabs. lazy + unmount-lazy so only the active pane is mounted: two panes (e.g. the sheet and
+                 the layout editor) rendering the same stat ids at once would emit duplicate DOM ids. -->
+            <BTab
+                v-for="(view, index) in systemViews"
+                :key="view.id"
+                :active="index === 0"
+                lazy
+                unmount-lazy
+            >
                 <template #title>
                     <Fa :icon="view.icon" />
                     {{ view.title }}

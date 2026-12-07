@@ -93,7 +93,40 @@
                         @update:model-value="ctx.setGroupLabel(selectedGroup.nodeID, String($event))"
                     />
                 </BFormGroup>
+
+                <BFormGroup label="Variant" label-for="grp-variant" class="mt-2">
+                    <BFormSelect
+                        id="grp-variant"
+                        :model-value="groupVariant"
+                        :disabled="ctx.readonly.value"
+                        :options="groupVariantOptions"
+                        @update:model-value="onGroupDisplayChange(selectedGroup, 'variant', String($event))"
+                    />
+                </BFormGroup>
+
+                <template v-if="groupVariant === 'stat-card'">
+                    <BFormGroup label="Joiner" label-for="grp-joiner" class="mt-2">
+                        <BFormInput
+                            id="grp-joiner"
+                            :model-value="groupJoiner"
+                            :disabled="ctx.readonly.value"
+                            placeholder="/"
+                            @update:model-value="onGroupDisplayChange(selectedGroup, 'joiner', String($event))"
+                        />
+                    </BFormGroup>
+                    <BFormGroup label="Label position" label-for="grp-label-position" class="mt-2">
+                        <BFormSelect
+                            id="grp-label-position"
+                            :model-value="groupLabelPosition"
+                            :disabled="ctx.readonly.value"
+                            :options="labelPositionOptions"
+                            @update:model-value="onGroupDisplayChange(selectedGroup, 'labelPosition', String($event))"
+                        />
+                    </BFormGroup>
+                </template>
+
                 <BFormCheckbox
+                    v-if="groupVariant !== 'stat-card'"
                     :model-value="gridEnabled"
                     :disabled="ctx.readonly.value"
                     switch
@@ -155,6 +188,58 @@
                             @update:model-value="ctx.changeStatType(selectedStat.id, $event as StatPrimitiveType)"
                         />
                     </BFormGroup>
+
+                    <BFormGroup label="Widget" label-for="stat-widget" class="mt-2">
+                        <BFormSelect
+                            id="stat-widget"
+                            :model-value="selectedStat.display?.widget"
+                            :disabled="ctx.readonly.value"
+                            :options="widgetOptions(selectedStat.type)"
+                            @update:model-value="onWidgetChange(selectedStat, String($event))"
+                        />
+                    </BFormGroup>
+
+                    <template v-if="selectedStat.display?.widget === 'dots'">
+                        <BFormGroup label="Filled icon" label-for="stat-full-icon" class="mt-2">
+                            <BFormInput
+                                id="stat-full-icon"
+                                :model-value="(selectedStat.display?.fullIcon as string | undefined)"
+                                :disabled="ctx.readonly.value"
+                                placeholder="fas circle"
+                                @update:model-value="onDisplayChange(selectedStat, 'fullIcon', String($event))"
+                            />
+                        </BFormGroup>
+                        <BFormGroup label="Empty icon" label-for="stat-empty-icon" class="mt-2">
+                            <BFormInput
+                                id="stat-empty-icon"
+                                :model-value="(selectedStat.display?.emptyIcon as string | undefined)"
+                                :disabled="ctx.readonly.value"
+                                placeholder="far circle"
+                                @update:model-value="onDisplayChange(selectedStat, 'emptyIcon', String($event))"
+                            />
+                        </BFormGroup>
+                        <BFormCheckbox
+                            :model-value="selectedStat.display?.fixedWidth === true"
+                            :disabled="ctx.readonly.value"
+                            switch
+                            class="mt-2"
+                            @update:model-value="onDisplayChange(selectedStat, 'fixedWidth', $event as boolean)"
+                        >
+                            Fixed width
+                        </BFormCheckbox>
+                    </template>
+
+                    <template v-if="selectedStat.display?.widget === 'card'">
+                        <BFormGroup label="Label position" label-for="stat-label-position" class="mt-2">
+                            <BFormSelect
+                                id="stat-label-position"
+                                :model-value="(selectedStat.display?.labelPosition as string | undefined) ?? 'top'"
+                                :disabled="ctx.readonly.value"
+                                :options="labelPositionOptions"
+                                @update:model-value="onDisplayChange(selectedStat, 'labelPosition', String($event))"
+                            />
+                        </BFormGroup>
+                    </template>
 
                     <BFormCheckbox
                         :model-value="selectedStat.base === true"
@@ -225,6 +310,7 @@
     // Interfaces
     import { BINDABLE_CHARACTER_FIELDS } from '@rpgk/core';
     import type {
+        GroupDisplay,
         LayoutColumn,
         LayoutGrid,
         LayoutNode,
@@ -243,6 +329,9 @@
 
     // Components
     import StatConfigEditor from './statConfigEditor.vue';
+
+    // Widgets
+    import { widgetOptions } from './widgets/index.ts';
 
     //------------------------------------------------------------------------------------------------------------------
     // Setup
@@ -319,6 +408,22 @@
 
     const typeOptions = STAT_TYPE_OPTIONS;
 
+    const groupVariantOptions = [
+        { value: 'section', text: 'Section' },
+        { value: 'stat-card', text: 'Stat Card' },
+    ];
+
+    const labelPositionOptions = [
+        { value: 'top', text: 'Top' },
+        { value: 'bottom', text: 'Bottom' },
+    ];
+
+    const groupVariant = computed<string>(() => selectedGroup.value?.display?.variant ?? 'section');
+
+    const groupJoiner = computed<string>(() => selectedGroup.value?.display?.joiner ?? '/');
+
+    const groupLabelPosition = computed<string>(() => selectedGroup.value?.display?.labelPosition ?? 'top');
+
     const bindableFieldList = BINDABLE_CHARACTER_FIELDS.join(', ');
 
     // Warn when a stat is flagged base-bound but its id isn't an allow-listed field — the binding will silently fall
@@ -332,6 +437,21 @@
     //------------------------------------------------------------------------------------------------------------------
     // Methods
     //------------------------------------------------------------------------------------------------------------------
+
+    function onWidgetChange(stat : StatDefinition, widget : string) : void
+    {
+        ctx.updateStatDef(stat.id, 'display', { ...stat.display, widget });
+    }
+
+    function onDisplayChange(stat : StatDefinition, key : string, value : unknown) : void
+    {
+        ctx.updateStatDef(stat.id, 'display', { ...stat.display, [key]: value });
+    }
+
+    function onGroupDisplayChange(group : StatGroup, key : keyof GroupDisplay, value : unknown) : void
+    {
+        ctx.setGroupDisplay(group.nodeID, { ...group.display, [key]: value } as GroupDisplay);
+    }
 
     function onToggleGrid(enabled : boolean) : void
     {

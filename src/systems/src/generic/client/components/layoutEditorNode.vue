@@ -154,6 +154,20 @@
         </div>
 
         <div class="card-body py-2">
+            <!-- inert WYSIWYG preview of the stat-card face; the draggable list below keeps children editable -->
+            <div
+                v-if="groupNode && groupNode.display?.variant === 'stat-card'"
+                class="stat-card-preview mb-2"
+                inert
+            >
+                <StatCardGroup
+                    :node="groupNode"
+                    :stats="ctx.stats.value"
+                    :values="previewValues"
+                    :readonly="true"
+                />
+            </div>
+
             <VueDraggable
                 :model-value="node.children"
                 class="group-body d-flex flex-column gap-2"
@@ -185,12 +199,14 @@
         @click.stop="ctx.select(node.nodeID)"
     >
         <span class="node-drag-handle stat-handle"><Fa icon="grip-vertical" /></span>
-        <div class="stat-content">
+        <!-- inert + pointer-events:none keep the preview non-interactive while rendering the editable (sheet)
+             form, so the editor is true WYSIWYG (a widget's editable controls show here exactly as on the sheet). -->
+        <div class="stat-content" inert>
             <StatRenderer
                 v-if="statDef"
                 :stat="statDef"
                 :model-value="previewValue"
-                :readonly="true"
+                :readonly="false"
             />
             <span v-else class="text-danger small">Missing stat: {{ node.statID }}</span>
         </div>
@@ -331,7 +347,7 @@
     import { VueDraggable } from 'vue-draggable-plus';
 
     // Interfaces
-    import { type LayoutNode, type StatDefinition, zeroValue } from '../../models.ts';
+    import { type LayoutNode, type StatDefinition, type StatGroup, zeroValue } from '../../models.ts';
 
     // Context
     import { useEditorContext } from '../editorContext.ts';
@@ -341,6 +357,7 @@
 
     // Components
     import StatRenderer from './statRenderer.vue';
+    import StatCardGroup from './statCardGroup.vue';
 
     //------------------------------------------------------------------------------------------------------------------
     // Component Definition
@@ -363,6 +380,35 @@
     const statDef = computed<StatDefinition | null>(() =>
     {
         return props.node.type === 'stat' ? ctx.findStat(props.node.statID) : null;
+    });
+
+    const groupNode = computed<StatGroup | null>(() =>
+    {
+        return props.node.type === 'group' ? props.node : null;
+    });
+
+    // Default value map for the stat-card preview: the same default-resolution the sheet uses, keyed by child stat id.
+    const previewValues = computed<Record<string, unknown>>(() =>
+    {
+        const group = groupNode.value;
+        if(!group) { return {}; }
+
+        const out : Record<string, unknown> = {};
+        for(const child of group.children)
+        {
+            if(child.type === 'stat')
+            {
+                const def = ctx.findStat(child.statID);
+                if(def)
+                {
+                    const cfg = def.config as Record<string, unknown>;
+                    out[child.statID] = (cfg && 'default' in cfg && cfg.default !== undefined)
+                        ? cfg.default
+                        : zeroValue(def.type);
+                }
+            }
+        }
+        return out;
     });
 
     const previewValue = computed<unknown>(() =>

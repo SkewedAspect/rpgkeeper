@@ -128,6 +128,10 @@ export interface StatDefinition
     // When true, this stat binds to a base character field (e.g. portrait) instead of details.values. The stat's id
     // must be one of BINDABLE_CHARACTER_FIELDS for the binding to take effect.
     base ?: boolean;
+
+    // A CEL expression that derives this stat's value from others (referenced as `stats.<id>`). When set, the stat is
+    // read-only, computed rather than stored, and excluded from details.values.
+    computed ?: string;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -157,12 +161,22 @@ export interface LayoutGrid
     children : LayoutNode[];
 }
 
+// How a group renders. 'section' is the classic labeled card of child widgets; 'stat-card' collapses the group into
+// a single EotE-style stat card whose header and value row are the children's labels/values joined by `joiner`.
+export interface GroupDisplay
+{
+    variant ?: 'section' | 'stat-card';
+    joiner ?: string;
+    labelPosition ?: 'top' | 'bottom';
+}
+
 export interface StatGroup
 {
     type : 'group';
     nodeID : string;
     label : string;
     children : LayoutNode[];
+    display ?: GroupDisplay;
 }
 
 export interface StatRef

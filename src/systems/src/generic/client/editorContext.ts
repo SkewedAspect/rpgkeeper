@@ -8,7 +8,7 @@
 import { type ComputedRef, type InjectionKey, type Ref, inject } from 'vue';
 
 // Models
-import type { LayoutNode, StatDefinition, StatPrimitiveType } from '../models.ts';
+import type { GroupDisplay, LayoutNode, StatDefinition, StatPrimitiveType } from '../models.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Selection Types
@@ -54,6 +54,7 @@ export interface SchemaEditorContext
     // Container property mutations
     setColumnWidth(columnNodeID : string, width : number) : void;
     setGroupLabel(groupNodeID : string, label : string) : void;
+    setGroupDisplay(groupNodeID : string, display : GroupDisplay) : void;
 
     // Stat mutations
     addStat(parentNodeID : string, type : StatPrimitiveType) : void;

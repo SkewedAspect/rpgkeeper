@@ -50,7 +50,17 @@
         />
     </div>
 
-    <!-- Group: labeled section rendered as a card -->
+    <!-- Group (stat-card variant): the whole group collapses into one EotE-style stat card -->
+    <StatCardGroup
+        v-else-if="node.type === 'group' && node.display?.variant === 'stat-card'"
+        :node="node"
+        :stats="stats"
+        :values="values"
+        :readonly="readonly"
+        @update:value="onUpdateValue"
+    />
+
+    <!-- Group (section variant): labeled section rendered as a card -->
     <RpgkCard v-else-if="node.type === 'group'" :title="node.label">
         <div class="d-flex flex-column gap-2">
             <LayoutRenderer
@@ -80,6 +90,10 @@
 <style lang="scss" scoped>
     .layout-row {
         min-width: 0;
+
+        // Columns take their natural height instead of stretching to the tallest sibling (flexbox's default), so a
+        // short column doesn't inherit a tall neighbor's height as dead space.
+        align-items: flex-start;
     }
 
     .layout-column {
@@ -105,6 +119,7 @@
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
     import StatRenderer from './statRenderer.vue';
+    import StatCardGroup from './statCardGroup.vue';
 
     //------------------------------------------------------------------------------------------------------------------
     // Component Definition

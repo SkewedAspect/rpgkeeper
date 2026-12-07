@@ -150,7 +150,7 @@
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script lang="ts" setup>
-    import { computed, provide, ref, watch } from 'vue';
+    import { computed, onBeforeUnmount, provide, ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
 
     // Interfaces
@@ -159,6 +159,7 @@
         type DisplayConfig,
         type GenericSystemDetails,
         type GenericTemplateData,
+        type GroupDisplay,
         type LayoutNode,
         type StatConfig,
         type StatDefinition,
@@ -199,12 +200,18 @@
     // Context
     import { EDITOR_CONTEXT_KEY, type SchemaEditorContext, type Selection } from '../editorContext.ts';
 
+    // Draft stash
+    import { clearDraftStash, setDraftStash, takeDraftStash } from '../editorDraftStash.ts';
+
     // Helpers
-    import { defaultConfigForType, slugify, uniqueStatID } from '../editorHelpers.ts';
+    import { defaultConfigForType, toIdentifier, uniqueStatID } from '../editorHelpers.ts';
 
     // Components
     import LayoutEditorCanvas from './layoutEditorCanvas.vue';
     import PropertiesSidebar from './propertiesSidebar.vue';
+
+    // Widgets
+    import { WIDGETS } from './widgets/index.ts';
 
     //------------------------------------------------------------------------------------------------------------------
     // Component Definition
@@ -407,6 +414,23 @@
             return;
         }
 
+        // On (re)mount (oldChar is undefined only on the immediate call), restore an unsaved draft stashed when this
+        // editor last unmounted — e.g. a tab switch. A clean or stale-character stash is dropped, falling through to a
+        // fresh reset so external changes are picked up.
+        if(oldChar === undefined)
+        {
+            const stashed = takeDraftStash(newChar.id ?? '');
+            if(stashed && stashed.dirty)
+            {
+                draftStats.value = stashed.stats;
+                draftLayout.value = stashed.layout;
+                draftTemplateID.value = stashed.templateID;
+                savedSnapshot.value = stashed.savedSnapshot;
+                selectedNodeID.value = stashed.selectedNodeID;
+                return;
+            }
+        }
+
         // For same-character refreshes (clean draft), try to keep the current selection alive.
         const prevSelection = sameChar ? selectedNodeID.value : null;
 
@@ -417,6 +441,28 @@
             selectedNodeID.value = prevSelection;
         }
     }, { immediate: true });
+
+    // The editor tab unmounts when the character page switches to another tab (so only the active pane is in the DOM).
+    // Stash the current draft so remounting restores unsaved layout edits instead of resetting to the saved state.
+    onBeforeUnmount(() =>
+    {
+        const character = char.value;
+        if(!character?.id)
+        {
+            clearDraftStash();
+            return;
+        }
+
+        setDraftStash({
+            charID: character.id,
+            stats: draftStats.value,
+            layout: draftLayout.value,
+            templateID: draftTemplateID.value,
+            savedSnapshot: savedSnapshot.value,
+            selectedNodeID: selectedNodeID.value,
+            dirty: dirty.value,
+        });
+    });
 
     //------------------------------------------------------------------------------------------------------------------
     // Context Mutations — Lookups
@@ -551,6 +597,12 @@
         if(group && group.type === 'group') { group.label = label; }
     }
 
+    function setGroupDisplay(groupNodeID : string, display : GroupDisplay) : void
+    {
+        const group = findNodeByID(draftLayout.value, groupNodeID);
+        if(group && group.type === 'group') { group.display = display; }
+    }
+
     //------------------------------------------------------------------------------------------------------------------
     // Context Mutations — Stats
     //------------------------------------------------------------------------------------------------------------------
@@ -561,7 +613,7 @@
         if(!node || !isContainer(node)) { return; }
 
         // Stat IDs are generated once at creation and never regenerated.
-        const id = uniqueStatID(slugify(`new-${ type }`), new Set(draftStats.value.map((stat) => stat.id)));
+        const id = uniqueStatID(toIdentifier(`new ${ type }`), new Set(draftStats.value.map((stat) => stat.id)));
         const newStat : StatDefinition = {
             id,
             name: `New ${ capitalize(type) }`,
@@ -606,6 +658,10 @@
 
         stat.type = newType;
         stat.config = defaultConfigForType(newType);
+
+        // The previous widget likely isn't valid for the new type; reset to the new type's default so the picker and
+        // renderer stay consistent. (resolveWidget already falls back, but this keeps the stored value honest.)
+        stat.display = { ...stat.display, widget: WIDGETS[newType].default };
     }
 
     function removeStat(statID : string) : void
@@ -645,6 +701,7 @@
 
         setColumnWidth,
         setGroupLabel,
+        setGroupDisplay,
 
         addStat,
         addStatRef,

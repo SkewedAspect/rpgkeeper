@@ -93,7 +93,7 @@ stats:
       default: 10
     display:
       widget: number
-  - id: str-modifier
+  - id: strModifier
     name: STR Modifier
     type: number
     config:
@@ -107,7 +107,7 @@ stats:
       default: 10
     display:
       widget: number
-  - id: dex-modifier
+  - id: dexModifier
     name: DEX Modifier
     type: number
     config:
@@ -121,7 +121,7 @@ stats:
       default: 10
     display:
       widget: number
-  - id: con-modifier
+  - id: conModifier
     name: CON Modifier
     type: number
     config:
@@ -135,7 +135,7 @@ stats:
       default: 10
     display:
       widget: number
-  - id: int-modifier
+  - id: intModifier
     name: INT Modifier
     type: number
     config:
@@ -149,7 +149,7 @@ stats:
       default: 10
     display:
       widget: number
-  - id: wis-modifier
+  - id: wisModifier
     name: WIS Modifier
     type: number
     config:
@@ -163,7 +163,7 @@ stats:
       default: 10
     display:
       widget: number
-  - id: cha-modifier
+  - id: chaModifier
     name: CHA Modifier
     type: number
     config:
@@ -172,7 +172,7 @@ stats:
       widget: number
   # Combat
   # min: -10 because 3.5 characters are dying (not dead) from 0 to -9, dead at -10
-  - id: hit-points
+  - id: hitPoints
     name: Hit Points
     type: pool
     config:
@@ -182,21 +182,21 @@ stats:
         max: 8
     display:
       widget: pool
-  - id: armor-class
+  - id: armorClass
     name: Armor Class
     type: number
     config:
       default: 10
     display:
       widget: number
-  - id: touch-ac
+  - id: touchAc
     name: Touch AC
     type: number
     config:
       default: 10
     display:
       widget: number
-  - id: flat-footed-ac
+  - id: flatFootedAc
     name: Flat-Footed AC
     type: number
     config:
@@ -210,7 +210,7 @@ stats:
       default: 0
     display:
       widget: number
-  - id: base-attack-bonus
+  - id: baseAttackBonus
     name: Base Attack Bonus
     type: number
     config:
@@ -289,7 +289,7 @@ stats:
       default: 0
     display:
       widget: number
-  - id: decipher-script
+  - id: decipherScript
     name: Decipher Script
     type: number
     config:
@@ -303,7 +303,7 @@ stats:
       default: 0
     display:
       widget: number
-  - id: disable-device
+  - id: disableDevice
     name: Disable Device
     type: number
     config:
@@ -317,7 +317,7 @@ stats:
       default: 0
     display:
       widget: number
-  - id: escape-artist
+  - id: escapeArtist
     name: Escape Artist
     type: number
     config:
@@ -331,14 +331,14 @@ stats:
       default: 0
     display:
       widget: number
-  - id: gather-information
+  - id: gatherInformation
     name: Gather Information
     type: number
     config:
       default: 0
     display:
       widget: number
-  - id: handle-animal
+  - id: handleAnimal
     name: Handle Animal
     type: number
     config:
@@ -387,14 +387,14 @@ stats:
       default: 0
     display:
       widget: number
-  - id: move-silently
+  - id: moveSilently
     name: Move Silently
     type: number
     config:
       default: 0
     display:
       widget: number
-  - id: open-lock
+  - id: openLock
     name: Open Lock
     type: number
     config:
@@ -429,14 +429,14 @@ stats:
       default: 0
     display:
       widget: number
-  - id: sense-motive
+  - id: senseMotive
     name: Sense Motive
     type: number
     config:
       default: 0
     display:
       widget: number
-  - id: sleight-of-hand
+  - id: sleightOfHand
     name: Sleight of Hand
     type: number
     config:
@@ -478,14 +478,14 @@ stats:
       default: 0
     display:
       widget: number
-  - id: use-magic-device
+  - id: useMagicDevice
     name: Use Magic Device
     type: number
     config:
       default: 0
     display:
       widget: number
-  - id: use-rope
+  - id: useRope
     name: Use Rope
     type: number
     config:
@@ -503,7 +503,7 @@ stats:
         type: block
         config:
           extraProps:
-            - id: attack-bonus
+            - id: attackBonus
               name: Attack Bonus
               type: number
               config: {}
@@ -527,7 +527,7 @@ stats:
               config: {}
               display:
                 widget: string
-            - id: weapon-type
+            - id: weaponType
               name: Type
               type: string
               config: {}
@@ -552,12 +552,12 @@ stats:
     display:
       widget: list
   # Special Abilities
-  - id: special-abilities
+  - id: specialAbilities
     name: Special Abilities
     type: list
     config:
       itemType:
-        id: special-ability
+        id: specialAbility
         name: Special Ability
         type: block
         config: {}
@@ -566,7 +566,7 @@ stats:
     display:
       widget: list
   # Spell Slots — pool per level (current = remaining today, max = slots/day)
-  - id: level-0-slots
+  - id: level0Slots
     name: Level 0
     type: pool
     config:
@@ -576,7 +576,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-1-slots
+  - id: level1Slots
     name: Level 1
     type: pool
     config:
@@ -586,7 +586,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-2-slots
+  - id: level2Slots
     name: Level 2
     type: pool
     config:
@@ -596,7 +596,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-3-slots
+  - id: level3Slots
     name: Level 3
     type: pool
     config:
@@ -606,7 +606,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-4-slots
+  - id: level4Slots
     name: Level 4
     type: pool
     config:
@@ -616,7 +616,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-5-slots
+  - id: level5Slots
     name: Level 5
     type: pool
     config:
@@ -626,7 +626,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-6-slots
+  - id: level6Slots
     name: Level 6
     type: pool
     config:
@@ -636,7 +636,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-7-slots
+  - id: level7Slots
     name: Level 7
     type: pool
     config:
@@ -646,7 +646,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-8-slots
+  - id: level8Slots
     name: Level 8
     type: pool
     config:
@@ -656,7 +656,7 @@ stats:
         max: 0
     display:
       widget: pool
-  - id: level-9-slots
+  - id: level9Slots
     name: Level 9
     type: pool
     config:
@@ -677,7 +677,7 @@ stats:
         type: block
         config:
           extraProps:
-            - id: spell-level
+            - id: spellLevel
               name: Spell Level
               type: number
               config:
@@ -815,37 +815,37 @@ layout:
                     statID: strength
                   - type: stat
                     nodeID: 40edda32-6b09-4de4-9f82-1b0a210315a5
-                    statID: str-modifier
+                    statID: strModifier
                   - type: stat
                     nodeID: 7bf25fc1-7de8-421d-90d9-43856febe30e
                     statID: dexterity
                   - type: stat
                     nodeID: 1c17ce4b-ad91-432f-8b6e-3b9c57ab0b1c
-                    statID: dex-modifier
+                    statID: dexModifier
                   - type: stat
                     nodeID: 8a0aa985-f982-43d5-9e5e-95918fef7601
                     statID: constitution
                   - type: stat
                     nodeID: 1241aaef-9240-453b-b399-f9b27a6262d0
-                    statID: con-modifier
+                    statID: conModifier
                   - type: stat
                     nodeID: 64ae2529-f761-46dc-8377-cdca28d24276
                     statID: intelligence
                   - type: stat
                     nodeID: 9306f35a-5bfe-48ff-9f9c-4532c934e1ad
-                    statID: int-modifier
+                    statID: intModifier
                   - type: stat
                     nodeID: a72e9e79-ae2c-4ae1-a9fe-5c3e4fb44a16
                     statID: wisdom
                   - type: stat
                     nodeID: a1e405a8-41ad-4a0d-a546-1896ab2d0ea2
-                    statID: wis-modifier
+                    statID: wisModifier
                   - type: stat
                     nodeID: 0d168c80-4fb5-4d99-97f9-1db7540ddc24
                     statID: charisma
                   - type: stat
                     nodeID: 8d6e53b2-6d04-4f6e-bc43-39defbf15cbf
-                    statID: cha-modifier
+                    statID: chaModifier
           - type: group
             nodeID: c58f17a8-f768-4cdf-a564-c084aea06ba5
             label: Saving Throws
@@ -869,22 +869,22 @@ layout:
             children:
               - type: stat
                 nodeID: 0d1d7cca-6918-487a-8723-55ab2a761821
-                statID: hit-points
+                statID: hitPoints
               - type: stat
                 nodeID: 744d2a05-f43c-42bd-8190-e7d7e2a17ba4
-                statID: armor-class
+                statID: armorClass
               - type: stat
                 nodeID: 42292f85-097c-4c26-80e7-777ed1c9b241
-                statID: touch-ac
+                statID: touchAc
               - type: stat
                 nodeID: 2a525c4c-408f-48fe-bf84-4dcf508adce5
-                statID: flat-footed-ac
+                statID: flatFootedAc
               - type: stat
                 nodeID: 3d07906a-1068-4e84-8a98-b67bf1ca318d
                 statID: initiative
               - type: stat
                 nodeID: 1db1ac6c-67a8-4a44-9be9-82eeed8467f3
-                statID: base-attack-bonus
+                statID: baseAttackBonus
               - type: stat
                 nodeID: 5f43437e-05ce-4ac5-8efe-d61f37eaebee
                 statID: grapple
@@ -916,28 +916,28 @@ layout:
                     statID: craft
                   - type: stat
                     nodeID: bb15c07b-5fce-4d73-8466-a825e7639632
-                    statID: decipher-script
+                    statID: decipherScript
                   - type: stat
                     nodeID: 57009a19-3131-4675-a814-095dc460c6b5
                     statID: diplomacy
                   - type: stat
                     nodeID: 0ef7eb33-a925-4fe7-95ab-245c8f736c95
-                    statID: disable-device
+                    statID: disableDevice
                   - type: stat
                     nodeID: 7025c5f4-14a4-4166-9d18-1b88a6b23753
                     statID: disguise
                   - type: stat
                     nodeID: 41c77d02-3892-46be-bda2-ca82ef103e00
-                    statID: escape-artist
+                    statID: escapeArtist
                   - type: stat
                     nodeID: d9e356e4-37da-4ec8-9e0f-63d14167221a
                     statID: forgery
                   - type: stat
                     nodeID: ba182768-3c20-4bc9-b812-2ddbe50fe09d
-                    statID: gather-information
+                    statID: gatherInformation
                   - type: stat
                     nodeID: 3dfd827f-78b4-4d8e-95c6-7ca282852992
-                    statID: handle-animal
+                    statID: handleAnimal
                   - type: stat
                     nodeID: 263d5165-82b2-4be0-a477-dfc42a15df2f
                     statID: heal
@@ -958,10 +958,10 @@ layout:
                     statID: listen
                   - type: stat
                     nodeID: 21743085-f31d-43ce-af53-bdd11d24e11a
-                    statID: move-silently
+                    statID: moveSilently
                   - type: stat
                     nodeID: 2ce98407-3f3d-479c-af27-b62cc6f8bf37
-                    statID: open-lock
+                    statID: openLock
                   - type: stat
                     nodeID: 76fdc1dc-e951-497b-aaf5-0a6eb8defdfe
                     statID: perform
@@ -976,10 +976,10 @@ layout:
                     statID: search
                   - type: stat
                     nodeID: 07116a12-0d29-4a84-b754-c5f23b25e6ef
-                    statID: sense-motive
+                    statID: senseMotive
                   - type: stat
                     nodeID: a40b8d2c-d095-4f1c-b385-6e92c8a9a977
-                    statID: sleight-of-hand
+                    statID: sleightOfHand
                   - type: stat
                     nodeID: 93da73f4-716e-4ec3-bf4a-db4c8e2cc4c8
                     statID: spellcraft
@@ -997,10 +997,10 @@ layout:
                     statID: tumble
                   - type: stat
                     nodeID: 3fce43d5-4977-4a7a-94aa-4383ba00a6f7
-                    statID: use-magic-device
+                    statID: useMagicDevice
                   - type: stat
                     nodeID: b0ddecf4-5987-41d0-84f5-4cc0808965b5
-                    statID: use-rope
+                    statID: useRope
       - type: column
         nodeID: 399c4640-fe5f-4dc7-a81e-baaf4985a9a9
         width: 6
@@ -1013,7 +1013,7 @@ layout:
             statID: feats
           - type: stat
             nodeID: cbf89d23-8018-4cf0-a2f4-45995fbbf12a
-            statID: special-abilities
+            statID: specialAbilities
           - type: group
             nodeID: 1f147f0d-c01e-4659-83e8-cb3bb0e9fcdb
             label: Spell Slots
@@ -1024,34 +1024,34 @@ layout:
                 children:
                   - type: stat
                     nodeID: 1b65b605-fbdd-4566-9754-106b6c7f923e
-                    statID: level-0-slots
+                    statID: level0Slots
                   - type: stat
                     nodeID: 9cecc2d9-6b3f-4c04-929f-4c50e57bffb2
-                    statID: level-1-slots
+                    statID: level1Slots
                   - type: stat
                     nodeID: 1081da35-aac5-4489-b00e-8d327772a182
-                    statID: level-2-slots
+                    statID: level2Slots
                   - type: stat
                     nodeID: 7acbaddf-169d-4af6-b42d-34d9925d4c19
-                    statID: level-3-slots
+                    statID: level3Slots
                   - type: stat
                     nodeID: bb3c49cc-923d-4b70-8b8f-e27eb5e0b09a
-                    statID: level-4-slots
+                    statID: level4Slots
                   - type: stat
                     nodeID: 906e725b-9037-4c0f-9778-ef7a8305ab41
-                    statID: level-5-slots
+                    statID: level5Slots
                   - type: stat
                     nodeID: 9cdaccf8-43e7-4429-9db4-3521dc6d62a9
-                    statID: level-6-slots
+                    statID: level6Slots
                   - type: stat
                     nodeID: c890d9ea-3e66-4f78-b233-ae7e032502b0
-                    statID: level-7-slots
+                    statID: level7Slots
                   - type: stat
                     nodeID: c75ff6d5-8043-44b0-8194-da5cd328ad25
-                    statID: level-8-slots
+                    statID: level8Slots
                   - type: stat
                     nodeID: a2e9a031-7762-4028-82f4-e73224477276
-                    statID: level-9-slots
+                    statID: level9Slots
           - type: stat
             nodeID: ee1cea41-db05-4412-ad57-3de9105ffe58
             statID: spells

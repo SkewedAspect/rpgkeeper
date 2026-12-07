@@ -117,25 +117,24 @@ export const ListConfigSchema : z.ZodObject<{ itemType : z.ZodType }> = z.object
     itemType: z.lazy(() => StatDefinitionSchema),
 });
 
-// `base` marks a stat as bound to a base character field (e.g. portrait) rather than details.values. It lives on the
-// FULL stat union only — block extraProps (the Flat union) can't be base-bound, so the shared branches are extended
-// here instead of carrying the flag themselves.
-const baseFlag = { base: z.boolean().optional() };
+// Stat-level flags that live on the FULL stat union only. `base` binds a stat to a base character field (block
+// extraProps — the Flat union — can't be base-bound); `computed` holds a CEL expression that derives the value.
+const statFlags = { base: z.boolean().optional(), computed: z.string().optional() };
 
 export const StatDefinitionSchema : z.ZodType = z.discriminatedUnion('type', [
-    numberStatBranch.extend(baseFlag),
-    stringStatBranch.extend(baseFlag),
-    booleanStatBranch.extend(baseFlag),
-    poolStatBranch.extend(baseFlag),
-    choiceStatBranch.extend(baseFlag),
-    blankStatBranch.extend(baseFlag),
+    numberStatBranch.extend(statFlags),
+    stringStatBranch.extend(statFlags),
+    booleanStatBranch.extend(statFlags),
+    poolStatBranch.extend(statFlags),
+    choiceStatBranch.extend(statFlags),
+    blankStatBranch.extend(statFlags),
     z.object({
         id: z.string(),
         name: z.string(),
         type: z.literal('block'),
         config: BlockConfigSchema,
         display: DisplayConfigSchema,
-        base: z.boolean().optional(),
+        ...statFlags,
     }),
     z.object({
         id: z.string(),
@@ -143,7 +142,7 @@ export const StatDefinitionSchema : z.ZodType = z.discriminatedUnion('type', [
         type: z.literal('list'),
         config: ListConfigSchema,
         display: DisplayConfigSchema,
-        base: z.boolean().optional(),
+        ...statFlags,
     }),
 ]);
 
@@ -192,11 +191,18 @@ export const LayoutGridSchema = z.object({
     children: z.array(LayoutNodeSchema),
 });
 
+export const GroupDisplaySchema = z.object({
+    variant: z.enum([ 'section', 'stat-card' ]).optional(),
+    joiner: z.string().optional(),
+    labelPosition: z.enum([ 'top', 'bottom' ]).optional(),
+});
+
 export const StatGroupSchema = z.object({
     type: z.literal('group'),
     nodeID: z.string(),
     label: z.string(),
     children: z.array(LayoutNodeSchema),
+    display: GroupDisplaySchema.optional(),
 });
 
 export { LayoutNodeSchema };

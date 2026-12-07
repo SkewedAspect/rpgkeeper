@@ -39,12 +39,28 @@ export const FLAT_STAT_TYPE_OPTIONS : { value : StatPrimitiveType; text : string
 // String Utilities
 //----------------------------------------------------------------------------------------------------------------------
 
-export function slugify(name : string) : string
+// Derives a valid camelCase identifier from a display name. Stat ids double as CEL references in computed
+// expressions (`stats.<id>`), where hyphens would parse as subtraction — so ids must be identifier-safe, not slugs.
+export function toIdentifier(name : string) : string
 {
-    return name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+    const words = name
+        .replace(/[^a-zA-Z0-9]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if(words.length === 0) { return ''; }
+
+    const identifier = words
+        .map((word, index) =>
+        {
+            const lower = word.toLowerCase();
+            return index === 0 ? lower : lower.charAt(0).toUpperCase() + lower.slice(1);
+        })
+        .join('');
+
+    // Identifiers can't start with a digit (invalid in CEL/JS); prefix an underscore if one leaks through.
+    return (/^[0-9]/).test(identifier) ? `_${ identifier }` : identifier;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -57,9 +73,10 @@ export function uniqueStatID(base : string, existing : Set<string>) : string
 
     if(!existing.has(seed)) { return seed; }
 
+    // Suffix without a separator so the result stays a valid identifier (`strength2`, not `strength-2`).
     let suffix = 2;
-    while(existing.has(`${ seed }-${ suffix }`)) { suffix++; }
-    return `${ seed }-${ suffix }`;
+    while(existing.has(`${ seed }${ suffix }`)) { suffix++; }
+    return `${ seed }${ suffix }`;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
