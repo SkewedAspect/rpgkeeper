@@ -6,7 +6,19 @@
 http:
   host: '0.0.0.0'
   port: 5678
-  secure: false
+
+  # How many reverse proxies sit in front of the server. Leave at 0 unless there really is one: with a proxy trusted,
+  # clients can otherwise forge their IP and protocol. (env: TRUST_PROXY)
+  trustProxy: 0
+
+  # `Secure` flag on the session cookie: true, false, or 'auto' to follow the protocol of each request. Behind a
+  # proxy, true only works when `trustProxy` is set and the proxy forwards `X-Forwarded-Proto`. (env:
+  # ENABLE_SECURE_COOKIE)
+  enableSecureCookie: 'auto'
+
+  # Send the headers that force browsers onto HTTPS (HSTS and `upgrade-insecure-requests`). Turn off when the site is
+  # served over plain HTTP, or the browser will refuse to load it. (env: ENABLE_SECURE_HEADERS)
+  enableSecureHeaders: true
 
 # Database
 database:
