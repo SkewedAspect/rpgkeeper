@@ -19,6 +19,7 @@
     "lint:types": "tsc --noEmit"
   },
   "dependencies": {
+    "@marcbachmann/cel-js": "^8.0.0",
     "zod": "^4.3.6"
   }
 }

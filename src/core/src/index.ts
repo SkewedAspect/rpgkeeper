@@ -8,5 +8,7 @@ export * from './models/index.ts';
 // Re-export utilities
 export * from './utils/types.ts';
 export * from './utils/codecs.ts';
+export * from './utils/dice.ts';
+export * from './utils/expression.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
