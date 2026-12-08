@@ -116,12 +116,12 @@ describe('SupplementSubManager', () =>
         it('should retrieve an official supplement from static.db', async () =>
         {
             // Use a known official supplement from the static database
-            const result = await manager.get('eote-ability-wookie');
+            const result = await manager.get('eote-talent-adversary');
 
-            expect(result.id).to.equal('eote-ability-wookie');
-            expect(result.name).to.equal('Wookie');
+            expect(result.id).to.equal('eote-talent-adversary');
+            expect(result.name).to.equal('Adversary');
             expect(result.system).to.equal('eote');
-            expect(result.type).to.equal('ability');
+            expect(result.type).to.equal('talent');
             expect(result.official).to.be.true;
             expect(result.owner).to.be.undefined;
         });
@@ -131,15 +131,15 @@ describe('SupplementSubManager', () =>
             // First create a homebrew supplement
             const created = await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
-                name: 'Custom Ability',
-                data: { description: 'My custom ability' },
+                type: 'talent',
+                name: 'Custom Talent',
+                data: { description: 'My custom talent' },
             });
 
             const result = await manager.get(created.id, testAccountID);
 
             expect(result.id).to.equal(created.id);
-            expect(result.name).to.equal('Custom Ability');
+            expect(result.name).to.equal('Custom Talent');
             expect(result.official).to.be.false;
             expect(result.owner).to.equal(testAccountID);
         });
@@ -153,41 +153,41 @@ describe('SupplementSubManager', () =>
     {
         beforeEach(async () =>
         {
-            // Add a homebrew ability
+            // Add a homebrew talent
             await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
-                name: 'Homebrew Ability',
+                type: 'talent',
+                name: 'Homebrew Talent',
                 data: {},
             });
         });
 
         it('should list only official supplements when includeHomebrew is false', async () =>
         {
-            const results = await manager.list('eote', 'ability', {
+            const results = await manager.list('eote', 'talent', {
                 includeOfficial: true,
                 includeHomebrew: false,
             });
 
             expect(results.every((supp) => supp.official)).to.be.true;
-            expect(results.find((supp) => supp.name === 'Homebrew Ability')).to.be.undefined;
+            expect(results.find((supp) => supp.name === 'Homebrew Talent')).to.be.undefined;
         });
 
         it('should list only homebrew supplements when includeOfficial is false', async () =>
         {
-            const results = await manager.list('eote', 'ability', {
+            const results = await manager.list('eote', 'talent', {
                 includeOfficial: false,
                 includeHomebrew: true,
                 accountID: testAccountID,
             });
 
             expect(results.every((supp) => !supp.official)).to.be.true;
-            expect(results.find((supp) => supp.name === 'Homebrew Ability')).to.not.be.undefined;
+            expect(results.find((supp) => supp.name === 'Homebrew Talent')).to.not.be.undefined;
         });
 
         it('should list combined official and homebrew supplements', async () =>
         {
-            const results = await manager.list('eote', 'ability', {
+            const results = await manager.list('eote', 'talent', {
                 includeOfficial: true,
                 includeHomebrew: true,
                 accountID: testAccountID,
@@ -202,7 +202,7 @@ describe('SupplementSubManager', () =>
 
         it('should sort results by name', async () =>
         {
-            const results = await manager.list('eote', 'ability', {
+            const results = await manager.list('eote', 'talent', {
                 includeOfficial: true,
                 includeHomebrew: true,
                 accountID: testAccountID,
@@ -224,7 +224,7 @@ describe('SupplementSubManager', () =>
         {
             await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
+                type: 'talent',
                 name: 'Force Sensitivity',
                 data: {},
             });
@@ -232,19 +232,19 @@ describe('SupplementSubManager', () =>
 
         it('should search official supplements', async () =>
         {
-            const results = await manager.search('eote', 'ability', 'Wookie', {
+            const results = await manager.search('eote', 'talent', 'Adversary', {
                 includeOfficial: true,
                 includeHomebrew: false,
             });
 
             expect(results.length).to.be.greaterThan(0);
             expect(results.every((supp) => supp.official)).to.be.true;
-            expect(results.every((supp) => supp.name.toLowerCase().includes('wookie'))).to.be.true;
+            expect(results.every((supp) => supp.name.toLowerCase().includes('adversary'))).to.be.true;
         });
 
         it('should search homebrew supplements', async () =>
         {
-            const results = await manager.search('eote', 'ability', 'Force', {
+            const results = await manager.search('eote', 'talent', 'Force', {
                 includeOfficial: false,
                 includeHomebrew: true,
                 accountID: testAccountID,
@@ -260,12 +260,12 @@ describe('SupplementSubManager', () =>
             // Add another homebrew that won't match
             await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
+                type: 'talent',
                 name: 'No Match Here',
                 data: {},
             });
 
-            const results = await manager.search('eote', 'ability', 'Force', {
+            const results = await manager.search('eote', 'talent', 'Force', {
                 includeOfficial: true,
                 includeHomebrew: true,
                 accountID: testAccountID,
@@ -312,7 +312,7 @@ describe('SupplementSubManager', () =>
         {
             const created = await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
+                type: 'talent',
                 name: 'Original',
                 data: { version: 1 },
             });
@@ -331,8 +331,8 @@ describe('SupplementSubManager', () =>
         {
             try
             {
-                await manager.update('eote-ability-wookie', testAccountID, {
-                    name: 'Hacked Wookie',
+                await manager.update('eote-talent-adversary', testAccountID, {
+                    name: 'Hacked Adversary',
                 });
                 expect.fail('Should have thrown an error');
             }
@@ -353,7 +353,7 @@ describe('SupplementSubManager', () =>
         {
             const created = await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
+                type: 'talent',
                 name: 'To Delete',
                 data: {},
             });
@@ -369,7 +369,7 @@ describe('SupplementSubManager', () =>
         {
             try
             {
-                await manager.remove('eote-ability-wookie', testAccountID);
+                await manager.remove('eote-talent-adversary', testAccountID);
                 expect.fail('Should have thrown an error');
             }
             catch (err)
@@ -387,7 +387,7 @@ describe('SupplementSubManager', () =>
     {
         it('should return true for official supplement', async () =>
         {
-            const exists = await manager.exists('eote-ability-wookie');
+            const exists = await manager.exists('eote-talent-adversary');
             expect(exists).to.be.true;
         });
 
@@ -395,7 +395,7 @@ describe('SupplementSubManager', () =>
         {
             const created = await manager.add(testAccountID, {
                 system: 'eote',
-                type: 'ability',
+                type: 'talent',
                 name: 'Exists Test',
                 data: {},
             });
@@ -422,7 +422,7 @@ describe('SupplementSubManager', () =>
             const types = manager.getTypes('eote');
 
             expect(types).to.be.an('array');
-            expect(types).to.include('ability');
+            expect(types).to.include('weapon');
             expect(types).to.include('talent');
         });
     });

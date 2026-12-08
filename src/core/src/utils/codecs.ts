@@ -121,6 +121,25 @@ export const isoToEpochMillis = z.codec(
 );
 
 //----------------------------------------------------------------------------------------------------------------------
+// String Codecs
+//----------------------------------------------------------------------------------------------------------------------
+
+/**
+ * Codec for a value stored as either a string or a number ↔ string.
+ *
+ * - decode: string or number → string
+ * - encode: string → string (unchanged)
+ */
+export const stringOrNumberToString = z.codec(
+    z.union([ z.string(), z.number() ]),
+    z.string(),
+    {
+        decode: (val : string | number) : string => String(val),
+        encode: (val : string) : string => val,
+    }
+);
+
+//----------------------------------------------------------------------------------------------------------------------
 // JSON Codecs
 //----------------------------------------------------------------------------------------------------------------------
 

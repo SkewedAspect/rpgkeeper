@@ -80,7 +80,7 @@ const validArmorRef = {
     hardpoints: 4,
     encumbrance: 4,
     rarity: 6,
-    attachments: [ 'eote-attachment-scanner', 'eote-attachment-overlay' ],
+    attachments: [ { id: 'eote-attachment-scanner' }, { id: 'eote-attachment-overlay', activatedMods: [ 0 ] } ],
     qualities: [ validQualityRef ],
 };
 
@@ -150,7 +150,7 @@ const validForce = {
 
 const validEoteDetails = {
     career: 'Bounty Hunter',
-    species: 'Human',
+    speciesRef: 'eote-human',
     specialization: 'Assassin',
     characteristics: validCharacteristics,
     experience: validExperience,
@@ -174,7 +174,7 @@ const validGenesysMotivations = {
 
 const validGenesysDetails = {
     career: 'Soldier',
-    species: 'Human',
+    speciesRef: 'genesys-archetype-human',
     characteristics: validCharacteristics,
     experience: validExperience,
     defenses: validDefenses,

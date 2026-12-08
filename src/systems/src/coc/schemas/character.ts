@@ -3,7 +3,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 import { z } from 'zod';
-import { jsonCodec } from '@rpgk/core/utils/codecs';
+import { jsonCodec, stringOrNumberToString } from '@rpgk/core/utils/codecs';
 
 // Local models
 import { validCoCCharacteristicNames } from '../models.ts';
@@ -103,11 +103,8 @@ export const CoCWeaponSchema = z.object({
     // Weapon-specific fields
     damage: z.string(),
     range: z.string(),
-    attacks: z.union([ z.string(), z.number() ])
-        .transform((val) => String(val)),
-    ammo: z.union([ z.string(), z.number() ])
-        .transform((val) => String(val))
-        .nullable(),
+    attacks: stringOrNumberToString,
+    ammo: stringOrNumberToString.nullable(),
     malfunction: z.number().int()
         .nullable(),
     skill: z.string(),
