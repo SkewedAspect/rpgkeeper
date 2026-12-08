@@ -6,7 +6,7 @@
 
 import { expect } from 'chai';
 import {
-    RisusCliqueSchema,
+    RisusClicheSchema,
     RisusDetailsCodec,
     RisusDetailsSchema,
     RisusHookSchema,
@@ -26,7 +26,7 @@ const validCliche = {
     tools: 'Cutlass, Flintlock Pistol',
 };
 
-const validCliqueNoTools = {
+const validClicheNoTools = {
     value: 3,
     current: 2,
     description: 'Clever Wit',
@@ -37,7 +37,7 @@ const validLuckyShots = { current: 2, max: 3 };
 const validDetails = {
     advancementPoints: 5,
     ffDice: 2,
-    cliches: [ validCliche, validCliqueNoTools ],
+    cliches: [ validCliche, validClicheNoTools ],
     hooks: [ validHook ],
     luckyShots: validLuckyShots,
 };
@@ -83,11 +83,11 @@ describe('RisusHookSchema', () =>
 // Cliche Schema Tests
 //----------------------------------------------------------------------------------------------------------------------
 
-describe('RisusCliqueSchema', () =>
+describe('RisusClicheSchema', () =>
 {
     it('accepts valid cliche with tools', () =>
     {
-        const result = RisusCliqueSchema.safeParse(validCliche);
+        const result = RisusClicheSchema.safeParse(validCliche);
         expect(result.success).to.be.true;
         if(result.success)
         {
@@ -97,7 +97,7 @@ describe('RisusCliqueSchema', () =>
 
     it('accepts valid cliche without tools', () =>
     {
-        const result = RisusCliqueSchema.safeParse(validCliqueNoTools);
+        const result = RisusClicheSchema.safeParse(validClicheNoTools);
         expect(result.success).to.be.true;
         if(result.success)
         {
@@ -107,19 +107,19 @@ describe('RisusCliqueSchema', () =>
 
     it('rejects cliche with negative value', () =>
     {
-        const result = RisusCliqueSchema.safeParse({ ...validCliche, value: -1 });
+        const result = RisusClicheSchema.safeParse({ ...validCliche, value: -1 });
         expect(result.success).to.be.false;
     });
 
     it('rejects cliche with non-integer value', () =>
     {
-        const result = RisusCliqueSchema.safeParse({ ...validCliche, value: 3.5 });
+        const result = RisusClicheSchema.safeParse({ ...validCliche, value: 3.5 });
         expect(result.success).to.be.false;
     });
 
     it('rejects cliche with missing required fields', () =>
     {
-        const result = RisusCliqueSchema.safeParse({ value: 3 });
+        const result = RisusClicheSchema.safeParse({ value: 3 });
         expect(result.success).to.be.false;
     });
 });
@@ -268,7 +268,7 @@ describe('RisusDetailsCodec', () =>
     {
         const detailsNoTools = {
             ...minimalValidDetails,
-            cliches: [ validCliqueNoTools ],
+            cliches: [ validClicheNoTools ],
         };
         const encoded = RisusDetailsCodec.encode(detailsNoTools);
         const decoded = RisusDetailsCodec.decode(encoded);

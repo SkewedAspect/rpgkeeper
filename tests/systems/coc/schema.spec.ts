@@ -520,19 +520,28 @@ describe('CoCDetailsCodec', () =>
         expect(result.biography.name).to.equal('Sam Spade');
     });
 
+    it('decodes numeric weapon attacks and ammo to strings', () =>
+    {
+        const result = CoCDetailsCodec.decode(JSON.stringify(validDetails));
+        expect(result.weapons[0].attacks).to.equal('1');
+        expect(result.weapons[0].ammo).to.equal('7');
+    });
+
     it('encodes typed object to JSON string', () =>
     {
-        const json = CoCDetailsCodec.encode(validDetails);
+        const typedDetails = CoCDetailsCodec.decode(JSON.stringify(validDetails));
+        const json = CoCDetailsCodec.encode(typedDetails);
         const parsed = JSON.parse(json);
         expect(parsed.biography.name).to.equal('Sam Spade');
+        expect(parsed.weapons[0].attacks).to.equal('1');
     });
 
     it('round-trips correctly', () =>
     {
-        const encoded = CoCDetailsCodec.encode(validDetails);
+        const typedDetails = CoCDetailsCodec.decode(JSON.stringify(validDetails));
+        const encoded = CoCDetailsCodec.encode(typedDetails);
         const decoded = CoCDetailsCodec.decode(encoded);
-        expect(decoded.biography.name).to.equal(validDetails.biography.name);
-        expect(decoded.characteristics.strength).to.equal(validDetails.characteristics.strength);
+        expect(decoded).to.deep.equal(typedDetails);
     });
 
     it('validates on decode - rejects invalid JSON structure', () =>
