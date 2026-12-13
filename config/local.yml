@@ -11,9 +11,8 @@ http:
   # clients can otherwise forge their IP and protocol. (env: TRUST_PROXY)
   trustProxy: 0
 
-  # `Secure` flag on the session cookie: true, false, or 'auto' to follow the protocol of each request. Behind a
-  # proxy, true only works when `trustProxy` is set and the proxy forwards `X-Forwarded-Proto`. (env:
-  # USE_SECURE_COOKIE)
+  # `Secure` flag on the session cookie: true, false, or 'auto' to set it when the public address (env: DOMAIN) is
+  # https. (env: USE_SECURE_COOKIE)
   useSecureCookie: 'auto'
 
   # Send the headers that force browsers onto HTTPS (HSTS and `upgrade-insecure-requests`). Turn off when the site is
@@ -30,7 +29,6 @@ database:
 # Authentication configuration
 auth:
   session:
-    key: 'rpgk_session'
     secret: $SESSION_SECRET
   google:
     clientID: $CLIENT_ID
