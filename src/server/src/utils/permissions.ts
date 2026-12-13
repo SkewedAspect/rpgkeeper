@@ -14,7 +14,7 @@ import type { Account } from '@rpgk/core/models/account';
 
 export async function loadRoles(roles : Role[]) : Promise<void>
 {
-    tp.default.loadGroups(roles);
+    tp.loadGroups(roles);
 }
 
 export function hasPerm(user : Account | undefined, perm : string) : boolean
@@ -24,7 +24,7 @@ export function hasPerm(user : Account | undefined, perm : string) : boolean
         return false;
     }
 
-    return tp.default.hasPerm(user, perm);
+    return tp.hasPerm(user, perm);
 }
 
 export function hasGroup(user : Account | undefined, groupName : string) : boolean
@@ -34,7 +34,7 @@ export function hasGroup(user : Account | undefined, groupName : string) : boole
         return false;
     }
 
-    return tp.default.hasGroup(user, groupName);
+    return tp.hasGroup(user, groupName);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
