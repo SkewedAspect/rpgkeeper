@@ -83,14 +83,9 @@ test.describe('Admin Posts', () =>
     {
         // Verify page elements
         await expect(page.getByRole('button', { name: /new post/i })).toBeVisible();
-        // Page uses BListGroup, or shows "No posts yet" when empty
-        const hasPosts = await page.locator('.list-group')
-            .isVisible()
-            .catch(() => false);
-        const isEmpty = await page.getByText(/no posts yet/i)
-            .isVisible()
-            .catch(() => false);
-        expect(hasPosts || isEmpty).toBeTruthy();
+        // Page uses BListGroup, or shows "No posts yet" when empty. Either one only renders once the posts have
+        // loaded, so wait for it instead of checking while the spinner may still be up.
+        await expect(page.locator('.list-group').or(page.getByText(/no posts yet/i))).toBeVisible();
     });
 
     test('should show post status badges when posts exist', async ({ page }) =>
