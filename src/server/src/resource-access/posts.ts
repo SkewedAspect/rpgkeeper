@@ -81,7 +81,7 @@ export class PostsResourceAccess
 
         return {
             id: basename(filename, '.md'),
-            accountID: '', // Not tracked for file-based posts
+            userID: '', // Not tracked for file-based posts
             slug: frontmatter.slug,
             title: frontmatter.title,
             stinger: frontmatter.stinger.trim(),
@@ -93,7 +93,7 @@ export class PostsResourceAccess
         };
     }
 
-    private formatPostFile(post : Omit<Post, 'id' | 'accountID' | 'created' | 'edited'>) : string
+    private formatPostFile(post : Omit<Post, 'id' | 'userID' | 'created' | 'edited'>) : string
     {
         const frontmatter : PostFrontmatter = {
             title: post.title,
@@ -188,7 +188,7 @@ export class PostsResourceAccess
         return this.get(slug);
     }
 
-    async add(post : Omit<Post, 'id' | 'accountID' | 'created' | 'edited'>) : Promise<Post>
+    async add(post : Omit<Post, 'id' | 'userID' | 'created' | 'edited'>) : Promise<Post>
     {
         const filename = this.generateFilename(post.slug, post.publishedAt);
         const filePath = join(this.postsDir, filename);

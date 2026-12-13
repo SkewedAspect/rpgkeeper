@@ -13,8 +13,8 @@ export interface Alert
 {
     /** Unique alert identifier. */
     id : string;
-    /** Account ID of the creator. */
-    accountID : string;
+    /** User ID of the creator. */
+    userID : string;
     /** Short alert message. */
     message : string;
     /** Alert severity level. */

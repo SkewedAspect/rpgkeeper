@@ -8,11 +8,11 @@ import passport from 'passport';
 import { getManagers } from '../managers/index.ts';
 
 // Models
-import type { Account } from '@rpgk/core/models/account';
+import type { User } from '@rpgk/core/models/user';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-passport.serializeUser(({ id } : Account, done) =>
+passport.serializeUser(({ id } : User, done) =>
 {
     done(null, id);
 });
@@ -22,8 +22,8 @@ passport.deserializeUser(async(id : string, done) =>
     try
     {
         const managers = await getManagers();
-        const account = await managers.identity.account.get(id);
-        done(null, account);
+        const user = await managers.identity.user.get(id);
+        done(null, user);
     }
     catch (error)
     {

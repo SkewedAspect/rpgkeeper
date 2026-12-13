@@ -19,7 +19,7 @@ declare module 'express-session'
 {
     interface SessionData
     {
-        account : string;
+        user : string;
     }
 }
 
@@ -54,7 +54,7 @@ describe('HTTP Security', () =>
 
         app.get('/login', (req, resp) =>
         {
-            req.session.account = 'test-account';
+            req.session.user = 'test-user';
             resp.end();
         });
         app.get('/ping', (_req, resp) => { resp.end(); });

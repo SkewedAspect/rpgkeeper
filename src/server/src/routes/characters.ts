@@ -41,7 +41,7 @@ router.get('/', processRequest({ query: CharValidators.CharFilter }), async(req,
         const query = convertQueryToRecord(req);
 
         // If we pass in `owner`, it'll be an email address, so we need to look that up first, and shove the correct
-        // account id into the filters as if that was passed in.
+        // user id into the filters as if that was passed in.
         let owner = query.owner;
         if(owner)
         {
@@ -55,8 +55,8 @@ router.get('/', processRequest({ query: CharValidators.CharFilter }), async(req,
             if(typeof owner === 'string')
             {
                 owner = owner.toLowerCase();
-                const account = await managers.identity.account.getByEmail(owner);
-                query.accountID = `${ account.id }`;
+                const user = await managers.identity.user.getByEmail(owner);
+                query.userID = `${ user.id }`;
             }
         }
 
@@ -136,7 +136,7 @@ router.patch(
         {
             // Allow either the owner, or moderators/admins to modify the character
             const user = req.user;
-            if(char.accountID === user.id || permsMan.hasPerm(user, `${ char.system }/canModifyChar`))
+            if(char.userID === user.id || permsMan.hasPerm(user, `${ char.system }/canModifyChar`))
             {
                 // Update the character
                 const charID = getParam(req, 'charID');
@@ -195,7 +195,7 @@ router.delete(
 
         // Allow either the owner, or moderators/admins to delete the character
         const user = req.user;
-        if(char.accountID === user.id || permsMan.hasPerm(user, `${ char.system }/canDeleteChar`))
+        if(char.userID === user.id || permsMan.hasPerm(user, `${ char.system }/canDeleteChar`))
         {
             // Delete the character
             resp.json(await managers.character.remove(getParam(req, 'charID')));

@@ -1,5 +1,5 @@
 //----------------------------------------------------------------------------------------------------------------------
-// Account Validation Model
+// User Validation Model
 //----------------------------------------------------------------------------------------------------------------------
 
 import { z } from 'zod';
@@ -12,18 +12,18 @@ import { HashID, ItemFilter } from './common.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export const AccountSettings = z.object({
+export const UserSettings = z.object({
     colorMode: z.enum(validColorModes).optional(),
     systemFilter: z.enum(validSupportStatuses).optional(),
 });
 
-export const Account = z.object({
+export const User = z.object({
     id: z.string(),
     email: z.string(),
     name: z.string().optional(),
     avatar: z.string().optional(),
     permissions: z.array(z.string()).optional(),
-    settings: AccountSettings.passthrough().optional(),
+    settings: UserSettings.passthrough().optional(),
 });
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -31,9 +31,9 @@ export const Account = z.object({
 //----------------------------------------------------------------------------------------------------------------------
 
 export const UpdateParams = z.object({
-    accountID: HashID,
+    userID: HashID,
 });
 
-export const AccountFilter = ItemFilter;
+export const UserFilter = ItemFilter;
 
 //----------------------------------------------------------------------------------------------------------------------

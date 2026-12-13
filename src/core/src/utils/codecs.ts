@@ -188,7 +188,7 @@ export function jsonCodec<T extends z.ZodType>(schema : T) : z.ZodCodec<z.ZodStr
 
 /**
  * Converts a camelCase string to snake_case.
- * Handles acronyms intelligently (e.g., 'accountID' → 'account_id', 'parseJSON' → 'parse_json').
+ * Handles acronyms intelligently (e.g., 'userID' → 'user_id', 'parseJSON' → 'parse_json').
  */
 export function camelToSnake(str : string) : string
 {

@@ -51,7 +51,7 @@ router.get('/', async (_req, resp) =>
 
     // Get counts in parallel
     const [ userResult, charResult ] = await Promise.all([
-        db('account')
+        db('user')
             .count('* as count')
             .first(),
         db('character')

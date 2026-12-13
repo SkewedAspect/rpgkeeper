@@ -89,7 +89,7 @@ class NewsResourceAccess
         return data;
     }
 
-    async createPost(post : Omit<Post, 'id' | 'accountID' | 'slug' | 'created' | 'edited'>) : Promise<Post>
+    async createPost(post : Omit<Post, 'id' | 'userID' | 'slug' | 'created' | 'edited'>) : Promise<Post>
     {
         const { data } = await axios.post('/api/admin/news/posts', post);
         return data;
@@ -134,7 +134,7 @@ class NewsResourceAccess
         return data;
     }
 
-    async createAlert(alert : Omit<Alert, 'id' | 'accountID' | 'created'>) : Promise<Alert>
+    async createAlert(alert : Omit<Alert, 'id' | 'userID' | 'created'>) : Promise<Alert>
     {
         const { data } = await axios.post('/api/admin/news/alerts', alert);
         return data;

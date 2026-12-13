@@ -454,7 +454,7 @@
     function isEditable(motiv : GenesysMotivation) : boolean
     {
         const hasRight = authMan.hasPerm(`${ mode.value }/canModifyContent`);
-        const isOwner = !motiv.official && motiv.owner === authMan.account?.id;
+        const isOwner = !motiv.official && motiv.owner === authMan.user?.id;
 
         return isOwner || hasRight;
     }

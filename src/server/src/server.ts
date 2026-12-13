@@ -38,7 +38,7 @@ import noteRouter from './routes/notebook.ts';
 import campRouter from './routes/campaign.ts';
 import charRouter from './routes/characters.ts';
 import sysRouter from './routes/systems.ts';
-import accountsRouter from './routes/accounts.ts';
+import usersRouter from './routes/users.ts';
 import rolesRouter from './routes/roles.ts';
 import versionRouter from './routes/version.ts';
 import newsRouter from './routes/news.ts';
@@ -227,7 +227,7 @@ async function main() : Promise<void>
     app.use('/api/campaign', campRouter);
     app.use('/api/characters', charRouter);
     app.use('/api/systems', sysRouter);
-    app.use('/api/accounts', accountsRouter);
+    app.use('/api/users', usersRouter);
     app.use('/api/roles', rolesRouter);
     app.use('/api/notebook', noteRouter);
     app.use('/api/news', newsRouter);

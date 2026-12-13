@@ -5,10 +5,10 @@
 import { type Socket, io } from 'socket.io-client';
 
 // Models
-import type { Account, Character, RPGKMessage, SystemDetails } from '@rpgk/core';
+import type { Character, RPGKMessage, SystemDetails, User } from '@rpgk/core';
 
 // Stores
-import { useAccountStore } from '../resource-access/stores/account';
+import { useUserStore } from '../resource-access/stores/user';
 import { useSystemStore } from '../resource-access/stores/systems';
 import { useCharacterStore } from '../resource-access/stores/characters';
 import { useSupplementStore } from '../resource-access/stores/supplements';
@@ -37,10 +37,10 @@ class CharacterManager
     // Subscriptions
     //------------------------------------------------------------------------------------------------------------------
 
-    async _onAccountChanged(account : Account | null) : Promise<void>
+    async _onUserChanged(user : User | null) : Promise<void>
     {
         const charStore = useCharacterStore();
-        if(account && account.email)
+        if(user && user.email)
         {
             await charStore.load();
         }
@@ -75,17 +75,17 @@ class CharacterManager
 
     async init() : Promise<void>
     {
-        const authStore = useAccountStore();
+        const authStore = useUserStore();
 
         // Subscriptions
         authStore.$subscribe((_mutation, state) =>
         {
-            this._onAccountChanged(state.account);
+            this._onUserChanged(state.user);
         });
 
-        if(authStore.account)
+        if(authStore.user)
         {
-            await this._onAccountChanged(authStore.account);
+            await this._onUserChanged(authStore.user);
         }
     }
 

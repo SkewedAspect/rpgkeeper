@@ -11,7 +11,7 @@ import { type EntityResourceAccess, getEntities } from '../resource-access/index
 import { NotebookEngine } from '../engines/notebook.ts';
 
 // Volatility-based managers
-import { AccountSubManager, IdentityManager, RoleSubManager } from './identity/index.ts';
+import { IdentityManager, RoleSubManager, UserSubManager } from './identity/index.ts';
 import { ContentManager, ReferenceSubManager, SupplementSubManager, SystemSubManager } from './content/index.ts';
 
 // Feature managers
@@ -32,7 +32,7 @@ export {
 
 // Re-export sub-managers for typing
 export {
-    AccountSubManager,
+    UserSubManager,
     RoleSubManager,
     SystemSubManager,
     SupplementSubManager,
@@ -48,7 +48,7 @@ export {
  * Organized by volatility (what changes together) following iDesign methodology.
  *
  * Structure:
- * - identity: Auth/identity concerns (accounts, roles)
+ * - identity: Auth/identity concerns (users, roles)
  * - content: Content/data model concerns (systems, supplements, references)
  * - campaign: Campaign feature concerns
  * - character: Character feature concerns
@@ -79,7 +79,7 @@ export class ManagerAccess
 
         // Create feature managers with engine dependencies
         this.character = new CharacterManager(entities, notebookEngine);
-        this.campaign = new CampaignManager(entities, this.identity.account, notebookEngine);
+        this.campaign = new CampaignManager(entities, this.identity.user, notebookEngine);
         this.news = new NewsManager(entities);
 
         // Create notebook wrapper for route compatibility

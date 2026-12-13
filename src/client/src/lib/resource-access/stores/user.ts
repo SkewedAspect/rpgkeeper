@@ -1,17 +1,17 @@
 // ---------------------------------------------------------------------------------------------------------------------
-// Accounts Store
+// Users Store
 // ---------------------------------------------------------------------------------------------------------------------
 
 import { defineStore } from 'pinia';
 
 // Models
-import type { Account, ValidBSTheme, ValidColorMode, ValidSupportStatus } from '@rpgk/core';
+import type { User, ValidBSTheme, ValidColorMode, ValidSupportStatus } from '@rpgk/core';
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-export interface AccountStoreState
+export interface UserStoreState
 {
-    account : Account | null;
+    user : User | null;
     redirectToDashboard : boolean;
 }
 
@@ -22,22 +22,22 @@ function $prefersDarkMode() : boolean
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-export const useAccountStore = defineStore('account', {
-    state() : AccountStoreState
+export const useUserStore = defineStore('user', {
+    state() : UserStoreState
     {
         return {
-            account: null,
+            user: null,
             redirectToDashboard: false,
         };
     },
     getters: {
         colorMode() : ValidColorMode
         {
-            return this.account?.settings?.colorMode ?? 'auto';
+            return this.user?.settings?.colorMode ?? 'auto';
         },
         systemFilter() : ValidSupportStatus
         {
-            return this.account?.settings?.systemFilter ?? 'beta';
+            return this.user?.settings?.systemFilter ?? 'beta';
         },
         bsTheme() : ValidBSTheme
         {

@@ -58,7 +58,7 @@ function buildSupplementRoutes(
         const results = await managers.content.supplement.list(systemId, type, {
             includeOfficial,
             includeHomebrew,
-            accountID: req.user?.id,
+            userID: req.user?.id,
         });
 
         resp.json(results);

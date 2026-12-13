@@ -5,7 +5,7 @@
 import type { Knex } from 'knex';
 
 // Individual Resource Access classes
-import { AccountResourceAccess } from './account.ts';
+import { UserResourceAccess } from './user.ts';
 import { AlertResourceAccess } from './alert.ts';
 import { CampaignResourceAccess } from './campaign.ts';
 import { CharacterResourceAccess } from './character.ts';
@@ -17,7 +17,7 @@ import { SystemResourceAccess } from './system.ts';
 
 // Re-export individual classes for direct use if needed
 export {
-    AccountResourceAccess,
+    UserResourceAccess,
     AlertResourceAccess,
     CampaignResourceAccess,
     CharacterResourceAccess,
@@ -29,7 +29,7 @@ export {
 };
 
 // Re-export filter types
-export type { AccountFilters } from './account.ts';
+export type { UserFilters } from './user.ts';
 export type { NotebookFilters } from './notebook.ts';
 export type { SupplementRecord, NewSupplement } from './supplement.ts';
 
@@ -44,13 +44,13 @@ export type { SupplementRecord, NewSupplement } from './supplement.ts';
  * ```typescript
  * const entities = new EntityResourceAccess(db);
  *
- * // Accounts
- * const account = await entities.account.get('abc123');
- * const accounts = await entities.account.list({ email: 'user@example.com' });
+ * // Users
+ * const user = await entities.user.get('abc123');
+ * const users = await entities.user.list({ email: 'user@example.com' });
  *
  * // Characters
  * const character = await entities.character.get('char123');
- * const characters = await entities.character.list({ account_id: 'abc123' });
+ * const characters = await entities.character.list({ user_id: 'abc123' });
  *
  * // Campaigns
  * const campaign = await entities.campaign.get('camp123');
@@ -62,7 +62,7 @@ export type { SupplementRecord, NewSupplement } from './supplement.ts';
  */
 export class EntityResourceAccess
 {
-    readonly account : AccountResourceAccess;
+    readonly user : UserResourceAccess;
     readonly alert : AlertResourceAccess;
     readonly campaign : CampaignResourceAccess;
     readonly character : CharacterResourceAccess;
@@ -74,7 +74,7 @@ export class EntityResourceAccess
 
     constructor(db : Knex)
     {
-        this.account = new AccountResourceAccess(db);
+        this.user = new UserResourceAccess(db);
         this.alert = new AlertResourceAccess(db);
         this.campaign = new CampaignResourceAccess(db);
         this.character = new CharacterResourceAccess(db);

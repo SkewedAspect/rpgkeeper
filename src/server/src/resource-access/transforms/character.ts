@@ -12,13 +12,13 @@ import { fromJSON, toJSON } from './utils/json.ts';
 //----------------------------------------------------------------------------------------------------------------------
 
 export interface CharacterDBSchema extends Omit<
-    Character, 'id' | 'details' | 'accountID' | 'noteID' | 'created' | 'updated'
+    Character, 'id' | 'details' | 'userID' | 'noteID' | 'created' | 'updated'
 >
 {
     character_id : string;
     details : string | null;
     note_id : string;
-    account_id : string;
+    user_id : string;
     created : string;
     updated : string;
 }
@@ -27,7 +27,7 @@ export interface CharacterDBSchema extends Omit<
 
 export function toDB(character : Character) : Omit<CharacterDBSchema, 'created' | 'updated'>
 {
-    const { id, details, accountID, noteID, created, updated, ...rest } = character;
+    const { id, details, userID, noteID, created, updated, ...rest } = character;
 
     if(!id)
     {
@@ -39,13 +39,13 @@ export function toDB(character : Character) : Omit<CharacterDBSchema, 'created' 
         character_id: id,
         details: toJSON(details),
         note_id: noteID,
-        account_id: accountID,
+        user_id: userID,
     };
 }
 
 export function fromDB(character : CharacterDBSchema) : Character
 {
-    const { character_id, details, note_id, account_id, created, updated, ...rest } = character;
+    const { character_id, details, note_id, user_id, created, updated, ...rest } = character;
     return {
         id: character_id,
         name: rest.name,
@@ -57,7 +57,7 @@ export function fromDB(character : CharacterDBSchema) : Character
         campaign: rest.campaign,
         details: fromJSON(details ?? '{}') ?? {},
         noteID: note_id,
-        accountID: account_id,
+        userID: user_id,
         created: fromDBTimestamp(created),
         updated: fromDBTimestamp(updated),
     };

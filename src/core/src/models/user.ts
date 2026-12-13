@@ -1,5 +1,5 @@
 //----------------------------------------------------------------------------------------------------------------------
-// Account
+// User
 //----------------------------------------------------------------------------------------------------------------------
 
 import type { ValidColorMode } from './colorMode.ts';
@@ -8,9 +8,9 @@ import type { ValidSupportStatus } from './system.ts';
 //----------------------------------------------------------------------------------------------------------------------
 
 /**
- * User-configurable account settings.
+ * User-configurable user settings.
  */
-export interface AccountSettings
+export interface UserSettings
 {
     /** Preferred color mode (light/dark/auto). */
     colorMode ?: ValidColorMode;
@@ -19,13 +19,13 @@ export interface AccountSettings
 }
 
 /**
- * A user account in RPGKeeper.
+ * A user in RPGKeeper.
  */
-export interface Account
+export interface User
 {
-    /** Unique account identifier. */
+    /** Unique user identifier. */
     id : string;
-    /** Account email address. */
+    /** User email address. */
     email : string;
     /** Display name. */
     name ?: string;
@@ -36,10 +36,10 @@ export interface Account
     /** Group memberships for authorization. */
     groups ?: string[];
     /** User-configurable settings. */
-    settings ?: AccountSettings;
+    settings ?: UserSettings;
 }
 
-/** Account data without the ID (for creating new accounts). */
-export type NewAccount = Omit<Account, 'id'>;
+/** User data without the ID (for creating new users). */
+export type NewUser = Omit<User, 'id'>;
 
 //----------------------------------------------------------------------------------------------------------------------

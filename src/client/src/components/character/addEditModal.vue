@@ -229,7 +229,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     // Using `any` for generic character handling - the details vary by system
-    type NewChar = Omit<Character<any>, 'details' | 'accountID' | 'noteID' | 'created' | 'updated'>;
+    type NewChar = Omit<Character<any>, 'details' | 'userID' | 'noteID' | 'created' | 'updated'>;
 
     //------------------------------------------------------------------------------------------------------------------
     // Component Definition

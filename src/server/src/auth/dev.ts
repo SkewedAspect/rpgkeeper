@@ -14,7 +14,7 @@ import logging from '@strata-js/util-logging';
 import { type ManagerAccess, getManagers } from '../managers/index.ts';
 
 // Models
-import type { Account } from '@rpgk/core';
+import type { User } from '@rpgk/core';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -32,15 +32,15 @@ function isNotFoundError(error : unknown) : boolean
     return (error as Error & { code ?: string }).code === 'ERR_NOT_FOUND';
 }
 
-async function getOrCreateAccount(
+async function getOrCreateUser(
     managers : ManagerAccess,
     email : string,
     name : string
-) : Promise<Account>
+) : Promise<User>
 {
     try
     {
-        return await managers.identity.account.getByEmail(email);
+        return await managers.identity.user.getByEmail(email);
     }
     catch (error : unknown)
     {
@@ -50,14 +50,14 @@ async function getOrCreateAccount(
         }
     }
 
-    const account = await managers.identity.account.add({ name, email, avatar: '' });
-    logger.info(`Created test account: ${ account.id }`);
-    return account;
+    const user = await managers.identity.user.add({ name, email, avatar: '' });
+    logger.info(`Created test user: ${ user.id }`);
+    return user;
 }
 
-function loginAndRespond(req : Request, res : Response, account : Account, label : string) : void
+function loginAndRespond(req : Request, res : Response, user : User, label : string) : void
 {
-    req.login(account, (err) =>
+    req.login(user, (err) =>
     {
         if(err)
         {
@@ -66,8 +66,8 @@ function loginAndRespond(req : Request, res : Response, account : Account, label
             return;
         }
 
-        logger.info(`${ label } logged in: ${ account.id }`);
-        res.json(account);
+        logger.info(`${ label } logged in: ${ user.id }`);
+        res.json(user);
     });
 }
 
@@ -84,8 +84,8 @@ export default {
             try
             {
                 const managers = await getManagers();
-                const account = await getOrCreateAccount(managers, TEST_USER_EMAIL, 'E2E Test User');
-                loginAndRespond(req, res, account, 'test user');
+                const user = await getOrCreateUser(managers, TEST_USER_EMAIL, 'E2E Test User');
+                loginAndRespond(req, res, user, 'test user');
             }
             catch (error)
             {
@@ -100,17 +100,17 @@ export default {
             try
             {
                 const managers = await getManagers();
-                let account = await getOrCreateAccount(managers, ADMIN_USER_EMAIL, 'E2E Admin User');
+                let user = await getOrCreateUser(managers, ADMIN_USER_EMAIL, 'E2E Admin User');
 
                 // Ensure user has admin permissions
-                const groups = account.groups ?? [];
+                const groups = user.groups ?? [];
                 if(!groups.includes('Admins'))
                 {
-                    account = await managers.identity.account.grantRole(account.id, 'Admins');
-                    logger.info(`Granted admin permissions to: ${ account.id }`);
+                    user = await managers.identity.user.grantRole(user.id, 'Admins');
+                    logger.info(`Granted admin permissions to: ${ user.id }`);
                 }
 
-                loginAndRespond(req, res, account, 'admin test user');
+                loginAndRespond(req, res, user, 'admin test user');
             }
             catch (error)
             {

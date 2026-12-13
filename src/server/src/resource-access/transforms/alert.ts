@@ -12,7 +12,7 @@ import { fromDBTimestamp, toDBTimestamp } from './utils/timestamp.ts';
 export interface AlertDBSchema
 {
     alert_id : string;
-    account_id : string;
+    user_id : string;
     message : string;
     level : AlertLevel;
     link : string | null;
@@ -27,7 +27,7 @@ export function toDB(alert : Alert) : AlertDBSchema
 {
     return {
         alert_id: alert.id,
-        account_id: alert.accountID,
+        user_id: alert.userID,
         message: alert.message,
         level: alert.level,
         link: alert.link,
@@ -41,7 +41,7 @@ export function fromDB(alert : AlertDBSchema) : Alert
 {
     return {
         id: alert.alert_id,
-        accountID: alert.account_id,
+        userID: alert.user_id,
         message: alert.message,
         level: alert.level,
         link: alert.link,

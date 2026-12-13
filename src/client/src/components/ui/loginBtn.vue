@@ -5,19 +5,19 @@
 <template>
     <div id="login">
         <!-- Profile dropdown -->
-        <BNavItemDropdown v-if="account" id="profile-dropdown" :title="account.name" right no-caret>
+        <BNavItemDropdown v-if="user" id="profile-dropdown" :title="user.name" right no-caret>
             <template #button-content>
                 <BImg
-                    v-if="account.avatar && !avatarError"
+                    v-if="user.avatar && !avatarError"
                     rounded="circle"
                     width="32"
                     height="32"
                     blank-color="#777"
-                    :src="account.avatar"
+                    :src="user.avatar"
                     @error="onAvatarError"
                 />
                 <Fa v-else icon="user-circle" size="2x" />
-                {{ account.name }}
+                {{ user.name }}
             </template>
             <BDropdownItem to="/settings">
                 <Fa icon="user-circle" />
@@ -88,7 +88,7 @@
     import { storeToRefs } from 'pinia';
 
     // Stores
-    import { useAccountStore } from '../../lib/resource-access/stores/account';
+    import { useUserStore } from '../../lib/resource-access/stores/user';
 
     // Managers
     import authMan from '../../lib/managers/auth';
@@ -101,8 +101,8 @@
 
     //------------------------------------------------------------------------------------------------------------------
 
-    const store = useAccountStore();
-    const { account } = storeToRefs(store);
+    const store = useUserStore();
+    const { user } = storeToRefs(store);
 
     const bugURL = 'https://github.com/Morgul/rpgkeeper/issues/new?labels=bug,needs%20review&title=[Bug Report]%20';
     const feedbackURL = 'https://github.com/Morgul/rpgkeeper/issues/new?labels=feedback&title=[Feedback]%20';
@@ -111,7 +111,7 @@
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const isSingleUserMode = computed(() => account.value?.email === 'user@rpgkeeper.local');
+    const isSingleUserMode = computed(() => user.value?.email === 'user@rpgkeeper.local');
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods

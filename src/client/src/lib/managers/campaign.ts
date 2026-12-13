@@ -5,10 +5,10 @@
 import { type Socket, io } from 'socket.io-client';
 
 // Models
-import type { Account, Campaign, RPGKMessage } from '@rpgk/core';
+import type { Campaign, RPGKMessage, User } from '@rpgk/core';
 
 // Stores
-import { useAccountStore } from '../resource-access/stores/account';
+import { useUserStore } from '../resource-access/stores/user';
 import { useCampaignStore } from '../resource-access/stores/campaign';
 
 // Resource Access
@@ -33,12 +33,12 @@ class CampaignManager
     // Subscriptions
     //------------------------------------------------------------------------------------------------------------------
 
-    async _onAccountChanged(account : Account | null) : Promise<void>
+    async _onUserChanged(user : User | null) : Promise<void>
     {
         const campaignStore = useCampaignStore();
-        if(account && account.email)
+        if(user && user.email)
         {
-            await campaignStore.load(account.email);
+            await campaignStore.load(user.email);
         }
         else
         {
@@ -69,17 +69,17 @@ class CampaignManager
 
     async init() : Promise<void>
     {
-        const authStore = useAccountStore();
+        const authStore = useUserStore();
 
         // Subscriptions
         authStore.$subscribe((_mutation, state) =>
         {
-            this._onAccountChanged(state.account);
+            this._onUserChanged(state.user);
         });
 
-        if(authStore.account)
+        if(authStore.user)
         {
-            await this._onAccountChanged(authStore.account);
+            await this._onUserChanged(authStore.user);
         }
     }
 
