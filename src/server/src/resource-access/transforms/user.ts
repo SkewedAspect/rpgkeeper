@@ -8,7 +8,7 @@ import type { NewUser, User } from '@rpgk/core/models/user';
 
 export interface UserDBSchema
 {
-    user_id : string;
+    id : string;
     email : string;
     name ?: string;
     avatar ?: string;
@@ -24,7 +24,7 @@ export function toDB(user : NewUser | User) : UserDBSchema
     const { id, groups, ...rest } = user as User;
     return {
         ...rest,
-        user_id: id,
+        id,
         permissions: JSON.stringify(user.permissions ?? []),
         settings: JSON.stringify(user.settings ?? {}),
     };
@@ -33,7 +33,7 @@ export function toDB(user : NewUser | User) : UserDBSchema
 export function fromDB(user : UserDBSchema) : User
 {
     return {
-        id: user.user_id,
+        id: user.id,
         email: user.email,
         name: user.name,
         avatar: user.avatar,
