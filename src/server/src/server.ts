@@ -12,7 +12,7 @@ import express, { type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import session from 'express-session';
 import passport from 'passport';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import configUtil from '@strata-js/util-config';
 import logging from '@strata-js/util-logging';
 import { Server as SIOServer } from 'socket.io';
