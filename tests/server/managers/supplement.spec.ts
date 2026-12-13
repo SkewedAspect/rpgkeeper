@@ -2,7 +2,7 @@
 // Tests for SupplementSubManager
 //----------------------------------------------------------------------------------------------------------------------
 
-/* eslint-disable @typescript-eslint/no-unused-expressions, camelcase */
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { expect } from 'chai';
 import Knex from 'knex';
@@ -35,7 +35,7 @@ describe('SupplementSubManager', () =>
         // Create minimal schema for testing
         await db.schema.createTable('user', (table) =>
         {
-            table.string('user_id').primary();
+            table.string('id').primary();
             table.string('email');
             table.string('name');
             table.text('avatar');
@@ -44,7 +44,7 @@ describe('SupplementSubManager', () =>
         });
 
         await db('user').insert({
-            user_id: testUserID,
+            id: testUserID,
             email: 'test@example.com',
             name: 'Test User',
             permissions: '{}',
@@ -58,7 +58,7 @@ describe('SupplementSubManager', () =>
             table.string('type').notNullable();
             table.string('name').notNullable();
             table.string('owner').notNullable()
-                .references('user_id')
+                .references('id')
                 .inTable('user');
             table.json('data').notNullable();
             table.timestamp('created').notNullable()

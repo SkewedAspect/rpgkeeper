@@ -2,7 +2,7 @@
 // Tests for SupplementResourceAccess
 //----------------------------------------------------------------------------------------------------------------------
 
-/* eslint-disable @typescript-eslint/no-unused-expressions, camelcase */
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { expect } from 'chai';
 import Knex from 'knex';
@@ -33,13 +33,13 @@ describe('SupplementResourceAccess', () =>
         // Create user table (required for foreign key)
         await db.schema.createTable('user', (table) =>
         {
-            table.string('user_id').primary();
+            table.string('id').primary();
             table.string('email');
         });
 
         // Insert test users
-        await db('user').insert({ user_id: testUserID, email: 'test@example.com' });
-        await db('user').insert({ user_id: otherUserID, email: 'other@example.com' });
+        await db('user').insert({ id: testUserID, email: 'test@example.com' });
+        await db('user').insert({ id: otherUserID, email: 'other@example.com' });
 
         // Create supplement table
         await db.schema.createTable('supplement', (table) =>
@@ -49,7 +49,7 @@ describe('SupplementResourceAccess', () =>
             table.string('type').notNullable();
             table.string('name').notNullable();
             table.string('owner').notNullable()
-                .references('user_id')
+                .references('id')
                 .inTable('user');
             table.json('data').notNullable();
             table.timestamp('created').notNullable()

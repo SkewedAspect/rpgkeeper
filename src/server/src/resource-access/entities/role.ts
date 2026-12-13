@@ -33,10 +33,10 @@ export class RoleResourceAccess
     {
         const roles = await this.db('user as ac')
             .select('r.name as name', 'r.role_id as id')
-            .join('user_role as ar', 'ac.user_id', '=', 'ar.user_id')
+            .join('user_role as ar', 'ac.id', '=', 'ar.user_id')
             .join('role as r', 'ar.role_id', '=', 'r.role_id')
             .where({
-                'ac.user_id': userID,
+                'ac.id': userID,
             });
 
         return roles.map((role) => role.name);

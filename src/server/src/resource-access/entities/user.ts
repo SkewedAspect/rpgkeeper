@@ -27,6 +27,14 @@ export interface UserFilters
 
 //----------------------------------------------------------------------------------------------------------------------
 
+// Addresses are stored lower-case, so one address is always one user.
+function normalizeEmail(email : string) : string
+{
+    return email.trim().toLowerCase();
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
 export class UserResourceAccess
 {
     private db : Knex;
@@ -42,7 +50,7 @@ export class UserResourceAccess
     {
         const query = this.db('user')
             .select(
-                'user_id',
+                'id',
                 'email',
                 'name',
                 'avatar',
@@ -54,11 +62,11 @@ export class UserResourceAccess
         {
             if(Array.isArray(filters.id))
             {
-                query.whereIn('user_id', filters.id);
+                query.whereIn('id', filters.id);
             }
             else
             {
-                query.where({ user_id: filters.id });
+                query.where({ id: filters.id });
             }
         }
 
@@ -66,11 +74,11 @@ export class UserResourceAccess
         {
             if(Array.isArray(filters.email))
             {
-                query.whereIn('email', filters.email);
+                query.whereIn('email', filters.email.map(normalizeEmail));
             }
             else
             {
-                query.where({ email: filters.email });
+                query.where({ email: normalizeEmail(filters.email) });
             }
         }
 
@@ -93,16 +101,14 @@ export class UserResourceAccess
     {
         const users = await this.db('user')
             .select(
-                'user_id',
+                'id',
                 'email',
                 'name',
                 'avatar',
                 'permissions',
                 'settings'
             )
-            .where({
-                user_id: userID,
-            });
+            .where({ id: userID });
 
         if(users.length > 1)
         {
@@ -122,14 +128,14 @@ export class UserResourceAccess
     {
         const users = await this.db('user')
             .select(
-                'user_id',
+                'id',
                 'email',
                 'name',
                 'avatar',
                 'permissions',
                 'settings'
             )
-            .where({ email });
+            .where({ email: normalizeEmail(email) });
 
         if(users.length > 1)
         {
@@ -147,11 +153,20 @@ export class UserResourceAccess
 
     async add(newUser : NewUser) : Promise<string>
     {
-        const user = UserTransforms.toDB({ ...newUser, id: shortID() });
-        await this.db('user')
-            .insert({ ...user, created: this.db.fn.now() });
+        const email = normalizeEmail(newUser.email);
+        const user = UserTransforms.toDB({
+            ...newUser,
+            id: shortID(),
+            email,
+            name: newUser.name || email.split('@')[0],
+        });
 
-        return user.user_id;
+        // Every way of creating a user today is a provider that has verified the address, or a dev login.
+        const now = new Date().toISOString();
+        await this.db('user')
+            .insert({ ...user, email_verified: true, created: now, updated: now });
+
+        return user.id;
     }
 
     async update(userID : string, userUpdate : Partial<User>) : Promise<void>
@@ -169,14 +184,14 @@ export class UserResourceAccess
 
         // Update the database
         await this.db('user')
-            .update(UserTransforms.toDB(allowedUpdate))
-            .where({ user_id: userID });
+            .update({ ...UserTransforms.toDB(allowedUpdate), updated: new Date().toISOString() })
+            .where({ id: userID });
     }
 
     async remove(userID : string) : Promise<{ status : 'ok' }>
     {
         await this.db('user')
-            .where({ user_id: userID })
+            .where({ id: userID })
             .delete();
 
         return { status: 'ok' };
