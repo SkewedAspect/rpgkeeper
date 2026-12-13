@@ -9,10 +9,8 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import express, { type Request, type Response } from 'express';
-import cookieParser from 'cookie-parser';
-import session from 'express-session';
-import passport from 'passport';
 import { rateLimit } from 'express-rate-limit';
+import { toNodeHandler } from 'better-auth/node';
 import configUtil from '@strata-js/util-config';
 import logging from '@strata-js/util-logging';
 import { Server as SIOServer } from 'socket.io';
@@ -21,13 +19,11 @@ import { Server as SIOServer } from 'socket.io';
 import { getManagers } from './managers/index.ts';
 import * as permsUtil from './utils/permissions.ts';
 
-// Session Store
-import { ConnectSessionKnexStore } from 'connect-session-knex';
-
 // Auth
-import GoogleAuth from './auth/google.ts';
+import { AUTH_BASE_PATH, initAuth } from './auth/betterAuth.ts';
 import DevAuth from './auth/dev.ts';
 import SingleUserAuth from './auth/singleUser.ts';
+import { authHelpers, userSession } from './auth/session.ts';
 
 // Interfaces
 import type { ServerConfig } from './interfaces/config.ts';
@@ -52,7 +48,7 @@ import program from './utils/args.ts';
 import { getVersion } from './utils/version.ts';
 import { getDB, runMigrations } from './utils/database.ts';
 import { buildHTTPSettings } from './utils/httpSettings.ts';
-import { applyHTTPSecurity, withheldCookieLogger } from './utils/httpSecurity.ts';
+import { applyHTTPSecurity } from './utils/httpSecurity.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Server Configuration
@@ -107,15 +103,16 @@ async function main() : Promise<void>
     await permsUtil.loadRoles(roles);
 
     //------------------------------------------------------------------------------------------------------------------
+    // Auth
+    //------------------------------------------------------------------------------------------------------------------
 
-    const store = new ConnectSessionKnexStore({
-        sidFieldName: config.auth.session.key,
-        knex: await getDB(),
-        createTable: true,
+    // Dev mode is reached through Vite on the configured port; everywhere else the public address has to be given.
+    const baseURL = devMode
+        ? `http://localhost:${ config.http.port }`
+        : (process.env['DOMAIN'] ?? `http://localhost:${ config.http.port }`);
 
-        // Clear expired sessions. (1 hour)
-        cleanupInterval: 60 * 60 * 1000,
-    });
+    // Must follow the Knex migrations above: better-auth only adds its own tables to the schema they leave behind.
+    const auth = await initAuth({ config, db: await getDB(), httpSettings, baseURL, devMode });
 
     //------------------------------------------------------------------------------------------------------------------
 
@@ -127,49 +124,20 @@ async function main() : Promise<void>
 
     // Middleware
     applyHTTPSecurity(app, httpSettings);
-    app.use(express.json());
-    app.use(cookieParser());
 
     // Basic request logging
     app.use(requestLogger(logger));
 
-    // Session support
-    app.use(session({
-        secret: config.auth.session.secret,
-        name: config.auth.session.key,
-        resave: false,
-        store,
-
-        // maxAge = 7 days
-        cookie: { maxAge: 7 * 24 * 60 * 60 * 1000, secure: httpSettings.useSecureCookie, sameSite: 'lax' },
-        saveUninitialized: false,
-    }));
-
-    if(httpSettings.useSecureCookie === true)
-    {
-        app.use(withheldCookieLogger(logger));
-    }
-
-    // Passport support
-    app.use(passport.initialize());
-    app.use(passport.session());
-
-    // Set up our authentication support
+    // Work out who is making the request
+    app.use(authHelpers);
     if(singleUserMode)
     {
-        // Single-user mode: auto-authenticate all requests
+        // Single-user mode: every request is the one user
         await SingleUserAuth.initialize(app);
     }
     else
     {
-        // Normal mode: use Google OAuth
-        GoogleAuth.initialize(config, app, devMode);
-    }
-
-    // Dev-only test authentication (for E2E tests)
-    if(devMode)
-    {
-        DevAuth.initialize(app);
+        app.use(userSession(auth));
     }
 
     //------------------------------------------------------------------------------------------------------------------
@@ -218,8 +186,20 @@ async function main() : Promise<void>
         app.use(express.static(resolve(import.meta.dirname, '..', '..', '..', 'dist', 'client')));
     }
 
+    // Auth Routes. Ours come first; whatever they don't match is better-auth's. Its handler reads the raw request
+    // body, so all of this has to sit above `express.json()`.
+    app.use(AUTH_BASE_PATH, authLimiter);
+    if(devMode)
+    {
+        // Dev-only test authentication (for E2E tests)
+        DevAuth.initialize(app);
+    }
+    app.use(AUTH_BASE_PATH, authRouter);
+    app.all(`${ AUTH_BASE_PATH }/{*any}`, toNodeHandler(auth));
+
+    app.use(express.json());
+
     // Core Application Routes
-    app.use('/auth', authLimiter, authRouter);
     app.use('/version', versionRouter);
 
     // Api Routes (rate limited)

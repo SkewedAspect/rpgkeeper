@@ -87,46 +87,27 @@ async function ensureSingleUser() : Promise<void>
 
 //----------------------------------------------------------------------------------------------------------------------
 
-/**
- * Middleware that automatically authenticates the single user
- */
-async function autoLoginMiddleware(req : Request, _res : Response, next : NextFunction) : Promise<void>
+// Every request is the single user. There is no session to create or look up, which is the point of this mode.
+async function singleUserMiddleware(req : Request, _res : Response, next : NextFunction) : Promise<void>
 {
-    // Skip if already authenticated
-    if(req.isAuthenticated())
-    {
-        next();
-        return;
-    }
-
-    // Ensure single user exists
     try
     {
         await ensureSingleUser();
+
+        if(singleUser)
+        {
+            // Read fresh each time, so changes to settings and roles show up without a restart.
+            const managers = await getManagers();
+            req.user = await managers.identity.user.get(singleUser.id);
+        }
+
+        next();
     }
     catch (error)
     {
-        logger.error('Failed to ensure single user exists:', error);
+        logger.error('Failed to load the single user:', error);
         next(error);
-        return;
     }
-
-    if(!singleUser)
-    {
-        logger.error('Failed to get single user');
-        next();
-        return;
-    }
-
-    // Auto-login the user
-    req.login(singleUser, (err) =>
-    {
-        if(err)
-        {
-            logger.error('Failed to auto-login single user:', err);
-        }
-        next();
-    });
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -140,8 +121,7 @@ export default {
         // Create the single user
         await ensureSingleUser();
 
-        // Add middleware to auto-login on every request
-        app.use(autoLoginMiddleware);
+        app.use(singleUserMiddleware);
     },
 };
 

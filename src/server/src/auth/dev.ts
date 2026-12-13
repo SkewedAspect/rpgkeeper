@@ -7,11 +7,15 @@
 //
 //----------------------------------------------------------------------------------------------------------------------
 
-import type { Express, Request, Response } from 'express';
+import type { Express, Response } from 'express';
+import type { TestHelpers } from 'better-auth/plugins';
 import logging from '@strata-js/util-logging';
 
 // Managers
 import { type ManagerAccess, getManagers } from '../managers/index.ts';
+
+// Auth
+import { getAuth } from './betterAuth.ts';
 
 // Models
 import type { User } from '@rpgk/core';
@@ -22,6 +26,8 @@ const logger = logging.getLogger('devAuth');
 
 const TEST_USER_EMAIL = 'e2e-test@rpgkeeper.local';
 const ADMIN_USER_EMAIL = 'e2e-admin@rpgkeeper.local';
+
+const SAME_SITE = { Lax: 'lax', Strict: 'strict', None: 'none' } as const;
 
 //----------------------------------------------------------------------------------------------------------------------
 // Helpers
@@ -55,20 +61,36 @@ async function getOrCreateUser(
     return user;
 }
 
-function loginAndRespond(req : Request, res : Response, user : User, label : string) : void
+// The test-utils plugin is only loaded in dev mode, so its helpers aren't on the context's type.
+async function getTestHelpers() : Promise<TestHelpers>
 {
-    req.login(user, (err) =>
+    const context = await getAuth().$context as { test ?: TestHelpers };
+    if(!context.test)
     {
-        if(err)
-        {
-            logger.error(`Failed to login ${ label }:`, err);
-            res.status(500).json({ error: 'Login failed' });
-            return;
-        }
+        throw new Error('Dev logins need the better-auth test-utils plugin, which is only loaded in dev mode.');
+    }
 
-        logger.info(`${ label } logged in: ${ user.id }`);
-        res.json(user);
-    });
+    return context.test;
+}
+
+async function loginAndRespond(res : Response, user : User, label : string) : Promise<void>
+{
+    const test = await getTestHelpers();
+    const { cookies } = await test.login({ userId: user.id });
+
+    for(const cookie of cookies)
+    {
+        res.cookie(cookie.name, cookie.value, {
+            path: cookie.path,
+            httpOnly: cookie.httpOnly,
+            secure: cookie.secure,
+            sameSite: cookie.sameSite === undefined ? undefined : SAME_SITE[cookie.sameSite],
+            expires: cookie.expires === undefined ? undefined : new Date(cookie.expires * 1000),
+        });
+    }
+
+    logger.info(`${ label } logged in: ${ user.id }`);
+    res.json(user);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -79,13 +101,13 @@ export default {
         logger.warn('DEV AUTH ENABLED - This should never be used in production!');
 
         // Dev login endpoint - creates or retrieves a test user and logs them in
-        app.post('/auth/dev/login', async(req, res) =>
+        app.post('/auth/dev/login', async(_req, res) =>
         {
             try
             {
                 const managers = await getManagers();
                 const user = await getOrCreateUser(managers, TEST_USER_EMAIL, 'E2E Test User');
-                loginAndRespond(req, res, user, 'test user');
+                await loginAndRespond(res, user, 'test user');
             }
             catch (error)
             {
@@ -95,7 +117,7 @@ export default {
         });
 
         // Dev admin login endpoint - creates or retrieves a test admin user
-        app.post('/auth/dev/admin-login', async(req, res) =>
+        app.post('/auth/dev/admin-login', async(_req, res) =>
         {
             try
             {
@@ -110,20 +132,13 @@ export default {
                     logger.info(`Granted admin permissions to: ${ user.id }`);
                 }
 
-                loginAndRespond(req, res, user, 'admin test user');
+                await loginAndRespond(res, user, 'admin test user');
             }
             catch (error)
             {
                 logger.error('Dev admin auth error:', error);
                 res.status(500).json({ error: 'Admin authentication failed' });
             }
-        });
-
-        // Dev logout endpoint
-        app.post('/auth/dev/logout', (req, res, done) =>
-        {
-            req.logout(done);
-            res.json({ success: true });
         });
     },
 };

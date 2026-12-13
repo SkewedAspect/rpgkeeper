@@ -14,8 +14,9 @@ export interface GoogleAuthConfig
 
 export interface AuthConfig
 {
+    // `session.secret` signs better-auth's cookies. The name is from the express-session days and is kept so existing
+    // deployments don't have to change their configuration.
     session : {
-        key : string;
         secret : string;
     },
 
