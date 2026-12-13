@@ -61,14 +61,14 @@ export default {
                     }
                     const photo = profile.photos?.[0]?.value;
 
-                    let account;
-                    try { account = await managers.identity.account.getByEmail(email); }
+                    let user;
+                    try { user = await managers.identity.user.getByEmail(email); }
                     catch (error : unknown)
                     {
                         const err = error as Error & { code ?: string };
                         if(err.code === 'ERR_NOT_FOUND')
                         {
-                            account = null;
+                            user = null;
                         }
                         else
                         {
@@ -77,16 +77,16 @@ export default {
                         }
                     }
 
-                    if(account)
+                    if(user)
                     {
-                        account = await managers.identity.account.update(account.id, {
-                            name: account.name ?? profile.displayName ?? email.split('@')[0],
+                        user = await managers.identity.user.update(user.id, {
+                            name: user.name ?? profile.displayName ?? email.split('@')[0],
                             avatar: photo,
                         });
                     }
                     else
                     {
-                        account = await managers.identity.account.add({
+                        user = await managers.identity.user.add({
                             name: profile.displayName ?? email.split('@')[0],
                             avatar: photo,
                             email,
@@ -100,16 +100,16 @@ export default {
                             for(const roleID of roleIDs)
                             {
                                 // eslint-disable-next-line no-await-in-loop, camelcase
-                                await db('account_role').insert({ account_id: account.id, role_id: roleID });
+                                await db('user_role').insert({ user_id: user.id, role_id: roleID });
                             }
-                            logger.info(`Auto-assigned roles ${ roleIDs.join(', ') } to new account: ${ email }`);
+                            logger.info(`Auto-assigned roles ${ roleIDs.join(', ') } to new user: ${ email }`);
 
-                            // Refresh account to include new roles
-                            account = await managers.identity.account.get(account.id);
+                            // Refresh user to include new roles
+                            user = await managers.identity.user.get(user.id);
                         }
                     }
 
-                    done(null, account);
+                    done(null, user);
                 }
                 catch (error : unknown)
                 {

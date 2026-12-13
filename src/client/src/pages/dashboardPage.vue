@@ -264,7 +264,7 @@
     import type { Campaign, CampaignRole, Character, SystemDefinition } from '@rpgk/core';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account';
+    import { useUserStore } from '../lib/resource-access/stores/user';
     import { useSystemStore } from '../lib/resource-access/stores/systems';
     import { useCharacterStore } from '../lib/resource-access/stores/characters';
     import { useCampaignStore } from '../lib/resource-access/stores/campaign';
@@ -290,7 +290,7 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { account, redirectToDashboard } = storeToRefs(useAccountStore());
+    const { user, redirectToDashboard } = storeToRefs(useUserStore());
     const router = useRouter();
     const sysStore = useSystemStore();
     const charStore = useCharacterStore();
@@ -308,7 +308,7 @@
 
     const charsLoading = computed(() =>
     {
-        return !account.value || sysStore.status !== 'loaded' || charStore.status !== 'loaded';
+        return !user.value || sysStore.status !== 'loaded' || charStore.status !== 'loaded';
     });
 
     const campsLoading = computed(() => campaignStore.status === 'loading');
@@ -325,10 +325,10 @@
 
     const characters = computed(() =>
     {
-        if(account.value)
+        if(user.value)
         {
             return charStore.characters
-                .filter((char) => char.accountID == account.value?.id)
+                .filter((char) => char.userID == user.value?.id)
                 .filter((char) =>
                 {
                     return systemsFilter.value.includes(char.system);
@@ -345,10 +345,10 @@
 
     const recentCharacters = computed(() =>
     {
-        if(account.value)
+        if(user.value)
         {
             return charStore.recentCharacters
-                .filter((char) => char.accountID == account.value?.id)
+                .filter((char) => char.userID == user.value?.id)
                 .slice(0, 5);
         }
 
@@ -401,13 +401,13 @@
 
     function getCampaignRole(campaign : Campaign) : CampaignRole
     {
-        const role = campaign.participants.find((part) => part.accountID === account.value?.id);
+        const role = campaign.participants.find((part) => part.userID === user.value?.id);
         if(role)
         {
             return role.role;
         }
 
-        console.warn('No role found for account', account.value?.id, 'in campaign', campaign.id);
+        console.warn('No role found for user', user.value?.id, 'in campaign', campaign.id);
 
         return 'player';
     }
@@ -478,7 +478,7 @@
 
     onMounted(() =>
     {
-        if(!account.value)
+        if(!user.value)
         {
             // We've finished loading, and we're not signed in
             router.push('/');

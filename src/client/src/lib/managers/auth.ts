@@ -3,10 +3,10 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 // Models
-import type { Account } from '@rpgk/core';
+import type { User } from '@rpgk/core';
 
 // Stores
-import { useAccountStore } from '../resource-access/stores/account';
+import { useUserStore } from '../resource-access/stores/user';
 
 // Resource Access
 import authRA from '../resource-access/auth';
@@ -20,23 +20,23 @@ class AuthManager
     // Properties
     //------------------------------------------------------------------------------------------------------------------
 
-    get account() : Account | null
+    get user() : User | null
     {
-        const accountStore = useAccountStore();
-        return accountStore.account;
+        const userStore = useUserStore();
+        return userStore.user;
     }
 
     //------------------------------------------------------------------------------------------------------------------
 
     async load() : Promise<void>
     {
-        const accountStore = useAccountStore();
+        const userStore = useUserStore();
 
         // Attempt to get the current user
-        const account = await authRA.getCurrentUser();
+        const user = await authRA.getCurrentUser();
 
         // Update the store
-        accountStore.$patch({ account, redirectToDashboard: !!account });
+        userStore.$patch({ user, redirectToDashboard: !!user });
 
         // Load Roles
         await permRA.load();
@@ -60,25 +60,25 @@ class AuthManager
 
     hasPerm(perm : string) : boolean
     {
-        const accountStore = useAccountStore();
+        const userStore = useUserStore();
 
-        if(accountStore.account)
+        if(userStore.user)
         {
-            return permRA.hasPerm(accountStore.account, perm);
+            return permRA.hasPerm(userStore.user, perm);
         }
 
         return false;
     }
 
-    async saveAccount(account : Account) : Promise<void>
+    async saveUser(user : User) : Promise<void>
     {
-        const accountStore = useAccountStore();
+        const userStore = useUserStore();
 
-        // Attempt to save the account
-        const newAccount = await authRA.save(account);
+        // Attempt to save the user
+        const newUser = await authRA.save(user);
 
         // Update the store
-        accountStore.$patch({ account: newAccount });
+        userStore.$patch({ user: newUser });
     }
 }
 

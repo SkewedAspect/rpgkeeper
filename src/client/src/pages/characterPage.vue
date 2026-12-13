@@ -113,7 +113,7 @@
     import { useRoute } from 'vue-router';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account';
+    import { useUserStore } from '../lib/resource-access/stores/user';
     import { useSystemStore } from '../lib/resource-access/stores/systems';
     import { useCharacterStore } from '../lib/resource-access/stores/characters';
 
@@ -137,7 +137,7 @@
         return characterComponents[systemId];
     }
 
-    const accountStore = useAccountStore();
+    const userStore = useUserStore();
     const charactersStore = useCharacterStore();
     const systemsStore = useSystemStore();
 
@@ -148,16 +148,16 @@
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const account = computed(() => accountStore.account);
+    const user = computed(() => userStore.user);
     const char = computed(() => charactersStore.current);
     const saving = computed(() => charactersStore.saving);
     const system = computed(() => systemsStore.current);
 
     const isAuthorized = computed(() =>
     {
-        return !!account.value
+        return !!user.value
             && !!char.value
-            && (account.value.id || 'nope!') === char.value.accountID;
+            && (user.value.id || 'nope!') === char.value.userID;
     });
 
     const bugLink = computed(() =>

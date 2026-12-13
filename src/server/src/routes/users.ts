@@ -1,5 +1,5 @@
 //----------------------------------------------------------------------------------------------------------------------
-// Routes for Accounts
+// Routes for Users
 //----------------------------------------------------------------------------------------------------------------------
 
 import express from 'express';
@@ -10,7 +10,7 @@ import { getManagers } from '../managers/index.ts';
 import * as permsMan from '../utils/permissions.ts';
 
 // Validation
-import * as AccountValidators from '../engines/validation/models/account.ts';
+import * as UserValidators from '../engines/validation/models/user.ts';
 import { processRequest, validationErrorHandler } from '../engines/validation/express.ts';
 
 // Utils
@@ -19,46 +19,46 @@ import { ensureAuthenticated, errorHandler, getParam } from './utils/index.ts';
 //----------------------------------------------------------------------------------------------------------------------
 
 const router = express.Router();
-const logger = logging.getLogger('accounts router');
+const logger = logging.getLogger('users router');
 
 //----------------------------------------------------------------------------------------------------------------------
 
 router.get(
     '/',
-    processRequest({ query: AccountValidators.AccountFilter }),
+    processRequest({ query: UserValidators.UserFilter }),
     async (req, resp) =>
     {
         const managers = await getManagers();
-        resp.json((await managers.identity.account.list(req.query)).map((accountObj) =>
+        resp.json((await managers.identity.user.list(req.query)).map((userObj) =>
         {
             const {
                 permissions,
                 settings,
                 groups,
-                ...restAccount
-            } = accountObj;
-            return restAccount;
+                ...restUser
+            } = userObj;
+            return restUser;
         }));
     }
 );
 
 router.get(
-    '/:accountID',
-    processRequest({ params: AccountValidators.UpdateParams }),
+    '/:userID',
+    processRequest({ params: UserValidators.UpdateParams }),
     async (req, resp) =>
     {
         const managers = await getManagers();
-        const user = req.user;
-        const account = await managers.identity.account.get(getParam(req, 'accountID'));
+        const currentUser = req.user;
+        const user = await managers.identity.user.get(getParam(req, 'userID'));
 
-        const sameOrAdmin = user && (user.id === getParam(req, 'accountID') || permsMan.hasPerm(
-            user,
-            `Accounts/canViewDetails`
+        const sameOrAdmin = currentUser && (currentUser.id === getParam(req, 'userID') || permsMan.hasPerm(
+            currentUser,
+            `Users/canViewDetails`
         ));
 
         if(req.isAuthenticated() && sameOrAdmin)
         {
-            resp.json(account);
+            resp.json(user);
         }
         else
         {
@@ -66,19 +66,19 @@ router.get(
                 permissions,
                 groups,
                 settings,
-                ...restAccount
-            } = account;
-            resp.json(restAccount);
+                ...restUser
+            } = user;
+            resp.json(restUser);
         }
     }
 );
 
 router.patch(
-    '/:accountID',
+    '/:userID',
     ensureAuthenticated,
     processRequest({
-        params: AccountValidators.UpdateParams,
-        body: AccountValidators.Account.partial({ id: true }),
+        params: UserValidators.UpdateParams,
+        body: UserValidators.User.partial({ id: true }),
     }),
     async (req, resp) =>
     {
@@ -89,22 +89,22 @@ router.patch(
 
         const managers = await getManagers();
         const user = req.user;
-        const targetID = getParam(req, 'accountID');
+        const targetID = getParam(req, 'userID');
 
-        // Ensure the user is modifying their own account, or has the right perm
-        if(user.id !== targetID && !permsMan.hasPerm(user, 'Accounts/canModify'))
+        // Ensure the user is modifying their own user, or has the right perm
+        if(user.id !== targetID && !permsMan.hasPerm(user, 'Users/canModify'))
         {
             resp.status(403)
                 .json({
                     type: 'NotAuthorized',
-                    message: `You are not authorized to update account '${ targetID }'.`,
+                    message: `You are not authorized to update user '${ targetID }'.`,
                 });
             return;
         }
 
-        // Update the account
-        const newAccount = await managers.identity.account.update(targetID, req.body);
-        resp.json(newAccount);
+        // Update the user
+        const newUser = await managers.identity.user.update(targetID, req.body);
+        resp.json(newUser);
     }
 );
 

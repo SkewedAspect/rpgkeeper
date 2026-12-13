@@ -65,9 +65,9 @@ export class CharacterResourceAccess
         return (await query).map((row) => CharTransforms.fromDB(row) as SavedCharacter);
     }
 
-    async add(accountID : string, newCharacter : Character) : Promise<SavedCharacter>
+    async add(userID : string, newCharacter : Character) : Promise<SavedCharacter>
     {
-        const char = CharTransforms.toDB({ ...newCharacter, id: shortID(), accountID });
+        const char = CharTransforms.toDB({ ...newCharacter, id: shortID(), userID });
 
         await this.db('character')
             .insert(char);

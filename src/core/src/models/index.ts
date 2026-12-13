@@ -2,7 +2,7 @@
 // Common Models
 //----------------------------------------------------------------------------------------------------------------------
 
-export * from './account.ts';
+export * from './user.ts';
 export * from './alert.ts';
 export * from './campaign.ts';
 export * from './character.ts';

@@ -17,7 +17,7 @@ export interface Character<Details extends SystemDetails = SystemDetails>
     thumbnail ?: string;
     color ?: string;
     campaign ?: string;
-    accountID : string;
+    userID : string;
     noteID : string;
     details : Details;
     created : number;

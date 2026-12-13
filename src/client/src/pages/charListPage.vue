@@ -193,7 +193,7 @@
     import type { Character, SystemDefinition } from '@rpgk/core';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account';
+    import { useUserStore } from '../lib/resource-access/stores/user';
     import { useSystemStore } from '../lib/resource-access/stores/systems';
     import { useCharacterStore } from '../lib/resource-access/stores/characters';
 
@@ -212,7 +212,7 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { account, redirectToDashboard } = storeToRefs(useAccountStore());
+    const { user, redirectToDashboard } = storeToRefs(useUserStore());
     const router = useRouter();
     const sysStore = useSystemStore();
     const charStore = useCharacterStore();
@@ -229,7 +229,7 @@
 
     const charsLoading = computed(() =>
     {
-        return !account.value || sysStore.status !== 'loaded' || charStore.status !== 'loaded';
+        return !user.value || sysStore.status !== 'loaded' || charStore.status !== 'loaded';
     });
 
     const systems = computed(() => sysStore.filteredSystems);
@@ -244,10 +244,10 @@
 
     const characters = computed(() =>
     {
-        if(account.value)
+        if(user.value)
         {
             return charStore.characters
-                .filter((char) => char.accountID == account.value?.id)
+                .filter((char) => char.userID == user.value?.id)
                 .filter((char) =>
                 {
                     return systemsFilter.value.includes(char.system);
@@ -362,7 +362,7 @@
 
     onMounted(() =>
     {
-        if(!account.value)
+        if(!user.value)
         {
             // We've finished loading, and we're not signed in
             router.push('/');

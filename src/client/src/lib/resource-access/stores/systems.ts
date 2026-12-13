@@ -11,7 +11,7 @@ import type { SystemDefinition } from '@rpgk/core';
 import systemsRA from '../systems';
 
 // Stores
-import { useAccountStore } from './account';
+import { useUserStore } from './user';
 
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -38,8 +38,8 @@ export const useSystemStore = defineStore('systems', {
     getters: {
         filteredSystems() : SystemDefinition<Record<string, unknown>>[]
         {
-            const accountStore = useAccountStore();
-            const systemFilter = accountStore.systemFilter;
+            const userStore = useUserStore();
+            const systemFilter = userStore.systemFilter;
 
             return this.systems.filter((system) =>
             {

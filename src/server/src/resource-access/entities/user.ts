@@ -1,14 +1,14 @@
 //----------------------------------------------------------------------------------------------------------------------
-// Account Resource Access
+// User Resource Access
 //----------------------------------------------------------------------------------------------------------------------
 
 import type { Knex } from 'knex';
 
 // Models
-import type { Account, NewAccount } from '@rpgk/core/models/account';
+import type { NewUser, User } from '@rpgk/core/models/user';
 
 // Transforms
-import * as AccountTransforms from '../transforms/account.ts';
+import * as UserTransforms from '../transforms/user.ts';
 
 // Utils
 import { shortID } from '../../utils/misc.ts';
@@ -18,7 +18,7 @@ import { MultipleResultsError, NotFoundError } from '../../errors.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export interface AccountFilters
+export interface UserFilters
 {
     id ?: string | string[];
     email ?: string | string[];
@@ -27,7 +27,7 @@ export interface AccountFilters
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export class AccountResourceAccess
+export class UserResourceAccess
 {
     private db : Knex;
 
@@ -38,11 +38,11 @@ export class AccountResourceAccess
 
     //------------------------------------------------------------------------------------------------------------------
 
-    async list(filters : AccountFilters = {}) : Promise<Account[]>
+    async list(filters : UserFilters = {}) : Promise<User[]>
     {
-        const query = this.db('account')
+        const query = this.db('user')
             .select(
-                'account_id',
+                'user_id',
                 'email',
                 'name',
                 'avatar',
@@ -54,11 +54,11 @@ export class AccountResourceAccess
         {
             if(Array.isArray(filters.id))
             {
-                query.whereIn('account_id', filters.id);
+                query.whereIn('user_id', filters.id);
             }
             else
             {
-                query.where({ account_id: filters.id });
+                query.where({ user_id: filters.id });
             }
         }
 
@@ -86,14 +86,14 @@ export class AccountResourceAccess
             }
         }
 
-        return (await query).map(AccountTransforms.fromDB);
+        return (await query).map(UserTransforms.fromDB);
     }
 
-    async get(accountID : string) : Promise<Account>
+    async get(userID : string) : Promise<User>
     {
-        const accounts = await this.db('account')
+        const users = await this.db('user')
             .select(
-                'account_id',
+                'user_id',
                 'email',
                 'name',
                 'avatar',
@@ -101,28 +101,28 @@ export class AccountResourceAccess
                 'settings'
             )
             .where({
-                account_id: accountID,
+                user_id: userID,
             });
 
-        if(accounts.length > 1)
+        if(users.length > 1)
         {
-            throw new MultipleResultsError('account');
+            throw new MultipleResultsError('user');
         }
-        else if(accounts.length === 0)
+        else if(users.length === 0)
         {
-            throw new NotFoundError(`No account record found for account '${ accountID }'.`);
+            throw new NotFoundError(`No user record found for user '${ userID }'.`);
         }
         else
         {
-            return AccountTransforms.fromDB(accounts[0]);
+            return UserTransforms.fromDB(users[0]);
         }
     }
 
-    async getByEmail(email : string) : Promise<Account>
+    async getByEmail(email : string) : Promise<User>
     {
-        const accounts = await this.db('account')
+        const users = await this.db('user')
             .select(
-                'account_id',
+                'user_id',
                 'email',
                 'name',
                 'avatar',
@@ -131,52 +131,52 @@ export class AccountResourceAccess
             )
             .where({ email });
 
-        if(accounts.length > 1)
+        if(users.length > 1)
         {
-            throw new MultipleResultsError('account');
+            throw new MultipleResultsError('user');
         }
-        else if(accounts.length === 0)
+        else if(users.length === 0)
         {
-            throw new NotFoundError(`No account record found with email '${ email }'.`);
+            throw new NotFoundError(`No user record found with email '${ email }'.`);
         }
         else
         {
-            return AccountTransforms.fromDB(accounts[0]);
+            return UserTransforms.fromDB(users[0]);
         }
     }
 
-    async add(newAccount : NewAccount) : Promise<string>
+    async add(newUser : NewUser) : Promise<string>
     {
-        const account = AccountTransforms.toDB({ ...newAccount, id: shortID() });
-        await this.db('account')
-            .insert({ ...account, created: this.db.fn.now() });
+        const user = UserTransforms.toDB({ ...newUser, id: shortID() });
+        await this.db('user')
+            .insert({ ...user, created: this.db.fn.now() });
 
-        return account.account_id;
+        return user.user_id;
     }
 
-    async update(accountID : string, accountUpdate : Partial<Account>) : Promise<void>
+    async update(userID : string, userUpdate : Partial<User>) : Promise<void>
     {
-        // Get the current account
-        const account = await this.get(accountID);
+        // Get the current user
+        const user = await this.get(userID);
 
-        // Mix the current account with the allowed updates.
+        // Mix the current user with the allowed updates.
         const allowedUpdate = {
-            ...account,
-            name: accountUpdate.name ?? account.name,
-            avatar: accountUpdate.avatar ?? account.avatar,
-            settings: accountUpdate.settings ?? account.settings ?? { colorMode: 'auto' },
+            ...user,
+            name: userUpdate.name ?? user.name,
+            avatar: userUpdate.avatar ?? user.avatar,
+            settings: userUpdate.settings ?? user.settings ?? { colorMode: 'auto' },
         };
 
         // Update the database
-        await this.db('account')
-            .update(AccountTransforms.toDB(allowedUpdate))
-            .where({ account_id: accountID });
+        await this.db('user')
+            .update(UserTransforms.toDB(allowedUpdate))
+            .where({ user_id: userID });
     }
 
-    async remove(accountID : string) : Promise<{ status : 'ok' }>
+    async remove(userID : string) : Promise<{ status : 'ok' }>
     {
-        await this.db('account')
-            .where({ account_id: accountID })
+        await this.db('user')
+            .where({ user_id: userID })
             .delete();
 
         return { status: 'ok' };

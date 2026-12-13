@@ -39,22 +39,22 @@ router.get('/', processRequest({ query: CampValidators.CampFilter }), async (req
         const managers = await getManagers();
         const query = convertQueryToRecord(req);
 
-        // Handle the `account` query parameter specially
-        let accountID = query.account;
-        delete query.account;
+        // Handle the `user` query parameter specially
+        let userID = query.user;
+        delete query.user;
 
-        if(Array.isArray(accountID))
+        if(Array.isArray(userID))
         {
-            accountID = accountID[0];
+            userID = userID[0];
         }
 
-        if(typeof accountID === 'string')
+        if(typeof userID === 'string')
         {
-            accountID = accountID.toLowerCase();
+            userID = userID.toLowerCase();
         }
 
         const filters = parseQuery(query);
-        resp.json(await managers.campaign.list(filters, accountID));
+        resp.json(await managers.campaign.list(filters, userID));
     });
 });
 
@@ -109,7 +109,7 @@ router.patch(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Update the campaign
@@ -158,7 +158,7 @@ router.delete(
 
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canDeleteCamp'))
         {
             // Delete the campaign
@@ -214,7 +214,7 @@ router.post(
             return;
         }
 
-        if(!camp.participants.some((part) => part.accountID === char.accountID))
+        if(!camp.participants.some((part) => part.userID === char.userID))
         {
             resp.status(403)
                 .json({
@@ -265,7 +265,7 @@ router.patch(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Update the character
@@ -305,7 +305,7 @@ router.delete(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Remove the character
@@ -374,7 +374,7 @@ router.patch(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Update the note
@@ -415,7 +415,7 @@ router.delete(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Remove the note
@@ -449,20 +449,20 @@ router.post(
     ensureAuthenticated,
     processRequest({
         params: CampValidators.CampRouteParams,
-        body: CampValidators.CampaignParticipant.partial({ accountID: true }),
+        body: CampValidators.CampaignParticipant.partial({ userID: true }),
     }),
     async (req, resp) =>
     {
         const managers = await getManagers();
         const campID = getParam(req, 'campID');
-        const accountID = req.body.accountID;
+        const userID = req.body.userID;
         const role = req.body.role;
 
-        if(!accountID || !role)
+        if(!userID || !role)
         {
             const missingfields = [];
-            if(!accountID)
-            { missingfields.push('accountID'); }
+            if(!userID)
+            { missingfields.push('userID'); }
             if(!role)
             { missingfields.push('role'); }
 
@@ -486,11 +486,11 @@ router.post(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Add the participant
-            await managers.campaign.addAccount(campID, accountID, role);
+            await managers.campaign.addUser(campID, userID, role);
             resp.status(204)
                 .end();
         }
@@ -506,11 +506,11 @@ router.post(
 );
 
 router.patch(
-    '/:campID/participant/:accountID',
+    '/:campID/participant/:userID',
     ensureAuthenticated,
     processRequest({
-        params: CampValidators.AccountRouteParams,
-        body: CampValidators.CampaignParticipant.partial({ accountID: true }),
+        params: CampValidators.UserRouteParams,
+        body: CampValidators.CampaignParticipant.partial({ userID: true }),
     }),
     async (req, resp) =>
     {
@@ -527,11 +527,11 @@ router.patch(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Update the participant
-            await managers.campaign.addAccount(getParam(req, 'campID'), getParam(req, 'accountID'), req.body.role);
+            await managers.campaign.addUser(getParam(req, 'campID'), getParam(req, 'userID'), req.body.role);
             resp.status(204)
                 .end();
         }
@@ -547,10 +547,10 @@ router.patch(
 );
 
 router.delete(
-    '/:campID/participant/:accountID',
+    '/:campID/participant/:userID',
     ensureAuthenticated,
     processRequest({
-        params: CampValidators.AccountRouteParams,
+        params: CampValidators.UserRouteParams,
     }),
     async (req, resp) =>
     {
@@ -567,11 +567,11 @@ router.delete(
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
         const owners = camp.participants.filter((part) => part.role === 'owner');
-        if(owners.some((part) => part.accountID === user.id)
+        if(owners.some((part) => part.userID === user.id)
             || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
         {
             // Remove the participant
-            await managers.campaign.removeAccount(getParam(req, 'campID'), getParam(req, 'accountID'));
+            await managers.campaign.removeUser(getParam(req, 'campID'), getParam(req, 'userID'));
             resp.status(204)
                 .end();
         }

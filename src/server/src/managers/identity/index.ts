@@ -1,7 +1,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 // Identity Manager
 //----------------------------------------------------------------------------------------------------------------------
-// Consolidates account and role management under a single volatility boundary.
+// Consolidates user and role management under a single volatility boundary.
 // Changes to auth/identity requirements affect this manager.
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -9,23 +9,23 @@
 import type { EntityResourceAccess } from '../../resource-access/index.ts';
 
 // Sub-Managers
-import { AccountSubManager } from './account.ts';
+import { UserSubManager } from './user.ts';
 import { RoleSubManager } from './role.ts';
 
 // Re-export sub-managers and their types
-export { AccountSubManager, type AccountFilters } from './account.ts';
+export { UserSubManager, type UserFilters } from './user.ts';
 export { RoleSubManager } from './role.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
 export class IdentityManager
 {
-    readonly account : AccountSubManager;
+    readonly user : UserSubManager;
     readonly role : RoleSubManager;
 
     constructor(entities : EntityResourceAccess)
     {
-        this.account = new AccountSubManager(entities);
+        this.user = new UserSubManager(entities);
         this.role = new RoleSubManager(entities);
     }
 }

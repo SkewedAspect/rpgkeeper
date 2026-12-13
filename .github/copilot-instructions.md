@@ -133,10 +133,10 @@ export async function get(id : string) : Promise<Character>
     return characterRA.get(id);
 }
 
-export async function add(accountID : string, newCharacter : Omit<Character, 'id'>) : Promise<Character>
+export async function add(userID : string, newCharacter : Omit<Character, 'id'>) : Promise<Character>
 {
     // Business logic here
-    return characterRA.add(accountID, newCharacter);
+    return characterRA.add(userID, newCharacter);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -182,13 +182,13 @@ class CharacterManager
         return this.ra.get(id);
     }
 
-    async add(accountID : string, newCharacter : Omit<Character, 'id'>) : Promise<Character>
+    async add(userID : string, newCharacter : Omit<Character, 'id'>) : Promise<Character>
     {
         // Engine validates/transforms
         const validated = this.engine.validate(newCharacter);
 
         // RA persists
-        return this.ra.add(accountID, validated);
+        return this.ra.add(userID, validated);
     }
 }
 

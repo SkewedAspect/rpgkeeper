@@ -5,7 +5,7 @@
 <template>
     <div class="settings-page container pt-3">
         <!-- Loading -->
-        <Loading v-if="!account" text="Account Loading..." />
+        <Loading v-if="!user" text="Account Loading..." />
 
         <!-- Once loaded -->
         <div v-else>
@@ -15,13 +15,13 @@
                     rounded="circle"
                     width="128"
                     height="128"
-                    :src="account.avatar"
-                    :alt="account.name"
+                    :src="user.avatar"
+                    :alt="user.name"
                     class="m-1"
                     center
                 />
                 <h4 class="text-center">
-                    {{ account.email }}
+                    {{ user.email }}
                 </h4>
             </div>
 
@@ -29,7 +29,7 @@
             <BFormRow class="mb-4">
                 <BCol offset="1" cols="10" offset-md="3" md="6" offset-lg="4" lg="4">
                     <BInputGroup>
-                        <BFormInput v-model="account.name" placeholder="Display Name" />
+                        <BFormInput v-model="user.name" placeholder="Display Name" />
 
                         <template #append>
                             <BButton variant="primary" @click="save()">
@@ -61,7 +61,7 @@
                     </h5>
                 </template>
 
-                <div v-if="account.settings" class="d-flex gap-2">
+                <div v-if="user.settings" class="d-flex gap-2">
                     <BCard class="w-100">
                         <BFormGroup
                             label="Theme Colors"
@@ -69,7 +69,7 @@
                         >
                             <BFormRadioGroup
                                 id="color-mode"
-                                v-model="account.settings.colorMode"
+                                v-model="user.settings.colorMode"
                                 :options="colorModeOptions"
                             />
                         </BFormGroup>
@@ -86,7 +86,7 @@
                                 >
                                     <BFormSelect
                                         id="sys-filter"
-                                        v-model="account.settings.systemFilter"
+                                        v-model="user.settings.systemFilter"
                                         :options="systemFilterOptions"
                                     />
                                 </BFormGroup>
@@ -123,7 +123,7 @@
     import { storeToRefs } from 'pinia';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account';
+    import { useUserStore } from '../lib/resource-access/stores/user';
 
     // Managers
     import authMan from '../lib/managers/auth';
@@ -147,8 +147,8 @@
         { text: 'Production Ready (Stable)', value: 'stable' },
     ];
 
-    const accountStore = useAccountStore();
-    const { account } = storeToRefs(accountStore);
+    const userStore = useUserStore();
+    const { user } = storeToRefs(userStore);
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods
@@ -156,9 +156,9 @@
 
     async function save() : Promise<void>
     {
-        if(account.value)
+        if(user.value)
         {
-            await authMan.saveAccount(account.value);
+            await authMan.saveUser(user.value);
         }
     }
 
@@ -168,15 +168,15 @@
 
     onBeforeMount(() =>
     {
-        if(account.value)
+        if(user.value)
         {
-            account.value.settings = {
+            user.value.settings = {
                 // Default settings
                 colorMode: 'auto',
                 systemFilter: 'beta',
 
                 // Current settings
-                ...account.value.settings || {},
+                ...user.value.settings || {},
             };
         }
 

@@ -29,14 +29,14 @@ export class RoleResourceAccess
             .map(RoleTransforms.fromDB);
     }
 
-    async getForAccount(accountID : string) : Promise<string[]>
+    async getForUser(userID : string) : Promise<string[]>
     {
-        const roles = await this.db('account as ac')
+        const roles = await this.db('user as ac')
             .select('r.name as name', 'r.role_id as id')
-            .join('account_role as ar', 'ac.account_id', '=', 'ar.account_id')
+            .join('user_role as ar', 'ac.user_id', '=', 'ar.user_id')
             .join('role as r', 'ar.role_id', '=', 'r.role_id')
             .where({
-                'ac.account_id': accountID,
+                'ac.user_id': userID,
             });
 
         return roles.map((role) => role.name);
@@ -52,12 +52,12 @@ export class RoleResourceAccess
         return role ? RoleTransforms.fromDB(role) : undefined;
     }
 
-    async addRoleToAccount(accountID : string, roleID : number) : Promise<void>
+    async addRoleToUser(userID : string, roleID : number) : Promise<void>
     {
         // Use INSERT OR IGNORE to handle duplicates gracefully
-        await this.db('account_role')
-            .insert({ account_id: accountID, role_id: roleID })
-            .onConflict([ 'account_id', 'role_id' ])
+        await this.db('user_role')
+            .insert({ user_id: userID, role_id: roleID })
+            .onConflict([ 'user_id', 'role_id' ])
             .ignore();
     }
 }

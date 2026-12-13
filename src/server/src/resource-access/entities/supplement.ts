@@ -121,16 +121,16 @@ export class SupplementResourceAccess
 
     /**
      * List supplements with optional filters.
-     * If accountID is provided, only returns supplements owned by that account.
+     * If userID is provided, only returns supplements owned by that user.
      */
-    async list(filters : Record<string, FilterToken> = {}, accountID ?: string) : Promise<SupplementRecord[]>
+    async list(filters : Record<string, FilterToken> = {}, userID ?: string) : Promise<SupplementRecord[]>
     {
         let query = this.db('supplement').select('*');
 
-        // If accountID provided, filter to only their supplements
-        if(accountID)
+        // If userID provided, filter to only their supplements
+        if(userID)
         {
-            query = query.where({ owner: accountID });
+            query = query.where({ owner: userID });
         }
 
         // Apply any additional filters
@@ -146,16 +146,16 @@ export class SupplementResourceAccess
     async listBySystemType(
         system : string,
         type : string,
-        accountID ?: string
+        userID ?: string
     ) : Promise<SupplementRecord[]>
     {
         let query = this.db('supplement')
             .select('*')
             .where({ system, type });
 
-        if(accountID)
+        if(userID)
         {
-            query = query.where({ owner: accountID });
+            query = query.where({ owner: userID });
         }
 
         const rows = await query;
@@ -169,7 +169,7 @@ export class SupplementResourceAccess
         system : string,
         type : string,
         searchTerm : string,
-        accountID ?: string
+        userID ?: string
     ) : Promise<SupplementRecord[]>
     {
         let query = this.db('supplement')
@@ -178,9 +178,9 @@ export class SupplementResourceAccess
             .andWhere('name', 'like', `%${ searchTerm }%`)
             .orderBy('name');
 
-        if(accountID)
+        if(userID)
         {
-            query = query.where({ owner: accountID });
+            query = query.where({ owner: userID });
         }
 
         const rows = await query;
@@ -190,7 +190,7 @@ export class SupplementResourceAccess
     /**
      * Add a new supplement.
      */
-    async add(accountID : string, newSupp : NewSupplement) : Promise<SupplementRecord>
+    async add(userID : string, newSupp : NewSupplement) : Promise<SupplementRecord>
     {
         const id = `${ newSupp.system }-${ newSupp.type }-${ shortID() }`;
 
@@ -199,7 +199,7 @@ export class SupplementResourceAccess
             system: newSupp.system,
             type: newSupp.type,
             name: newSupp.name,
-            owner: accountID,
+            owner: userID,
             data: newSupp.data,
         };
 
@@ -214,14 +214,14 @@ export class SupplementResourceAccess
      */
     async update(
         id : string,
-        accountID : string,
+        userID : string,
         updates : Partial<NewSupplement>
     ) : Promise<SupplementRecord>
     {
         const existing = await this.get(id);
 
         // Verify ownership
-        if(existing.owner !== accountID)
+        if(existing.owner !== userID)
         {
             throw new NotFoundError(`No supplement with id '${ id }' found.`);
         }
@@ -249,11 +249,11 @@ export class SupplementResourceAccess
      * Remove a supplement.
      * Only the owner can remove their supplements.
      */
-    async remove(id : string, accountID : string) : Promise<{ status : 'ok' }>
+    async remove(id : string, userID : string) : Promise<{ status : 'ok' }>
     {
         const existing = await this.get(id).catch(() => undefined);
 
-        if(existing && existing.owner !== accountID)
+        if(existing && existing.owner !== userID)
         {
             throw new NotFoundError(`No supplement with id '${ id }' found.`);
         }

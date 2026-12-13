@@ -20,8 +20,8 @@ describe('SupplementSubManager', () =>
     let entities : EntityResourceAccess;
     let manager : SupplementSubManager;
 
-    // Test account ID
-    const testAccountID = 'test-account-789';
+    // Test user ID
+    const testUserID = 'test-user-789';
 
     before(async () =>
     {
@@ -33,9 +33,9 @@ describe('SupplementSubManager', () =>
         });
 
         // Create minimal schema for testing
-        await db.schema.createTable('account', (table) =>
+        await db.schema.createTable('user', (table) =>
         {
-            table.string('account_id').primary();
+            table.string('user_id').primary();
             table.string('email');
             table.string('name');
             table.text('avatar');
@@ -43,8 +43,8 @@ describe('SupplementSubManager', () =>
             table.json('settings');
         });
 
-        await db('account').insert({
-            account_id: testAccountID,
+        await db('user').insert({
+            user_id: testUserID,
             email: 'test@example.com',
             name: 'Test User',
             permissions: '{}',
@@ -58,8 +58,8 @@ describe('SupplementSubManager', () =>
             table.string('type').notNullable();
             table.string('name').notNullable();
             table.string('owner').notNullable()
-                .references('account_id')
-                .inTable('account');
+                .references('user_id')
+                .inTable('user');
             table.json('data').notNullable();
             table.timestamp('created').notNullable()
                 .defaultTo(db.fn.now());
@@ -129,19 +129,19 @@ describe('SupplementSubManager', () =>
         it('should retrieve a homebrew supplement', async () =>
         {
             // First create a homebrew supplement
-            const created = await manager.add(testAccountID, {
+            const created = await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'Custom Talent',
                 data: { description: 'My custom talent' },
             });
 
-            const result = await manager.get(created.id, testAccountID);
+            const result = await manager.get(created.id, testUserID);
 
             expect(result.id).to.equal(created.id);
             expect(result.name).to.equal('Custom Talent');
             expect(result.official).to.be.false;
-            expect(result.owner).to.equal(testAccountID);
+            expect(result.owner).to.equal(testUserID);
         });
     });
 
@@ -154,7 +154,7 @@ describe('SupplementSubManager', () =>
         beforeEach(async () =>
         {
             // Add a homebrew talent
-            await manager.add(testAccountID, {
+            await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'Homebrew Talent',
@@ -178,7 +178,7 @@ describe('SupplementSubManager', () =>
             const results = await manager.list('eote', 'talent', {
                 includeOfficial: false,
                 includeHomebrew: true,
-                accountID: testAccountID,
+                userID: testUserID,
             });
 
             expect(results.every((supp) => !supp.official)).to.be.true;
@@ -190,7 +190,7 @@ describe('SupplementSubManager', () =>
             const results = await manager.list('eote', 'talent', {
                 includeOfficial: true,
                 includeHomebrew: true,
-                accountID: testAccountID,
+                userID: testUserID,
             });
 
             const officialCount = results.filter((supp) => supp.official).length;
@@ -205,7 +205,7 @@ describe('SupplementSubManager', () =>
             const results = await manager.list('eote', 'talent', {
                 includeOfficial: true,
                 includeHomebrew: true,
-                accountID: testAccountID,
+                userID: testUserID,
             });
 
             const names = results.map((supp) => supp.name);
@@ -222,7 +222,7 @@ describe('SupplementSubManager', () =>
     {
         beforeEach(async () =>
         {
-            await manager.add(testAccountID, {
+            await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'Force Sensitivity',
@@ -247,7 +247,7 @@ describe('SupplementSubManager', () =>
             const results = await manager.search('eote', 'talent', 'Force', {
                 includeOfficial: false,
                 includeHomebrew: true,
-                accountID: testAccountID,
+                userID: testUserID,
             });
 
             expect(results.length).to.equal(1);
@@ -258,7 +258,7 @@ describe('SupplementSubManager', () =>
         it('should search both official and homebrew', async () =>
         {
             // Add another homebrew that won't match
-            await manager.add(testAccountID, {
+            await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'No Match Here',
@@ -268,7 +268,7 @@ describe('SupplementSubManager', () =>
             const results = await manager.search('eote', 'talent', 'Force', {
                 includeOfficial: true,
                 includeHomebrew: true,
-                accountID: testAccountID,
+                userID: testUserID,
             });
 
             // Should find homebrew "Force Sensitivity" but not "No Match Here"
@@ -285,7 +285,7 @@ describe('SupplementSubManager', () =>
     {
         it('should create a new homebrew supplement', async () =>
         {
-            const result = await manager.add(testAccountID, {
+            const result = await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'New Talent',
@@ -295,7 +295,7 @@ describe('SupplementSubManager', () =>
             expect(result.id).to.match(/^eote-talent-/);
             expect(result.name).to.equal('New Talent');
             expect(result.official).to.be.false;
-            expect(result.owner).to.equal(testAccountID);
+            expect(result.owner).to.equal(testUserID);
             // Data is spread at the top level, not nested under 'data'
             expect((result as Record<string, unknown>).tier).to.equal(2);
             expect((result as Record<string, unknown>).ranked).to.equal(true);
@@ -310,14 +310,14 @@ describe('SupplementSubManager', () =>
     {
         it('should update a homebrew supplement', async () =>
         {
-            const created = await manager.add(testAccountID, {
+            const created = await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'Original',
                 data: { version: 1 },
             });
 
-            const updated = await manager.update(created.id, testAccountID, {
+            const updated = await manager.update(created.id, testUserID, {
                 name: 'Updated',
                 data: { version: 2 },
             });
@@ -331,7 +331,7 @@ describe('SupplementSubManager', () =>
         {
             try
             {
-                await manager.update('eote-talent-adversary', testAccountID, {
+                await manager.update('eote-talent-adversary', testUserID, {
                     name: 'Hacked Adversary',
                 });
                 expect.fail('Should have thrown an error');
@@ -351,14 +351,14 @@ describe('SupplementSubManager', () =>
     {
         it('should remove a homebrew supplement', async () =>
         {
-            const created = await manager.add(testAccountID, {
+            const created = await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'To Delete',
                 data: {},
             });
 
-            const result = await manager.remove(created.id, testAccountID);
+            const result = await manager.remove(created.id, testUserID);
             expect(result.status).to.equal('ok');
 
             const exists = await manager.exists(created.id);
@@ -369,7 +369,7 @@ describe('SupplementSubManager', () =>
         {
             try
             {
-                await manager.remove('eote-talent-adversary', testAccountID);
+                await manager.remove('eote-talent-adversary', testUserID);
                 expect.fail('Should have thrown an error');
             }
             catch (err)
@@ -393,7 +393,7 @@ describe('SupplementSubManager', () =>
 
         it('should return true for homebrew supplement', async () =>
         {
-            const created = await manager.add(testAccountID, {
+            const created = await manager.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'Exists Test',

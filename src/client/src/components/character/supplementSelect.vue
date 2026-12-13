@@ -319,7 +319,7 @@
             }
 
             const hasRight = authMan.hasPerm(`${ system }/canModifyContent`);
-            const isOwner = !suppBase.official && suppBase.owner === authMan.account?.id;
+            const isOwner = !suppBase.official && suppBase.owner === authMan.user?.id;
             return isOwner || hasRight;
         }
 

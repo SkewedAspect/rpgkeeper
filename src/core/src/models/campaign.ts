@@ -45,8 +45,8 @@ export interface CampaignNote
  */
 export interface CampaignParticipant
 {
-    /** The user's account ID. */
-    accountID : string;
+    /** The user's user ID. */
+    userID : string;
     /** The user's role in the campaign. */
     role : CampaignRole;
 }
