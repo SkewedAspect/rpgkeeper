@@ -40,6 +40,10 @@ interface SupplementRow
 
 //----------------------------------------------------------------------------------------------------------------------
 
+const UNKNOWN_SPECIES = 'unknown';
+
+//----------------------------------------------------------------------------------------------------------------------
+
 export async function up(knex : Knex) : Promise<void>
 {
     // Get all EotE/Genesys characters
@@ -119,8 +123,17 @@ export async function up(knex : Knex) : Promise<void>
         const oldSpeciesName = details.species;
         const existingRef = details.speciesRef;
 
+        // The v2 import wrote 'unknown' for characters that never had a species; it's a placeholder, not a name.
+        if(oldSpeciesName === UNKNOWN_SPECIES)
+        {
+            delete details.species;
+            characterUpdates.push({
+                id: char.character_id,
+                details: JSON.stringify(details),
+            });
+        }
         // If has both old and new fields, just clean up the old field
-        if(oldSpeciesName && existingRef)
+        else if(oldSpeciesName && existingRef)
         {
             delete details.species;
             characterUpdates.push({

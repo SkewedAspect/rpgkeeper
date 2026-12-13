@@ -12,10 +12,8 @@ export async function up(knex : Knex) : Promise<Knex.QueryBuilder>
     // Step 1: Rename tables, drop indexes
     //------------------------------------------------------------------------------------------------------------------
 
-    await knex.schema.table('character', (table) =>
-    {
-        table.dropIndex('system');
-    });
+    // Databases migrated by old Knex versions lost this index when an earlier migration rebuilt the table.
+    await knex.raw('DROP INDEX IF EXISTS `character_system_index`');
 
     await knex.schema.renameTable('account', 'bk_account');
     await knex.schema.renameTable('account_role', 'bk_account_role');
