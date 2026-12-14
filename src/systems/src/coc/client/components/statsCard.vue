@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Stats Card Component
+  -- Stats Card
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -131,20 +131,18 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
 
     // Models
-    import type { Character } from '@rpgk/core';
-    import type { CoCRollRequest, CoCStatus, CoCSystemDetails, CoCTrackedStats } from '../../models.ts';
+    import type { CoCRollRequest, CoCStatus, CoCTrackedStats } from '../../models.ts';
 
     // Engines
     import { applyDamage, buildDerivedStats } from '../../engines/derivedStats.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
-
     // Utils
     import { parseInteger } from '@client/lib/utils/misc';
+
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
@@ -206,7 +204,6 @@
         { key: 'indefiniteInsanity', label: 'Indef. Insane', title: 'Indefinite Insanity', variant: 'danger' },
     ];
 
-    const { current } = storeToRefs(useCharacterStore());
     const editModal = ref<InstanceType<typeof EditStatsModal> | null>(null);
 
     const amounts = ref<Record<TrackerKey, number | string | undefined>>({
@@ -221,7 +218,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const readonly = computed(() => props.readonly);
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
     const details = computed(() => char.value.details);
     const derived = computed(() => buildDerivedStats(details.value));
 

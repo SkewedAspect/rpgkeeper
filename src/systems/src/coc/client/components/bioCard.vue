@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Biography Card Component
+  -- Biography Card
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -78,15 +78,13 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
     import { truncate } from 'lodash';
 
     // Interfaces
-    import type { Character } from '@rpgk/core';
-    import type { CoCSystemDetails, CocBiography } from '../../models.ts';
+    import type { CocBiography } from '../../models.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import EditBioModal from './modals/editBioModal.vue';
@@ -112,7 +110,6 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
     const editModal = ref<InstanceType<typeof EditBioModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
@@ -120,7 +117,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const readonly = computed(() => props.readonly);
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
 
     const bio = computed(() => char.value.details.biography);
 

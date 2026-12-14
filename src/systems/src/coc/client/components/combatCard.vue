@@ -25,17 +25,12 @@
 
 <script lang="ts" setup>
     import { computed } from 'vue';
-    import { storeToRefs } from 'pinia';
-
-    // Models
-    import type { Character } from '@rpgk/core';
-    import type { CoCSystemDetails } from '../../models.ts';
 
     // Engines
     import { buildDerivedStats } from '../../engines/derivedStats.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
@@ -44,9 +39,7 @@
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
-
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
     const derived = computed(() => buildDerivedStats(char.value.details));
 
     const hasCharacteristics = computed(() =>

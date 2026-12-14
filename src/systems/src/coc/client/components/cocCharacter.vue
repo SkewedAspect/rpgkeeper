@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Character Card
+  -- CoC Character Sheet
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -12,7 +12,7 @@
                     :readonly="!isAuthorized"
                     @save="onSave"
                 />
-                <CharCard :readonly="!isAuthorized" @roll="onRoll" @save="onSave" />
+                <CharacteristicsCard :readonly="!isAuthorized" @roll="onRoll" @save="onSave" />
             </div>
             <RollsCard
                 ref="roller"
@@ -91,27 +91,25 @@
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script lang="ts" setup>
-    import { computed, useTemplateRef } from 'vue';
-    import { storeToRefs } from 'pinia';
+    import { useTemplateRef } from 'vue';
 
     // Interfaces
-    import type { Character } from '@rpgk/core';
-    import type { CoCRollRequest, CoCSystemDetails } from '../../models.ts';
+    import type { CoCRollRequest } from '../../models.ts';
 
     // Engines
     import { type CoCSuccessLevel, isSkillCheckEarned } from '../../engines/rolls.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
-
     // Managers
     import charMan from '@client/lib/managers/character';
 
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
+
     // Components
     import BioCard from './bioCard.vue';
-    import CharCard from './charCard.vue';
+    import CharacteristicsCard from './characteristicsCard.vue';
     import CombatCard from './combatCard.vue';
-    import RollsCard from './rollsBlock.vue';
+    import RollsCard from './rollsCard.vue';
     import SkillsCard from './skillsCard.vue';
     import StatsCard from './statsCard.vue';
     import WeaponsCard from './weaponsCard.vue';
@@ -134,14 +132,13 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
     const roller = useTemplateRef('roller');
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods
@@ -152,15 +149,26 @@
         await charMan.save();
     }
 
+    // The roller is at the top of a wide page but a card or two down a narrow one, so it is the card that gets
+    // scrolled to and not the top of the page.
+    function showRoller() : void
+    {
+        const rollerElem : unknown = roller.value?.$el;
+        if(rollerElem instanceof HTMLElement)
+        {
+            rollerElem.scrollIntoView({ block: 'center' });
+        }
+    }
+
     function onRoll(request : CoCRollRequest) : void
     {
-        window.scrollTo(0, 0);
+        showRoller();
         roller.value?.setCheck(request);
     }
 
     function onDamage(expression : string, name : string) : void
     {
-        window.scrollTo(0, 0);
+        showRoller();
         roller.value?.rollDice(expression, name);
     }
 

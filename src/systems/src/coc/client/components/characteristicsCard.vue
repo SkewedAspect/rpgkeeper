@@ -76,19 +76,16 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
 
     // Models
-    import type { Character } from '@rpgk/core';
     import {
         type CoCCharacteristics,
         type CoCRollRequest,
-        type CoCSystemDetails,
         validCoCCharacteristicNames,
     } from '../../models.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
@@ -119,14 +116,13 @@
 
     const characteristics = validCoCCharacteristicNames;
 
-    const { current } = storeToRefs(useCharacterStore());
     const editModal = ref<InstanceType<typeof EditModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const character = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const character = useCoCCharacter();
     const readonly = computed(() => props.readonly);
 
     //------------------------------------------------------------------------------------------------------------------

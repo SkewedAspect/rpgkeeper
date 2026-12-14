@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Backstory Card Component
+  -- Backstory Card
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -62,14 +62,12 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
 
     // Interfaces
-    import type { Character } from '@rpgk/core';
-    import type { CoCBackstory, CoCSystemDetails } from '../../models.ts';
+    import type { CoCBackstory } from '../../models.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import EditBackstoryModal from './modals/editBackstoryModal.vue';
@@ -107,7 +105,6 @@
         { key: 'encounters', label: 'Encounters with Strange Entities' },
     ];
 
-    const { current } = storeToRefs(useCharacterStore());
     const editModal = ref<InstanceType<typeof EditBackstoryModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
@@ -115,7 +112,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const readonly = computed(() => props.readonly);
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
 
     const backstory = computed(() => char.value.details.backstory);
 
