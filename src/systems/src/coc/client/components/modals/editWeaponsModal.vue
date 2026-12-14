@@ -167,6 +167,9 @@
     import type { Character } from '@rpgk/core';
     import type { CoCSystemDetails, CoCWeapon } from '../../../models.ts';
 
+    // Utils
+    import { parseInteger } from '@client/lib/utils/misc';
+
     // Components
     import { BModal } from 'bootstrap-vue-next';
     import CloseButton from '@client/components/ui/closeButton.vue';
@@ -214,7 +217,11 @@
 
     function onSave() : void
     {
-        emit('save', weapons.value);
+        emit('save', weapons.value.map((weapon) => ({
+            ...weapon,
+            ammo: weapon.ammo || null,
+            malfunction: parseInteger(weapon.malfunction),
+        })));
         weapons.value = [];
     }
 
@@ -236,7 +243,7 @@
             range: newWeaponRange.value,
             attacks: newWeaponAttacks.value,
             ammo: newWeaponAmmo.value || null,
-            malfunction: newWeaponMalfunction.value || null,
+            malfunction: parseInteger(newWeaponMalfunction.value),
             skill: newWeaponSkill.value,
             notes: '',
             reference: '',

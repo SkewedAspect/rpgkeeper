@@ -34,8 +34,7 @@
                             <BInputGroup>
                                 <BFormInput
                                     :id="`${ char }-input`"
-                                    v-model="characteristics[char]"
-                                    number
+                                    v-model.number="characteristics[char]"
                                     type="number"
                                     step="1"
                                     min="0"
@@ -82,7 +81,7 @@
     } from '../../../models.ts';
 
     // Utils
-    import { startCase } from '@client/lib/utils/misc';
+    import { parseInteger, startCase } from '@client/lib/utils/misc';
 
     // Components
     import { BModal } from 'bootstrap-vue-next';
@@ -148,7 +147,13 @@
 
     function onSave() : void
     {
-        emit('save', characteristics.value);
+        const cleaned = { ...characteristics.value };
+        for(const name of characteristicNames.value)
+        {
+            cleaned[name] = parseInteger(cleaned[name]) ?? 0;
+        }
+
+        emit('save', cleaned);
     }
 
     //------------------------------------------------------------------------------------------------------------------
