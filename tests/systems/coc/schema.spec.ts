@@ -11,8 +11,8 @@ import {
     CoCCharacteristicsSchema,
     CoCDetailsCodec,
     CoCDetailsSchema,
+    CoCLuckSchema,
     CoCSkillSchema,
-    CoCStatSchema,
     CoCStatusSchema,
     CoCWealthSchema,
     CoCWeaponSchema,
@@ -63,14 +63,8 @@ const validCharacteristics = {
     education: 75,
 };
 
-const validStat = {
-    value: 12,
-    max: 14,
-};
-
-const validStatWithStarting = {
+const validLuck = {
     value: 55,
-    max: 99,
     starting: 60,
 };
 
@@ -112,13 +106,13 @@ const validStatus = {
 
 const validDetails = {
     biography: validBiography,
+    era: '1920s',
     characteristics: validCharacteristics,
     skills: [ validSkill, validSkillWithCharacteristic ],
-    movement: 8,
-    luck: validStatWithStarting,
-    sanity: { value: 65, max: 99 },
-    hitPoints: { value: 12, max: 14 },
-    magicPoints: { value: 13, max: 13 },
+    luck: validLuck,
+    sanity: 65,
+    hitPoints: 12,
+    magicPoints: 13,
     status: validStatus,
     weapons: [ validWeapon ],
     backstory: validBackstory,
@@ -135,6 +129,7 @@ const minimalValidDetails = {
         pronouns: '',
         residence: '',
     },
+    era: 'modern',
     characteristics: {
         strength: 0,
         dexterity: 0,
@@ -146,11 +141,10 @@ const minimalValidDetails = {
         education: 0,
     },
     skills: [],
-    movement: 0,
-    luck: { value: 0, max: 0 },
-    sanity: { value: 0, max: 0 },
-    hitPoints: { value: 0, max: 0 },
-    magicPoints: { value: 0, max: 0 },
+    luck: { value: 0, starting: 0 },
+    sanity: 0,
+    hitPoints: 0,
+    magicPoints: 0,
     status: validStatus,
     weapons: [],
     backstory: {
@@ -321,30 +315,26 @@ describe('CoCCharacteristicsSchema', () =>
 });
 
 //----------------------------------------------------------------------------------------------------------------------
-// Stat Schema Tests
+// Luck Schema Tests
 //----------------------------------------------------------------------------------------------------------------------
 
-describe('CoCStatSchema', () =>
+describe('CoCLuckSchema', () =>
 {
-    it('accepts valid stat', () =>
+    it('accepts valid luck', () =>
     {
-        const result = CoCStatSchema.safeParse(validStat);
+        const result = CoCLuckSchema.safeParse(validLuck);
         expect(result.success).to.be.true;
     });
 
-    it('accepts stat with starting value', () =>
+    it('rejects luck with missing value', () =>
     {
-        const result = CoCStatSchema.safeParse(validStatWithStarting);
-        expect(result.success).to.be.true;
-        if(result.success)
-        {
-            expect(result.data.starting).to.equal(60);
-        }
+        const result = CoCLuckSchema.safeParse({ starting: 10 });
+        expect(result.success).to.be.false;
     });
 
-    it('rejects stat with missing value', () =>
+    it('rejects luck with missing starting value', () =>
     {
-        const result = CoCStatSchema.safeParse({ max: 10 });
+        const result = CoCLuckSchema.safeParse({ value: 10 });
         expect(result.success).to.be.false;
     });
 });
@@ -500,9 +490,9 @@ describe('CoCDetailsSchema', () =>
         expect(result.success).to.be.false;
     });
 
-    it('rejects details with negative movement', () =>
+    it('rejects details that still store a stat as a value and max pair', () =>
     {
-        const result = CoCDetailsSchema.safeParse({ ...validDetails, movement: -1 });
+        const result = CoCDetailsSchema.safeParse({ ...validDetails, hitPoints: { value: 12, max: 14 } });
         expect(result.success).to.be.false;
     });
 });

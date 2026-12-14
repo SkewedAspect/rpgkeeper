@@ -38,7 +38,7 @@
                     label="Age"
                     label-for="age-input"
                 >
-                    <BFormInput id="age-input" v-model="innerBio.age" type="number" step="1" min="0" max="150" number />
+                    <BFormInput id="age-input" v-model.number="innerBio.age" type="number" step="1" min="0" max="150" />
                 </BFormGroup>
                 <BFormGroup
                     id="pronouns-input-group"
@@ -127,6 +127,9 @@
     import type { Character } from '@rpgk/core';
     import type { CoCSystemDetails, CocBiography } from '../../../models.ts';
 
+    // Utils
+    import { parseInteger } from '@client/lib/utils/misc';
+
     // Components
     import { BModal } from 'bootstrap-vue-next';
     import MarkdownEditor from '@client/components/ui/markdownEditor.vue';
@@ -180,7 +183,7 @@
 
     function onSave() : void
     {
-        emit('save', innerBio.value);
+        emit('save', { ...innerBio.value, age: parseInteger(innerBio.value.age) ?? 0 });
     }
 
     function onCancel() : void

@@ -24,8 +24,8 @@
         <div v-if="character.details.weapons.length === 0" class="text-center text-muted p-3">
             No Weapons.
         </div>
-        <div v-else class="weapons-table-wrapper">
-            <table class="table table-sm table-striped mb-0">
+        <div v-else class="table-responsive">
+            <table class="table table-sm table-striped mb-0 text-nowrap">
                 <thead>
                     <tr>
                         <th>
@@ -56,11 +56,33 @@
                         <td>
                             {{ weapon.name }}
                         </td>
-                        <td class="text-muted">
-                            {{ weapon.skill }}
+                        <td>
+                            <BButton
+                                v-if="!readonly && findSkill(weapon)"
+                                size="sm"
+                                variant="outline-secondary"
+                                class="py-0"
+                                :title="`Roll ${ weapon.skill } to attack with ${ weapon.name }`"
+                                @click="onRoll(weapon)"
+                            >
+                                <Fa icon="dice" />
+                                {{ weapon.skill }} {{ getSkillValue(weapon) }}
+                            </BButton>
+                            <span v-else class="text-muted">{{ weapon.skill }}</span>
                         </td>
                         <td class="text-center">
-                            {{ weapon.damage }}
+                            <BButton
+                                v-if="!readonly"
+                                size="sm"
+                                variant="outline-secondary"
+                                class="py-0"
+                                :title="`Roll damage for ${ weapon.name }`"
+                                @click="emit('damage', formatDamage(weapon.damage, damageBonus), `${ weapon.name } damage`)"
+                            >
+                                <Fa icon="dice-d6" />
+                                {{ formatDamage(weapon.damage, damageBonus) }}
+                            </BButton>
+                            <span v-else>{{ formatDamage(weapon.damage, damageBonus) }}</span>
                         </td>
                         <td class="text-center">
                             {{ weapon.range }}
@@ -86,24 +108,16 @@
 
 <!--------------------------------------------------------------------------------------------------------------------->
 
-<style lang="scss" scoped>
-    #coc-weapons-block {
-        .weapons-table-wrapper {
-            max-height: 400px;
-            overflow-y: auto;
-        }
-    }
-</style>
-
-<!--------------------------------------------------------------------------------------------------------------------->
-
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
     import { storeToRefs } from 'pinia';
 
     // Models
     import type { Character } from '@rpgk/core';
-    import type { CoCSystemDetails, CoCWeapon } from '../../models.ts';
+    import type { CoCRollRequest, CoCSkill, CoCSystemDetails, CoCWeapon } from '../../models.ts';
+
+    // Engines
+    import { calculateSkillValue, formatDamage, getDamageBonus } from '../../engines/derivedStats.ts';
 
     // Stores
     import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
@@ -123,7 +137,12 @@
 
     const props = defineProps<Props>();
 
-    type Events = (e : 'save') => void;
+    interface Events
+    {
+        (e : 'save') : void;
+        (e : 'roll', request : CoCRollRequest) : void;
+        (e : 'damage', expression : string, name : string) : void;
+    }
 
     const emit = defineEmits<Events>();
 
@@ -140,6 +159,7 @@
 
     const character = computed<Character<CoCSystemDetails>>(() => current.value as any);
     const readonly = computed(() => props.readonly);
+    const damageBonus = computed(() => getDamageBonus(character.value.details.characteristics).bonus);
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods
@@ -148,6 +168,34 @@
     function openEditModal() : void
     {
         editWeaponsModal.value?.show(character.value);
+    }
+
+    // Weapons name their skill as free text, so the match forgives case and stray spaces.
+    function findSkill(weapon : CoCWeapon) : CoCSkill | undefined
+    {
+        const wanted = weapon.skill.trim().toLowerCase();
+        return character.value.details.skills.find((skill) => skill.name.trim().toLowerCase() === wanted);
+    }
+
+    function getSkillValue(weapon : CoCWeapon) : number
+    {
+        const skill = findSkill(weapon);
+        return skill ? calculateSkillValue(skill, character.value.details.characteristics) : 0;
+    }
+
+    function onRoll(weapon : CoCWeapon) : void
+    {
+        const skill = findSkill(weapon);
+        if(skill)
+        {
+            const request : CoCRollRequest = {
+                name: skill.name,
+                target: getSkillValue(weapon),
+                skillName: skill.name,
+            };
+
+            emit('roll', request);
+        }
     }
 
     function onEditSave(weapons : CoCWeapon[]) : void

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { jsonCodec, stringOrNumberToString } from '@rpgk/core/utils/codecs';
 
 // Local models
-import { validCoCCharacteristicNames } from '../models.ts';
+import { cocEras, validCoCCharacteristicNames } from '../models.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Characteristic Names Schema
@@ -62,14 +62,12 @@ export const CoCCharacteristicsSchema = z.object({
 });
 
 //----------------------------------------------------------------------------------------------------------------------
-// Stat Schema
+// Luck Schema
 //----------------------------------------------------------------------------------------------------------------------
 
-export const CoCStatSchema = z.object({
+export const CoCLuckSchema = z.object({
     value: z.number().int(),
-    max: z.number().int(),
-    starting: z.number().int()
-        .optional(),
+    starting: z.number().int(),
 });
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -141,14 +139,13 @@ export const CoCStatusSchema = z.object({
 
 export const CoCDetailsSchema = z.object({
     biography: CocBiographySchema,
+    era: z.enum(cocEras),
     characteristics: CoCCharacteristicsSchema,
     skills: z.array(CoCSkillSchema),
-    movement: z.number().int()
-        .min(0),
-    luck: CoCStatSchema,
-    sanity: CoCStatSchema,
-    hitPoints: CoCStatSchema,
-    magicPoints: CoCStatSchema,
+    luck: CoCLuckSchema,
+    sanity: z.number().int(),
+    hitPoints: z.number().int(),
+    magicPoints: z.number().int(),
     status: CoCStatusSchema,
     weapons: z.array(CoCWeaponSchema),
     backstory: CoCBackstorySchema,
