@@ -113,11 +113,9 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
 
     // Models
-    import type { Character } from '@rpgk/core';
-    import type { CoCDamagePart, CoCRollRequest, CoCSystemDetails, CoCWeapon } from '../../models.ts';
+    import type { CoCDamagePart, CoCRollRequest, CoCWeapon } from '../../models.ts';
 
     // Engines
     import {
@@ -129,8 +127,8 @@
     } from '../../engines/derivedStats.ts';
     import { findKnownSkill, findSkill } from '../../engines/skills.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
@@ -160,14 +158,13 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
     const editWeaponsModal = ref<InstanceType<typeof EditWeaponsModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const character = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const character = useCoCCharacter();
     const readonly = computed(() => props.readonly);
     const damageBonus = computed(() => getDamageBonus(character.value.details.characteristics).bonus);
 

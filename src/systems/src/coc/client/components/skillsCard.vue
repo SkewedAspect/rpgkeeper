@@ -142,11 +142,9 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
 
     // Models
-    import type { Character } from '@rpgk/core';
-    import type { CoCEra, CoCRollRequest, CoCSkill, CoCSystemDetails } from '../../models.ts';
+    import type { CoCEra, CoCRollRequest, CoCSkill } from '../../models.ts';
 
     // Engines
     import {
@@ -156,8 +154,8 @@
     } from '../../engines/derivedStats.ts';
     import { formatEra } from '../../engines/skills.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import RpgkCard from '@client/components/ui/rpgkCard.vue';
@@ -186,14 +184,13 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
     const editSkillsModal = ref<InstanceType<typeof EditSkillsModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const character = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const character = useCoCCharacter();
     const readonly = computed(() => props.readonly);
 
     const sortedSkills = computed(() =>
