@@ -3,6 +3,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 import logging from '@strata-js/util-logging';
+import { z } from 'zod';
 
 // Models
 import type { Character, SavedCharacter } from '@rpgk/core';
@@ -16,6 +17,9 @@ import { type SupplementExistsChecker, validateSupplementRefs } from '../engines
 
 // Resource Access
 import type { EntityResourceAccess } from '../resource-access/index.ts';
+
+// Errors
+import { InvalidCharacterError } from '../errors.ts';
 
 // Utils
 import type { FilterToken } from '../routes/utils/index.ts';
@@ -44,7 +48,7 @@ export class CharacterManager
 
     /**
      * Validates character details against the system's schema.
-     * Throws a ZodError if validation fails.
+     * Throws an InvalidCharacterError if validation fails.
      */
     private validateDetailsSchema(character : Partial<Character>) : void
     {
@@ -71,9 +75,16 @@ export class CharacterManager
             return;
         }
 
-        // Validate the details against the schema (throws on failure)
+        // A bad payload is the caller's mistake, so it has to leave here as a 422 and not as a bare ZodError (a 500).
         logger.debug(`Validating character details schema for system '${ systemId }'`);
-        system.detailsSchema.parse(character.details);
+        const result = system.detailsSchema.safeParse(character.details);
+        if(!result.success)
+        {
+            throw new InvalidCharacterError(
+                `The details are not valid for system '${ systemId }':\n${ z.prettifyError(result.error) }`
+            );
+        }
+
         logger.debug(`Schema validation passed for system '${ systemId }'`);
     }
 

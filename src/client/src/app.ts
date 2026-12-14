@@ -53,6 +53,7 @@ import NewsPostPage from './pages/newsPostPage.vue';
 import SettingsPage from './pages/settingsPage.vue';
 
 // Utils
+import toastUtil from './lib/utils/toast';
 import versionRA from './lib/resource-access/version';
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -102,6 +103,8 @@ const app = createApp(AppComponent)
     .use(installVBA)
     .use(pinia)
     .use(router);
+
+toastUtil.init(app);
 
 // Set Up Warning Handler
 // app.config.warnHandler = buildWarnHandler();
