@@ -107,6 +107,22 @@ export function listAvailableSkills(skills : CoCSkill[], era : CoCEra) : CoCSkil
         });
 }
 
+/**
+ * Look a skill up among the ones the rules define, whatever the era. A weapon names its skill as free text, so the
+ * match forgives case and stray spaces.
+ */
+export function findKnownSkill(name : string) : CoCSkill | undefined
+{
+    const wanted = normalizeName(name);
+    return [ ...modernSkills, ...specializations ].find((skill) => normalizeName(skill.name) === wanted);
+}
+
+export function findSkill(skills : CoCSkill[], name : string) : CoCSkill | undefined
+{
+    const wanted = normalizeName(name);
+    return skills.find((skill) => normalizeName(skill.name) === wanted);
+}
+
 /** Name a skill within a family: `Science` and `Xenobiology` make `Science (Xenobiology)`. */
 export function formatSkillName(family : CoCSkillFamily | null, name : string) : string
 {

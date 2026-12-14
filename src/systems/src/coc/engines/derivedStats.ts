@@ -5,7 +5,14 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 // Models
-import type { CoCCharacteristics, CoCSkill, CoCStatus, CoCSystemDetails, CoCTrackedStats } from '../models.ts';
+import type {
+    CoCCharacteristics,
+    CoCDamagePart,
+    CoCSkill,
+    CoCStatus,
+    CoCSystemDetails,
+    CoCTrackedStats,
+} from '../models.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -21,6 +28,14 @@ const DAMAGE_BONUS_TABLE_END = 204;
 const HALF_BONUS_PATTERN = /\s*\+\s*\(\s*\{damageBonus\}\s*\/\s*2\s*\)/g;
 const FULL_BONUS_PATTERN = /\s*\+\s*\{damageBonus\}/g;
 const BARE_BONUS_PATTERN = /\{damageBonus\}/g;
+
+const CHARACTERISTIC_RANGE_PATTERN = /\{(\w+)\}(?:\s*\/\s*(\d+))?/g;
+
+const HALVED_DICE_PATTERN = /\(\s*(\d+d\d+)\s*\/\s*2\s*\)/g;
+const RADIUS_PATTERN = /\byards?\b/i;
+const NOTE_WORD_PATTERN = /\b(?!floor\b)[a-z]{2,}\b/gi;
+const DANGLING_OPERATOR_PATTERN = /[\s+\-*/]+$/;
+const DICE_PATTERN = /\d/;
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -255,6 +270,81 @@ export function formatDamage(damage : string, bonus : string) : string
         .replace(HALF_BONUS_PATTERN, formatBonusTerm(bonus, true))
         .replace(FULL_BONUS_PATTERN, formatBonusTerm(bonus, false))
         .replace(BARE_BONUS_PATTERN, bonus);
+}
+
+/**
+ * Fill a weapon's range in with the investigator's characteristics: a thrown weapon's `{strength} / 5 yards` reads
+ * `12 yards` at STR 60. A placeholder that names no characteristic is left as it is.
+ */
+export function formatRange(range : string, characteristics : CoCCharacteristics) : string
+{
+    return range.replace(CHARACTERISTIC_RANGE_PATTERN, (match, name : string, divisor ?: string) =>
+    {
+        const charValue = (characteristics as Record<string, number | undefined>)[name];
+        if(charValue === undefined)
+        {
+            return match;
+        }
+
+        return `${ Math.floor(charValue / Number(divisor ?? 1)) }`;
+    });
+}
+
+// Split on the slashes that separate alternatives, leaving the ones inside brackets (a halved damage bonus) alone.
+function splitDamage(damage : string) : string[]
+{
+    const parts : string[] = [];
+    let depth = 0;
+    let current = '';
+
+    for(const char of damage)
+    {
+        if(char === '(') { depth += 1; }
+        if(char === ')') { depth -= 1; }
+
+        if(char === '/' && depth === 0)
+        {
+            parts.push(current.trim());
+            current = '';
+        }
+        else
+        {
+            current += char;
+        }
+    }
+
+    return [ ...parts, current.trim() ].filter((part) => part !== '');
+}
+
+function buildDamageExpression(text : string) : string | null
+{
+    if(RADIUS_PATTERN.test(text))
+    {
+        return null;
+    }
+
+    // Half a damage bonus rounds down, and words like "burn" and "stun" are effects, not dice.
+    const expression = text
+        .replace(HALVED_DICE_PATTERN, 'floor($1 / 2)')
+        .replace(NOTE_WORD_PATTERN, '')
+        .replace(DANGLING_OPERATOR_PATTERN, '')
+        .trim();
+
+    return DICE_PATTERN.test(expression) ? expression : null;
+}
+
+/**
+ * Break a weapon's damage entry into its pieces, each with the dice to roll for it. An entry can be one formula
+ * (`1d8 + {damageBonus}`), one per range band (`4d6 / 2d6 / 1d6`), or a formula and its blast radius
+ * (`4d10 / 3 yards`), and any of them can carry an effect that isn't dice at all (`2d6 + burn`, `stun`).
+ */
+export function listDamageParts(damage : string, bonus : string) : CoCDamagePart[]
+{
+    return splitDamage(damage).map((part) =>
+    {
+        const text = formatDamage(part, bonus);
+        return { text, expression: buildDamageExpression(text) };
+    });
 }
 
 //----------------------------------------------------------------------------------------------------------------------

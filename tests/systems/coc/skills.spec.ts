@@ -6,6 +6,8 @@ import { expect } from 'chai';
 
 import {
     applyEra,
+    findKnownSkill,
+    findSkill,
     formatEra,
     formatSkillName,
     listAvailableSkills,
@@ -130,6 +132,38 @@ describe('CoC skills', () =>
             const names = listNames(science?.skills ?? []);
 
             expect(names).to.deep.equal([ ...names ].sort((nameA, nameB) => nameA.localeCompare(nameB)));
+        });
+    });
+
+    describe('findKnownSkill()', () =>
+    {
+        it('finds a specialization whatever the casing or spacing', () =>
+        {
+            expect(findKnownSkill(' firearms (submachine gun) ')?.defaultValue).to.equal(15);
+        });
+
+        it('finds standard and modern skills', () =>
+        {
+            expect(findKnownSkill('Throw')?.defaultValue).to.equal(20);
+            expect(findKnownSkill('Computer Use')?.defaultValue).to.equal(5);
+        });
+
+        it('finds nothing for a skill the rules do not define', () =>
+        {
+            expect(findKnownSkill('Firearms (Death Ray)')).to.equal(undefined);
+        });
+    });
+
+    describe('findSkill()', () =>
+    {
+        it('finds a skill on the sheet whatever the casing or spacing', () =>
+        {
+            expect(findSkill(twentiesSkills, ' fighting (brawl)')?.name).to.equal('Fighting (Brawl)');
+        });
+
+        it('finds nothing for a skill the sheet does not have', () =>
+        {
+            expect(findSkill(twentiesSkills, 'Fighting (Sword)')).to.equal(undefined);
         });
     });
 

@@ -53,39 +53,42 @@
                 </thead>
                 <tbody>
                     <tr v-for="weapon in character.details.weapons" :key="weapon.name">
-                        <td>
+                        <td class="text-wrap">
                             {{ weapon.name }}
                         </td>
                         <td>
                             <BButton
-                                v-if="!readonly && findSkill(weapon)"
+                                v-if="!readonly && getAttack(weapon)"
                                 size="sm"
                                 variant="outline-secondary"
                                 class="py-0"
-                                :title="`Roll ${ weapon.skill } to attack with ${ weapon.name }`"
+                                :title="getAttackTitle(weapon)"
                                 @click="onRoll(weapon)"
                             >
                                 <Fa icon="dice" />
-                                {{ weapon.skill }} {{ getSkillValue(weapon) }}
+                                {{ weapon.skill }} {{ getAttack(weapon)?.target }}
                             </BButton>
                             <span v-else class="text-muted">{{ weapon.skill }}</span>
                         </td>
                         <td class="text-center">
-                            <BButton
-                                v-if="!readonly"
-                                size="sm"
-                                variant="outline-secondary"
-                                class="py-0"
-                                :title="`Roll damage for ${ weapon.name }`"
-                                @click="emit('damage', formatDamage(weapon.damage, damageBonus), `${ weapon.name } damage`)"
-                            >
-                                <Fa icon="dice-d6" />
-                                {{ formatDamage(weapon.damage, damageBonus) }}
-                            </BButton>
-                            <span v-else>{{ formatDamage(weapon.damage, damageBonus) }}</span>
+                            <template v-for="(part, index) in getDamageParts(weapon)" :key="index">
+                                <span v-if="index > 0" class="text-muted mx-1">/</span>
+                                <BButton
+                                    v-if="!readonly && part.expression"
+                                    size="sm"
+                                    variant="outline-secondary"
+                                    class="py-0"
+                                    :title="`Roll ${ part.text } damage for ${ weapon.name }`"
+                                    @click="emit('damage', part.expression, `${ weapon.name } damage`)"
+                                >
+                                    <Fa icon="dice-d6" />
+                                    {{ part.text }}
+                                </BButton>
+                                <span v-else>{{ part.text }}</span>
+                            </template>
                         </td>
                         <td class="text-center">
-                            {{ weapon.range }}
+                            {{ formatRange(weapon.range, character.details.characteristics) }}
                         </td>
                         <td class="text-center">
                             {{ weapon.attacks }}
@@ -114,10 +117,17 @@
 
     // Models
     import type { Character } from '@rpgk/core';
-    import type { CoCRollRequest, CoCSkill, CoCSystemDetails, CoCWeapon } from '../../models.ts';
+    import type { CoCDamagePart, CoCRollRequest, CoCSystemDetails, CoCWeapon } from '../../models.ts';
 
     // Engines
-    import { calculateSkillValue, formatDamage, getDamageBonus } from '../../engines/derivedStats.ts';
+    import {
+        calculateSkillBase,
+        calculateSkillValue,
+        formatRange,
+        getDamageBonus,
+        listDamageParts,
+    } from '../../engines/derivedStats.ts';
+    import { findKnownSkill, findSkill } from '../../engines/skills.ts';
 
     // Stores
     import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
@@ -170,30 +180,41 @@
         editWeaponsModal.value?.show(character.value);
     }
 
-    // Weapons name their skill as free text, so the match forgives case and stray spaces.
-    function findSkill(weapon : CoCWeapon) : CoCSkill | undefined
+    /**
+     * What to roll to attack with a weapon: the investigator's own skill if they have it, and otherwise the base
+     * chance anyone has with it. An untrained roll names no skill, since it can't earn a tick on a skill the sheet
+     * doesn't have.
+     */
+    function getAttack(weapon : CoCWeapon) : CoCRollRequest | undefined
     {
-        const wanted = weapon.skill.trim().toLowerCase();
-        return character.value.details.skills.find((skill) => skill.name.trim().toLowerCase() === wanted);
+        const { skills, characteristics } = character.value.details;
+
+        const skill = findSkill(skills, weapon.skill);
+        if(skill)
+        {
+            return { name: skill.name, target: calculateSkillValue(skill, characteristics), skillName: skill.name };
+        }
+
+        const known = findKnownSkill(weapon.skill);
+        return known ? { name: known.name, target: calculateSkillBase(known, characteristics) } : undefined;
     }
 
-    function getSkillValue(weapon : CoCWeapon) : number
+    function getAttackTitle(weapon : CoCWeapon) : string
     {
-        const skill = findSkill(weapon);
-        return skill ? calculateSkillValue(skill, character.value.details.characteristics) : 0;
+        const untrained = getAttack(weapon)?.skillName ? '' : ' (not on the sheet, so at its base chance)';
+        return `Roll ${ weapon.skill } to attack with ${ weapon.name }${ untrained }`;
+    }
+
+    function getDamageParts(weapon : CoCWeapon) : CoCDamagePart[]
+    {
+        return listDamageParts(weapon.damage, damageBonus.value);
     }
 
     function onRoll(weapon : CoCWeapon) : void
     {
-        const skill = findSkill(weapon);
-        if(skill)
+        const request = getAttack(weapon);
+        if(request)
         {
-            const request : CoCRollRequest = {
-                name: skill.name,
-                target: getSkillValue(weapon),
-                skillName: skill.name,
-            };
-
             emit('roll', request);
         }
     }
