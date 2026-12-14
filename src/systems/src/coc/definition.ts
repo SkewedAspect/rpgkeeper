@@ -216,7 +216,7 @@ const cocDefinition : SystemDefinition<CoCSystemDetails> & { detailsSchema : typ
         + 'often not what they seem—you and your friends are the only thing standing in the way of diabolical cults '
         + 'and cosmic monsters from beyond space!',
     defaults: cocDefaults,
-    status: SupportStatus.Alpha,
+    status: SupportStatus.Beta,
     supplements: {
         weapon: { schema: WeaponDataSchema },
         spell: { schema: SpellDataSchema },
