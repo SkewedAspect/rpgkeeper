@@ -52,6 +52,8 @@ export const specializations : CoCSkill[] = [
     { name: 'Science (Physics)', defaultValue: 1, value: 1, used: false },
     { name: 'Science (Zoology)', defaultValue: 1, value: 1, used: false },
     { name: 'Operate Heavy Machinery', defaultValue: 1, value: 1, used: false },
+    { name: 'Artillery', defaultValue: 1, value: 1, used: false },
+    { name: 'Demolitions', defaultValue: 1, value: 1, used: false },
 ];
 
 export const skillFamilies : CoCSkillFamily[] = [

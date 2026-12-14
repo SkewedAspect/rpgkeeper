@@ -17,7 +17,9 @@ import {
     calculateSkillPointsSpent,
     calculateSkillValue,
     formatDamage,
+    formatRange,
     getDamageBonus,
+    listDamageParts,
 } from '../../../src/systems/src/coc/engines/derivedStats.ts';
 import { cocDefaults } from '../../../src/systems/src/coc/definition.ts';
 import type { CoCCharacteristics, CoCSkill, CoCStatus } from '../../../src/systems/src/coc/models.ts';
@@ -391,6 +393,87 @@ describe('CoC derived stats', () =>
                 damageBonus: '0',
                 build: 0,
             });
+        });
+    });
+
+    describe('formatRange()', () =>
+    {
+        it('works out a range that depends on a characteristic, rounding down', () =>
+        {
+            expect(formatRange('{strength} / 5 yards', withChars({ strength: 64 }))).to.equal('12 yards');
+        });
+
+        it('leaves a plain range alone', () =>
+        {
+            expect(formatRange('15 yards', baseCharacteristics)).to.equal('15 yards');
+            expect(formatRange('10 / 20 / 50 yards', baseCharacteristics)).to.equal('10 / 20 / 50 yards');
+        });
+
+        it('leaves a placeholder that names no characteristic as it is', () =>
+        {
+            expect(formatRange('{reach} yards', baseCharacteristics)).to.equal('{reach} yards');
+        });
+    });
+
+    describe('listDamageParts()', () =>
+    {
+        it('gives a plain formula as one rollable part', () =>
+        {
+            expect(listDamageParts('1d10 + 2', '0')).to.deep.equal([ { text: '1d10 + 2', expression: '1d10 + 2' } ]);
+        });
+
+        it('fills in the damage bonus', () =>
+        {
+            expect(listDamageParts('1d8 + {damageBonus}', '1d4'))
+                .to.deep.equal([ { text: '1d8 + 1d4', expression: '1d8 + 1d4' } ]);
+            expect(listDamageParts('1d8 + {damageBonus}', '-1'))
+                .to.deep.equal([ { text: '1d8 - 1', expression: '1d8 - 1' } ]);
+        });
+
+        it('rounds half a dice damage bonus down when rolling it', () =>
+        {
+            expect(listDamageParts('1d3 + ({damageBonus} / 2)', '1d4'))
+                .to.deep.equal([ { text: '1d3 + (1d4 / 2)', expression: '1d3 + floor(1d4 / 2)' } ]);
+        });
+
+        it('keeps half a damage bonus in one part when there is no bonus to halve', () =>
+        {
+            expect(listDamageParts('1d3 + ({damageBonus} / 2)', '0'))
+                .to.deep.equal([ { text: '1d3', expression: '1d3' } ]);
+        });
+
+        it('splits damage that changes with range into one part each', () =>
+        {
+            expect(listDamageParts('4d6 + 2 / 2d6 + 1 / 1d4', '0')).to.deep.equal([
+                { text: '4d6 + 2', expression: '4d6 + 2' },
+                { text: '2d6 + 1', expression: '2d6 + 1' },
+                { text: '1d4', expression: '1d4' },
+            ]);
+        });
+
+        it('does not roll a blast radius', () =>
+        {
+            expect(listDamageParts('4d10 / 3 yards', '0')).to.deep.equal([
+                { text: '4d10', expression: '4d10' },
+                { text: '3 yards', expression: null },
+            ]);
+        });
+
+        it('rolls the dice and leaves the effect words out', () =>
+        {
+            expect(listDamageParts('2d6 + burn', '0')).to.deep.equal([ { text: '2d6 + burn', expression: '2d6' } ]);
+            expect(listDamageParts('1d10 + 1d3 burn', '0'))
+                .to.deep.equal([ { text: '1d10 + 1d3 burn', expression: '1d10 + 1d3' } ]);
+        });
+
+        it('has nothing to roll for an effect with no dice', () =>
+        {
+            expect(listDamageParts('stun', '0')).to.deep.equal([ { text: 'stun', expression: null } ]);
+        });
+
+        it('is empty for a blank entry', () =>
+        {
+            expect(listDamageParts('', '0')).to.deep.equal([]);
         });
     });
 });

@@ -1,7 +1,7 @@
 id: coc-weapon-war-boomerang
 name: War Boomerang
-damage: 1d8 + 1 / 2 {damageBonus}
-range: STR/5 yards
+damage: 1d8 + ({damageBonus} / 2)
+range: "{strength} / 5 yards"
 attacks: 1
 ammo: null
 malfunction: null

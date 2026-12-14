@@ -217,6 +217,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const MAX_HISTORY = 50;
+    const DICE_GROUP_PATTERN = /\{ ([^{}:]+): \[ ([^\]]*) \] \}/g;
 
     const LEVEL_LABELS : Record<CoCSuccessLevel, string> = {
         [SuccessLevel.FUMBLE]: 'Fumble',
@@ -345,6 +346,12 @@
         emit('rolled', { skillName: checkSkillName.value, level, modifier: modifier.value });
     }
 
+    // The dice library writes each group of dice as `{ 2d6: [ 3, 5 ] }`, which reads better as `2d6 [3, 5]`.
+    function formatDiceDetail(rendered : string) : string
+    {
+        return rendered.replace(DICE_GROUP_PATTERN, '$1 [$2]');
+    }
+
     function rollDice(expression : string, name ?: string) : void
     {
         const diceText = expression.trim();
@@ -356,7 +363,7 @@
         try
         {
             const roll = diceUtil.roll(diceText);
-            addEntry({ result: roll.value, name: name ?? diceText, detail: roll.render() });
+            addEntry({ result: roll.value, name: name ?? diceText, detail: formatDiceDetail(roll.render()) });
         }
         catch
         {

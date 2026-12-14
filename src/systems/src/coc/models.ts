@@ -112,6 +112,18 @@ export interface CoCWeapon extends Omit<Supplement, 'id'>
     ammo : string | null;
     malfunction : number | null;
     skill : string;
+    notes ?: string;
+    reference ?: string | string[];
+}
+
+/** A weapon in the library, as opposed to the copy of one an investigator carries. */
+export type CoCWeaponSupplement = Supplement & CoCWeapon;
+
+/** One piece of a weapon's damage entry. Pieces that are only words or a blast radius have nothing to roll. */
+export interface CoCDamagePart
+{
+    text : string;
+    expression : string | null;
 }
 
 export interface CoCWealth
