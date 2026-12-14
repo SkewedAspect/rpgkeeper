@@ -1,99 +1,80 @@
 // ---------------------------------------------------------------------------------------------------------------------
 // Toast Utility
+//
+// Toasts are raised from managers and resource access, outside any component. `useToast()` reads its registry with
+// `inject`, so it has to run inside the app's context: `init(app)` must be called before the first toast.
 // ---------------------------------------------------------------------------------------------------------------------
 
-import { type VNode, h } from 'vue';
-import { useToastController } from 'bootstrap-vue-next';
+import { type App, type VNode, h } from 'vue';
+import { type BaseColorVariant, useToast } from 'bootstrap-vue-next';
 
 // ---------------------------------------------------------------------------------------------------------------------
+
+const DEFAULT_DURATION = 5000;
+
+export interface ToastOptions
+{
+    /** How long the toast stays up, in milliseconds. */
+    duration ?: number;
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 
 class ToastUtil
 {
-    toast(message : string | VNode, options : Record<string, unknown>) : void
+    #app : App | null = null;
+
+    init(app : App) : void
     {
-        const { show } = useToastController();
-        show({ props: options, component: { render: () => message } });
+        this.#app = app;
+    }
+
+    toast(message : string | VNode, variant : keyof BaseColorVariant, options : ToastOptions = {}) : void
+    {
+        if(!this.#app)
+        {
+            console.error('Toast raised before the toast utility was initialized:', message);
+            return;
+        }
+
+        // There is no close button, so a toast without a duration would never leave.
+        const { create } = this.#app.runWithContext(() => useToast());
+        create({
+            variant,
+            noCloseButton: true,
+            appendToast: true,
+            modelValue: options.duration ?? DEFAULT_DURATION,
+            slots: { default: () => message },
+        });
     }
 
     // -----------------------------------------------------------------------------------------------------------------
     // Convenience Functions
     // -----------------------------------------------------------------------------------------------------------------
 
-    info(message : string, options : Record<string, unknown> = {}) : void
+    info(message : string, options : ToastOptions = {}) : void
     {
-        options = {
-            ...options,
-            noCloseButton: true,
-            variant: 'info',
-            appendToast: true,
-        };
-
-        this.toast(message, options);
+        this.toast(message, 'info', options);
     }
 
-    success(message : string, options : Record<string, unknown> = {}) : void
+    success(message : string, options : ToastOptions = {}) : void
     {
-        const msgVNodes = h(
-            'div',
-            {},
-            [
-                h('b', {}, [ ' Success! ' ]),
-                ` ${ message }`,
-            ]
-        );
-
-        options = {
-            ...options,
-            noCloseButton: true,
-            variant: 'success',
-            appendToast: true,
-        };
-
-        this.toast(msgVNodes, options);
+        this.toast(this.#buildLabeled('Success!', message), 'success', options);
     }
 
-    warning(message : string, options : Record<string, unknown> = {}) : void
+    warning(message : string, options : ToastOptions = {}) : void
     {
-        const msgVNodes = h(
-            'div',
-            {},
-            [
-                h('b', {}, [ ' Warning! ' ]),
-                ` ${ message }`,
-            ]
-        );
-
-        options = {
-            ...options,
-            noCloseButton: true,
-            variant: 'warning',
-            appendToast: true,
-        };
-
-        this.toast(msgVNodes, options);
+        this.toast(this.#buildLabeled('Warning!', message), 'warning', options);
     }
 
-    error(message : string, options : Record<string, unknown> = {}) : void
+    error(message : string, options : ToastOptions = {}) : void
     {
-        const msgVNodes = h(
-            'div',
-            {},
-            [
-                h('b', {}, [ ' Error! ' ]),
-                ` ${ message }`,
-            ]
-        );
+        this.toast(this.#buildLabeled('Error!', message), 'danger', options);
+    }
 
-        options = {
-            ...options,
-            noCloseButton: true,
-            variant: 'danger',
-            appendToast: true,
-        };
-
-        this.toast(msgVNodes, options);
+    #buildLabeled(label : string, message : string) : VNode
+    {
+        return h('div', {}, [ h('b', {}, [ ` ${ label } ` ]), ` ${ message }` ]);
     }
 }
 

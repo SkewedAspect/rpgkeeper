@@ -19,6 +19,9 @@ import notesMan from './notebook';
 // Resource Access
 import characterRA from '../resource-access/character';
 
+// Utils
+import toastUtil from '../utils/toast';
+
 //----------------------------------------------------------------------------------------------------------------------
 
 class CharacterManager
@@ -172,7 +175,21 @@ class CharacterManager
             this.#calledWhileSaving = true;
         }
 
-        await charStore.save(character);
+        try
+        {
+            await charStore.save(character);
+        }
+        catch(error)
+        {
+            // The sheet still shows the edit, so without this the loss only turns up on the next reload.
+            console.error(`Failed to save character '${ character.id }':`, error);
+            const charName = character.name || 'This character';
+            toastUtil.error(`${ charName } could not be saved. Your latest changes are not stored.`, {
+                duration: 8000,
+            });
+
+            throw error;
+        }
 
         // Check to see if we need to save again, in case other changes have come in while saving.
         if(this.#calledWhileSaving)
