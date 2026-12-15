@@ -99,8 +99,8 @@ export const CoCWeaponSchema = z.object({
     official: z.boolean(),
 
     // Weapon-specific fields
-    damage: z.string(),
-    range: z.string(),
+    damage: z.string().max(200),
+    range: z.string().max(200),
     attacks: stringOrNumberToString,
     ammo: stringOrNumberToString.nullable(),
     malfunction: z.number().int()
