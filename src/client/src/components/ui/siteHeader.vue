@@ -64,7 +64,7 @@
     import { storeToRefs } from 'pinia';
 
     // Stores
-    import { useAccountStore } from '../../lib/resource-access/stores/account';
+    import { useUserStore } from '../../lib/resource-access/stores/user';
 
     // Components
     import LoginBtn from './loginBtn.vue';
@@ -77,10 +77,10 @@
 
     //------------------------------------------------------------------------------------------------------------------
 
-    const store = useAccountStore();
-    const { account } = storeToRefs(store);
+    const store = useUserStore();
+    const { user } = storeToRefs(store);
 
-    const isAdmin = computed(() => hasGroup(account.value, 'Admins'));
+    const isAdmin = computed(() => hasGroup(user.value, 'Admins'));
 </script>
 
 <!--------------------------------------------------------------------------------------------------------------------->

@@ -60,7 +60,7 @@ export class NotebookResourceAccess
             .distinct('n.note_id')
             .leftJoin('note_page as np', 'np.note_id', '=', 'n.note_id')
             .join('character as c', 'c.note_id', '=', 'n.note_id')
-            .join('account as a', 'a.account_id', '=', 'c.account_id');
+            .join('user as a', 'a.id', '=', 'c.user_id');
 
         if(filters.id)
         {

@@ -5,22 +5,22 @@
 import axios from 'axios';
 
 // Models
-import type { Account } from '@rpgk/core';
+import type { User } from '@rpgk/core';
 
 //----------------------------------------------------------------------------------------------------------------------
 
 class AuthResourceAccess
 {
-    _buildModel(account : Account) : Account
+    _buildModel(user : User) : User
     {
         return {
-            ...account,
-            name: (account.name || account.email) ?? 'Unknown',
-            avatar: account.avatar || `https://identicons.github.com/${ account.id.replace(/-/g, '') }.png`,
+            ...user,
+            name: (user.name || user.email) ?? 'Unknown',
+            avatar: user.avatar || `https://identicons.github.com/${ user.id.replace(/-/g, '') }.png`,
         };
     }
 
-    async getCurrentUser() : Promise<Account | null>
+    async getCurrentUser() : Promise<User | null>
     {
         try
         {
@@ -38,9 +38,9 @@ class AuthResourceAccess
         await axios.post('/auth/logout');
     }
 
-    async save(account : Account) : Promise<Account>
+    async save(user : User) : Promise<User>
     {
-        const { data } = await axios.patch(`/api/accounts/${ account.id }`, account);
+        const { data } = await axios.patch(`/api/users/${ user.id }`, user);
         return this._buildModel(data);
     }
 }

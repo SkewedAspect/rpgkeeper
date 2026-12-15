@@ -39,18 +39,18 @@ export class CampaignResourceAccess
     // Private Helpers
     //------------------------------------------------------------------------------------------------------------------
 
-    private async upsertCampaignRole(campaignID : string, accountID : string, role : CampaignRole) : Promise<void>
+    private async upsertCampaignRole(campaignID : string, userID : string, role : CampaignRole) : Promise<void>
     {
         await this.db('campaign_role')
-            .insert({ campaign_id: campaignID, account_id: accountID, role })
-            .onConflict([ 'campaign_id', 'account_id' ])
+            .insert({ campaign_id: campaignID, user_id: userID, role })
+            .onConflict([ 'campaign_id', 'user_id' ])
             .merge();
     }
 
-    private async deleteCampaignRole(campaignID : string, accountID : string) : Promise<void>
+    private async deleteCampaignRole(campaignID : string, userID : string) : Promise<void>
     {
         await this.db('campaign_role')
-            .where({ campaign_id: campaignID, account_id: accountID })
+            .where({ campaign_id: campaignID, user_id: userID })
             .delete();
     }
 
@@ -157,16 +157,16 @@ export class CampaignResourceAccess
         }
     }
 
-    async list(filters : Record<string, FilterToken> = {}, accountID ?: string) : Promise<Campaign[]>
+    async list(filters : Record<string, FilterToken> = {}, userID ?: string) : Promise<Campaign[]>
     {
         let query = this.db('campaign')
             .select();
 
-        if(accountID)
+        if(userID)
         {
             query = query
                 .join('campaign_role', 'campaign_role.campaign_id', 'campaign.campaign_id')
-                .where('campaign_role.account_id', accountID);
+                .where('campaign_role.user_id', userID);
         }
 
         // Snake case the filters
@@ -187,7 +187,7 @@ export class CampaignResourceAccess
             }));
     }
 
-    async add(accountID : string, newCampaign : Omit<Campaign, 'id'>) : Promise<Campaign>
+    async add(userID : string, newCampaign : Omit<Campaign, 'id'>) : Promise<Campaign>
     {
         const campaign = CampTransforms.toDB({ ...newCampaign, id: shortID() });
 
@@ -195,7 +195,7 @@ export class CampaignResourceAccess
             .insert(campaign);
 
         // Add the creator as an owner
-        await this.upsertCampaignRole(campaign.campaign_id, accountID, 'owner');
+        await this.upsertCampaignRole(campaign.campaign_id, userID, 'owner');
 
         // We know this is a string since it's set above.
         return this.get(campaign.campaign_id);
@@ -234,17 +234,17 @@ export class CampaignResourceAccess
     }
 
     //------------------------------------------------------------------------------------------------------------------
-    // Account/Character/Note Management
+    // User/Character/Note Management
     //------------------------------------------------------------------------------------------------------------------
 
-    async addAccount(campaignID : string, accountID : string, role : CampaignRole) : Promise<void>
+    async addUser(campaignID : string, userID : string, role : CampaignRole) : Promise<void>
     {
-        await this.upsertCampaignRole(campaignID, accountID, role);
+        await this.upsertCampaignRole(campaignID, userID, role);
     }
 
-    async removeAccount(campaignID : string, accountID : string) : Promise<void>
+    async removeUser(campaignID : string, userID : string) : Promise<void>
     {
-        await this.deleteCampaignRole(campaignID, accountID);
+        await this.deleteCampaignRole(campaignID, userID);
     }
 
     async addCharacter(campaignID : string, characterID : string, role : CharacterRole) : Promise<void>

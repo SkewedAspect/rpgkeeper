@@ -26,7 +26,7 @@ export const Character = z.object({
     color: z.string().regex(cssColorRegEx)
         .optional(),
     campaign: z.string().optional(),
-    accountID: z.string(),
+    userID: z.string(),
     noteID: z.string(),
     details: jsonSchema.optional(), // This will need to be based on the system.
 });

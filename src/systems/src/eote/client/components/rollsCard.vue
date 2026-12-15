@@ -96,7 +96,7 @@
 
     // Stores
     import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
-    import { useAccountStore } from '@client/lib/resource-access/stores/account';
+    import { useUserStore } from '@client/lib/resource-access/stores/user';
 
     // Utils
     import diceUtil from '@client/lib/utils/dice';
@@ -183,7 +183,7 @@
 
     const btnVariant = computed(() =>
     {
-        if(useAccountStore().bsTheme === 'light')
+        if(useUserStore().bsTheme === 'light')
         {
             return 'light';
         }

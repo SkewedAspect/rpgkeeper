@@ -2,48 +2,48 @@
 // Permissions Utility
 //----------------------------------------------------------------------------------------------------------------------
 
-import type { Account } from '@rpgk/core';
+import type { User } from '@rpgk/core';
 
 //----------------------------------------------------------------------------------------------------------------------
 
 /**
- * Check if an account has a specific group membership.
+ * Check if a user has a specific group membership.
  */
-export function hasGroup(account : Account | null | undefined, groupName : string) : boolean
+export function hasGroup(user : User | null | undefined, groupName : string) : boolean
 {
-    if(!account)
+    if(!user)
     {
         return false;
     }
 
-    return account.groups?.includes(groupName) ?? false;
+    return user.groups?.includes(groupName) ?? false;
 }
 
 /**
- * Check if an account has a specific permission.
+ * Check if a user has a specific permission.
  */
-export function hasPerm(account : Account | null | undefined, permission : string) : boolean
+export function hasPerm(user : User | null | undefined, permission : string) : boolean
 {
-    if(!account)
+    if(!user)
     {
         return false;
     }
 
     // Check for wildcard permission
-    if(account.permissions?.includes('*/*'))
+    if(user.permissions?.includes('*/*'))
     {
         return true;
     }
 
-    return account.permissions?.includes(permission) ?? false;
+    return user.permissions?.includes(permission) ?? false;
 }
 
 /**
- * Check if an account is an admin.
+ * Check if a user is an admin.
  */
-export function isAdmin(account : Account | null | undefined) : boolean
+export function isAdmin(user : User | null | undefined) : boolean
 {
-    return hasGroup(account, 'Admins');
+    return hasGroup(user, 'Admins');
 }
 
 //----------------------------------------------------------------------------------------------------------------------

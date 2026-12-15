@@ -27,7 +27,7 @@ export async function seed(knex : Knex) : Promise<void>
         }
     }
 
-    // Note: Admin/mod assignment happens automatically when accounts are created via Google OAuth
+    // Note: Admin/mod assignment happens automatically when users are created via Google OAuth
     // if their email matches the ADMIN_EMAILS or MOD_EMAILS environment variables.
     // See src/server/src/auth/google.ts and src/server/src/utils/autoRoles.ts
 }

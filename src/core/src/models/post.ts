@@ -13,8 +13,8 @@ export interface Post
 {
     /** Unique post identifier. */
     id : string;
-    /** Account ID of the author. */
-    accountID : string;
+    /** User ID of the author. */
+    userID : string;
     /** URL-friendly slug. */
     slug : string;
     /** Post title. */

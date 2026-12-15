@@ -88,13 +88,13 @@ export class AlertResourceAccess
     /**
      * Add a new alert.
      */
-    async add(accountID : string, newAlert : Omit<Alert, 'id' | 'accountID' | 'created'>) : Promise<Alert>
+    async add(userID : string, newAlert : Omit<Alert, 'id' | 'userID' | 'created'>) : Promise<Alert>
     {
         const now = Math.floor(Date.now() / 1000);
 
         const alert : Alert = {
             id: shortID(),
-            accountID,
+            userID,
             message: newAlert.message,
             level: newAlert.level,
             link: newAlert.link,

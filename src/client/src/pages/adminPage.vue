@@ -215,7 +215,7 @@
     import { storeToRefs } from 'pinia';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account.ts';
+    import { useUserStore } from '../lib/resource-access/stores/user.ts';
     import { useNewsStore } from '../lib/resource-access/stores/news.ts';
 
     // Utils
@@ -226,10 +226,10 @@
 
     //------------------------------------------------------------------------------------------------------------------
 
-    const accountStore = useAccountStore();
+    const userStore = useUserStore();
     const newsStore = useNewsStore();
 
-    const { account } = storeToRefs(accountStore);
+    const { user } = storeToRefs(userStore);
 
     const userCount = ref(0);
     const characterCount = ref(0);
@@ -238,7 +238,7 @@
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const isAdmin = computed(() => hasGroup(account.value, 'Admins'));
+    const isAdmin = computed(() => hasGroup(user.value, 'Admins'));
 
     const draftPosts = computed(() => newsStore.posts.filter((post) => post.status === 'draft'));
 

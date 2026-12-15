@@ -23,20 +23,20 @@ import type { FilterToken } from '../routes/utils/index.ts';
 import { broadcast } from '../utils/sio.ts';
 
 // Sub-Managers (for cross-manager calls)
-import type { AccountSubManager } from './identity/index.ts';
+import type { UserSubManager } from './identity/index.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
 export class CampaignManager
 {
     private entities : EntityResourceAccess;
-    private accountManager : AccountSubManager;
+    private userManager : UserSubManager;
     private notebookEngine : NotebookEngine;
 
-    constructor(entities : EntityResourceAccess, accountManager : AccountSubManager, notebookEngine : NotebookEngine)
+    constructor(entities : EntityResourceAccess, userManager : UserSubManager, notebookEngine : NotebookEngine)
     {
         this.entities = entities;
-        this.accountManager = accountManager;
+        this.userManager = userManager;
         this.notebookEngine = notebookEngine;
     }
 
@@ -44,16 +44,16 @@ export class CampaignManager
     // Private Helpers
     //------------------------------------------------------------------------------------------------------------------
 
-    private async getAccountIDFromEmailOrID(maybeEmail ?: string) : Promise<string | undefined>
+    private async getUserIDFromEmailOrID(maybeEmail ?: string) : Promise<string | undefined>
     {
         if(maybeEmail?.includes('@'))
         {
-            // Look up the account ID by email
-            const account = await this.accountManager.getByEmail(maybeEmail);
-            return account.id;
+            // Look up the user ID by email
+            const user = await this.userManager.getByEmail(maybeEmail);
+            return user.id;
         }
 
-        // It's already an account ID, probably
+        // It's already a user ID, probably
         return maybeEmail;
     }
 
@@ -81,15 +81,15 @@ export class CampaignManager
         return this.entities.campaign.getParticipants(campID);
     }
 
-    async list(filters : Record<string, FilterToken> = {}, accountID ?: string) : Promise<Campaign[]>
+    async list(filters : Record<string, FilterToken> = {}, userID ?: string) : Promise<Campaign[]>
     {
-        accountID = await this.getAccountIDFromEmailOrID(accountID);
-        return this.entities.campaign.list(filters, accountID);
+        userID = await this.getUserIDFromEmailOrID(userID);
+        return this.entities.campaign.list(filters, userID);
     }
 
-    async add(accountID : string, newCampaign : Omit<Campaign, 'id'>) : Promise<Campaign>
+    async add(userID : string, newCampaign : Omit<Campaign, 'id'>) : Promise<Campaign>
     {
-        const newCamp = await this.entities.campaign.add(accountID, newCampaign);
+        const newCamp = await this.entities.campaign.add(userID, newCampaign);
 
         // Broadcast the update
         broadcast('/campaign', {
@@ -101,24 +101,24 @@ export class CampaignManager
         return newCamp;
     }
 
-    async addAccount(campID : string, accountID : string, role : CampaignRole) : Promise<void>
+    async addUser(campID : string, userID : string, role : CampaignRole) : Promise<void>
     {
-        const resolvedID = await this.getAccountIDFromEmailOrID(accountID);
+        const resolvedID = await this.getUserIDFromEmailOrID(userID);
         if(!resolvedID)
         {
-            throw new Error('Account ID is required');
+            throw new Error('User ID is required');
         }
-        await this.entities.campaign.addAccount(campID, resolvedID, role);
+        await this.entities.campaign.addUser(campID, resolvedID, role);
     }
 
-    async removeAccount(campID : string, accountID : string) : Promise<void>
+    async removeUser(campID : string, userID : string) : Promise<void>
     {
-        const resolvedID = await this.getAccountIDFromEmailOrID(accountID);
+        const resolvedID = await this.getUserIDFromEmailOrID(userID);
         if(!resolvedID)
         {
-            throw new Error('Account ID is required');
+            throw new Error('User ID is required');
         }
-        await this.entities.campaign.removeAccount(campID, resolvedID);
+        await this.entities.campaign.removeUser(campID, resolvedID);
     }
 
     async addCharacter(campID : string, charID : string, role : CharacterRole) : Promise<void>

@@ -2,7 +2,7 @@
 // Tests for SupplementResourceAccess
 //----------------------------------------------------------------------------------------------------------------------
 
-/* eslint-disable @typescript-eslint/no-unused-expressions, camelcase */
+/* eslint-disable @typescript-eslint/no-unused-expressions */
 
 import { expect } from 'chai';
 import Knex from 'knex';
@@ -17,9 +17,9 @@ describe('SupplementResourceAccess', () =>
     let db : Knex.Knex;
     let supplementRA : SupplementResourceAccess;
 
-    // Test account ID
-    const testAccountID = 'test-account-123';
-    const otherAccountID = 'other-account-456';
+    // Test user ID
+    const testUserID = 'test-user-123';
+    const otherUserID = 'other-user-456';
 
     before(async () =>
     {
@@ -30,16 +30,16 @@ describe('SupplementResourceAccess', () =>
             useNullAsDefault: true,
         });
 
-        // Create account table (required for foreign key)
-        await db.schema.createTable('account', (table) =>
+        // Create user table (required for foreign key)
+        await db.schema.createTable('user', (table) =>
         {
-            table.string('account_id').primary();
+            table.string('id').primary();
             table.string('email');
         });
 
-        // Insert test accounts
-        await db('account').insert({ account_id: testAccountID, email: 'test@example.com' });
-        await db('account').insert({ account_id: otherAccountID, email: 'other@example.com' });
+        // Insert test users
+        await db('user').insert({ id: testUserID, email: 'test@example.com' });
+        await db('user').insert({ id: otherUserID, email: 'other@example.com' });
 
         // Create supplement table
         await db.schema.createTable('supplement', (table) =>
@@ -49,8 +49,8 @@ describe('SupplementResourceAccess', () =>
             table.string('type').notNullable();
             table.string('name').notNullable();
             table.string('owner').notNullable()
-                .references('account_id')
-                .inTable('account');
+                .references('id')
+                .inTable('user');
             table.json('data').notNullable();
             table.timestamp('created').notNullable()
                 .defaultTo(db.fn.now());
@@ -88,13 +88,13 @@ describe('SupplementResourceAccess', () =>
                 data: { description: 'A test ability', reference: 'HB' },
             };
 
-            const result = await supplementRA.add(testAccountID, newSupp);
+            const result = await supplementRA.add(testUserID, newSupp);
 
             expect(result.id).to.match(/^eote-ability-/);
             expect(result.system).to.equal('eote');
             expect(result.type).to.equal('ability');
             expect(result.name).to.equal('Test Ability');
-            expect(result.owner).to.equal(testAccountID);
+            expect(result.owner).to.equal(testUserID);
             expect(result.data).to.deep.equal({ description: 'A test ability', reference: 'HB' });
         });
 
@@ -103,8 +103,8 @@ describe('SupplementResourceAccess', () =>
             const newSupp1 = { system: 'eote', type: 'ability', name: 'Ability 1', data: {} };
             const newSupp2 = { system: 'eote', type: 'ability', name: 'Ability 2', data: {} };
 
-            const result1 = await supplementRA.add(testAccountID, newSupp1);
-            const result2 = await supplementRA.add(testAccountID, newSupp2);
+            const result1 = await supplementRA.add(testUserID, newSupp1);
+            const result2 = await supplementRA.add(testUserID, newSupp2);
 
             expect(result1.id).to.not.equal(result2.id);
         });
@@ -118,7 +118,7 @@ describe('SupplementResourceAccess', () =>
     {
         it('should retrieve a supplement by ID', async () =>
         {
-            const created = await supplementRA.add(testAccountID, {
+            const created = await supplementRA.add(testUserID, {
                 system: 'eote',
                 type: 'talent',
                 name: 'Test Talent',
@@ -155,16 +155,16 @@ describe('SupplementResourceAccess', () =>
         beforeEach(async () =>
         {
             // Add some test supplements
-            await supplementRA.add(testAccountID, {
+            await supplementRA.add(testUserID, {
                 system: 'eote', type: 'ability', name: 'Ability A', data: {},
             });
-            await supplementRA.add(testAccountID, {
+            await supplementRA.add(testUserID, {
                 system: 'eote', type: 'ability', name: 'Ability B', data: {},
             });
-            await supplementRA.add(testAccountID, {
+            await supplementRA.add(testUserID, {
                 system: 'eote', type: 'talent', name: 'Talent A', data: {},
             });
-            await supplementRA.add(otherAccountID, {
+            await supplementRA.add(otherUserID, {
                 system: 'eote', type: 'ability', name: 'Other Ability', data: {},
             });
         });
@@ -175,11 +175,11 @@ describe('SupplementResourceAccess', () =>
             expect(results).to.have.length(4);
         });
 
-        it('should filter by account ID', async () =>
+        it('should filter by user ID', async () =>
         {
-            const results = await supplementRA.list({}, testAccountID);
+            const results = await supplementRA.list({}, testUserID);
             expect(results).to.have.length(3);
-            results.forEach((supp) => expect(supp.owner).to.equal(testAccountID));
+            results.forEach((supp) => expect(supp.owner).to.equal(testUserID));
         });
     });
 
@@ -191,27 +191,27 @@ describe('SupplementResourceAccess', () =>
     {
         beforeEach(async () =>
         {
-            await supplementRA.add(testAccountID, {
+            await supplementRA.add(testUserID, {
                 system: 'eote', type: 'ability', name: 'EotE Ability', data: {},
             });
-            await supplementRA.add(testAccountID, {
+            await supplementRA.add(testUserID, {
                 system: 'eote', type: 'talent', name: 'EotE Talent', data: {},
             });
-            await supplementRA.add(testAccountID, {
+            await supplementRA.add(testUserID, {
                 system: 'genesys', type: 'ability', name: 'Genesys Ability', data: {},
             });
         });
 
         it('should filter by system and type', async () =>
         {
-            const results = await supplementRA.listBySystemType('eote', 'ability', testAccountID);
+            const results = await supplementRA.listBySystemType('eote', 'ability', testUserID);
             expect(results).to.have.length(1);
             expect(results[0].name).to.equal('EotE Ability');
         });
 
         it('should return empty array when no matches', async () =>
         {
-            const results = await supplementRA.listBySystemType('coc', 'weapon', testAccountID);
+            const results = await supplementRA.listBySystemType('coc', 'weapon', testUserID);
             expect(results).to.have.length(0);
         });
     });
@@ -225,29 +225,29 @@ describe('SupplementResourceAccess', () =>
         beforeEach(async () =>
         {
             await supplementRA.add(
-                testAccountID,
+                testUserID,
                 { system: 'eote', type: 'ability', name: 'Force Push', data: {} }
             );
             await supplementRA.add(
-                testAccountID,
+                testUserID,
                 { system: 'eote', type: 'ability', name: 'Force Pull', data: {} }
             );
             await supplementRA.add(
-                testAccountID,
+                testUserID,
                 { system: 'eote', type: 'ability', name: 'Mind Trick', data: {} }
             );
         });
 
         it('should search supplements by name', async () =>
         {
-            const results = await supplementRA.search('eote', 'ability', 'Force', testAccountID);
+            const results = await supplementRA.search('eote', 'ability', 'Force', testUserID);
             expect(results).to.have.length(2);
             expect(results.map((supp) => supp.name)).to.include.members([ 'Force Push', 'Force Pull' ]);
         });
 
         it('should return empty array when no matches', async () =>
         {
-            const results = await supplementRA.search('eote', 'ability', 'Lightning', testAccountID);
+            const results = await supplementRA.search('eote', 'ability', 'Lightning', testUserID);
             expect(results).to.have.length(0);
         });
     });
@@ -260,14 +260,14 @@ describe('SupplementResourceAccess', () =>
     {
         it('should update a supplement', async () =>
         {
-            const created = await supplementRA.add(testAccountID, {
+            const created = await supplementRA.add(testUserID, {
                 system: 'eote',
                 type: 'ability',
                 name: 'Original Name',
                 data: { description: 'Original' },
             });
 
-            const updated = await supplementRA.update(created.id, testAccountID, {
+            const updated = await supplementRA.update(created.id, testUserID, {
                 name: 'Updated Name',
                 data: { description: 'Updated' },
             });
@@ -278,7 +278,7 @@ describe('SupplementResourceAccess', () =>
 
         it('should not allow updating another user\'s supplement', async () =>
         {
-            const created = await supplementRA.add(testAccountID, {
+            const created = await supplementRA.add(testUserID, {
                 system: 'eote',
                 type: 'ability',
                 name: 'My Ability',
@@ -287,7 +287,7 @@ describe('SupplementResourceAccess', () =>
 
             try
             {
-                await supplementRA.update(created.id, otherAccountID, { name: 'Hacked!' });
+                await supplementRA.update(created.id, otherUserID, { name: 'Hacked!' });
                 expect.fail('Should have thrown an error');
             }
             catch (err)
@@ -305,14 +305,14 @@ describe('SupplementResourceAccess', () =>
     {
         it('should remove a supplement', async () =>
         {
-            const created = await supplementRA.add(testAccountID, {
+            const created = await supplementRA.add(testUserID, {
                 system: 'eote',
                 type: 'ability',
                 name: 'To Delete',
                 data: {},
             });
 
-            const result = await supplementRA.remove(created.id, testAccountID);
+            const result = await supplementRA.remove(created.id, testUserID);
             expect(result.status).to.equal('ok');
 
             const exists = await supplementRA.exists(created.id);
@@ -321,7 +321,7 @@ describe('SupplementResourceAccess', () =>
 
         it('should not allow removing another user\'s supplement', async () =>
         {
-            const created = await supplementRA.add(testAccountID, {
+            const created = await supplementRA.add(testUserID, {
                 system: 'eote',
                 type: 'ability',
                 name: 'Protected',
@@ -330,7 +330,7 @@ describe('SupplementResourceAccess', () =>
 
             try
             {
-                await supplementRA.remove(created.id, otherAccountID);
+                await supplementRA.remove(created.id, otherUserID);
                 expect.fail('Should have thrown an error');
             }
             catch (err)
@@ -348,7 +348,7 @@ describe('SupplementResourceAccess', () =>
     {
         it('should return true for existing supplement', async () =>
         {
-            const created = await supplementRA.add(testAccountID, {
+            const created = await supplementRA.add(testUserID, {
                 system: 'eote',
                 type: 'ability',
                 name: 'Exists',

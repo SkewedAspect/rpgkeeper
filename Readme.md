@@ -43,7 +43,9 @@ docker run -d -p 5678:5678 morgul/rpgkeeper:latest
 ### Environment Variables
 
 **Authentication:**
-- `DOMAIN` - The public domain where RPGKeeper is hosted (required for Google OAuth, e.g., `"https://rpgkeeper.example.com"`)
+- `DOMAIN` - The public address RPGKeeper is reached at, with its protocol (e.g., `"https://rpgkeeper.example.com"`). Sign-in links, the Google callback and the session cookie are all built from it. Required unless you run in Single User Mode.
+- `SESSION_SECRET` - A long random string used to sign session cookies. If it is not set, a random one is generated at startup and every restart signs everyone out.
+- `CLIENT_ID` / `CLIENT_SECRET` - Google OAuth credentials. Google sign-in is switched off when they are not set. The authorized redirect URI in the Google console is `<DOMAIN>/auth/google/redirect`.
 
 **Admin/Mod Assignment:**
 - `ADMIN_EMAILS` - Comma-separated list of email addresses that should automatically get admin privileges when they create an account (e.g., `"user@example.com,admin@example.com"`)
@@ -51,7 +53,7 @@ docker run -d -p 5678:5678 morgul/rpgkeeper:latest
 
 **HTTP / HTTPS:**
 - `USE_SECURE_HEADERS` - `true` (default) or `false`. Sends the headers that force browsers onto HTTPS. Set to `false` if you serve RPGKeeper over plain HTTP, otherwise the page will not load.
-- `USE_SECURE_COOKIE` - `auto` (default), `true` or `false`. Controls the `Secure` flag on the session cookie. `auto` follows the protocol of each request. `true` always sets it; behind a reverse proxy that also needs `TRUST_PROXY`, or logins will not stick.
+- `USE_SECURE_COOKIE` - `auto` (default), `true` or `false`. Controls the `Secure` flag on the session cookie. `auto` sets it when `DOMAIN` is an `https://` address. `true` always sets it, and the browser then only sends the cookie over HTTPS.
 - `TRUST_PROXY` - The number of reverse proxies in front of RPGKeeper (default `0`). The proxies must forward `X-Forwarded-Proto` and `X-Forwarded-For`. Leave at `0` if there is no proxy.
 
 Example:

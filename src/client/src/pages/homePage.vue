@@ -19,7 +19,7 @@
                         Everything you need to create, store, share, and play table top RPG characters.
                     </p>
                     <div>
-                        <BButton v-if="account" variant="primary" to="/dashboard">
+                        <BButton v-if="user" variant="primary" to="/dashboard">
                             Go to Dashboard
                             <Fa icon="arrow-right" />
                         </BButton>
@@ -138,7 +138,7 @@
         </p>
 
         <div class="text-center">
-            <BButton v-if="account" variant="primary" to="/dashboard">
+            <BButton v-if="user" variant="primary" to="/dashboard">
                 Go to Dashboard
                 <Fa icon="arrow-right" />
             </BButton>
@@ -170,7 +170,7 @@
     import { storeToRefs } from 'pinia';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account';
+    import { useUserStore } from '../lib/resource-access/stores/user';
 
     // Components
     import NewsWidget from '../components/news/newsWidget.vue';
@@ -178,8 +178,8 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const router = useRouter();
-    const store = useAccountStore();
-    const { account, redirectToDashboard } = storeToRefs(store);
+    const store = useUserStore();
+    const { user, redirectToDashboard } = storeToRefs(store);
 
     //------------------------------------------------------------------------------------------------------------------
     // Lifecycle Hooks
@@ -187,7 +187,7 @@
 
     onMounted(() =>
     {
-        if(account.value && redirectToDashboard.value)
+        if(user.value && redirectToDashboard.value)
         {
             console.warn('User was signed in before page load, redirecting to dashboard.');
 

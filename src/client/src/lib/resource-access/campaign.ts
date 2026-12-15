@@ -13,7 +13,7 @@ class CampaignResourceAccess
 {
     async list(email ?: string) : Promise<Campaign[]>
     {
-        const { data } = await axios.get('/api/campaign', { params: { account: email } });
+        const { data } = await axios.get('/api/campaign', { params: { user: email } });
         return data;
     }
 

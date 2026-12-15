@@ -134,7 +134,7 @@
     import type { Post, PostStatus } from '@rpgk/core';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account.ts';
+    import { useUserStore } from '../lib/resource-access/stores/user.ts';
     import { useNewsStore } from '../lib/resource-access/stores/news.ts';
 
     // Components
@@ -145,10 +145,10 @@
 
     //------------------------------------------------------------------------------------------------------------------
 
-    const accountStore = useAccountStore();
+    const userStore = useUserStore();
     const newsStore = useNewsStore();
 
-    const { account } = storeToRefs(accountStore);
+    const { user } = storeToRefs(userStore);
 
     const showPostModal = ref(false);
     const showDeleteModal = ref(false);
@@ -159,7 +159,7 @@
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
-    const isAdmin = computed(() => hasGroup(account.value, 'Admins'));
+    const isAdmin = computed(() => hasGroup(user.value, 'Admins'));
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods

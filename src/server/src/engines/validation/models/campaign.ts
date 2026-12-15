@@ -18,7 +18,7 @@ export const CampaignCharacter = z.object({
 });
 
 export const CampaignParticipant = z.object({
-    accountID: HashID,
+    userID: HashID,
     role: z.enum(campaignRoles),
 });
 
@@ -50,9 +50,9 @@ export const CharRouteParams = z.object({
     charID: HashID,
 });
 
-export const AccountRouteParams = z.object({
+export const UserRouteParams = z.object({
     campID: HashID,
-    accountID: HashID,
+    userID: HashID,
 });
 
 export const NoteRouteParams = z.object({
@@ -61,7 +61,7 @@ export const NoteRouteParams = z.object({
 });
 
 export const CampFilter = ItemFilter.merge(z.strictObject({
-    account: z.union([ z.string().email(), z.array(z.string().email()) ])
+    user: z.union([ z.string().email(), z.array(z.string().email()) ])
         .optional(),
 }));
 

@@ -34,10 +34,10 @@ export interface ListOptions
     /** Include homebrew supplements */
     includeHomebrew ?: boolean;
     /**
-     * Account ID for homebrew filtering. If provided, filters to supplements owned by this account.
+     * User ID for homebrew filtering. If provided, filters to supplements owned by this user.
      * If not provided, returns all homebrew supplements.
      */
-    accountID ?: string;
+    userID ?: string;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -100,7 +100,7 @@ export class SupplementSubManager
      */
     async get<T extends Record<string, unknown> = Record<string, unknown>>(
         id : string,
-        accountID ?: string
+        userID ?: string
     ) : Promise<Supplement<T>>
     {
         // Try static first
@@ -113,8 +113,8 @@ export class SupplementSubManager
         // Try homebrew (if we have the supplement, verify ownership for non-public access)
         const homebrewDef = await this.entities.supplement.get(id);
 
-        // If an accountID is provided, verify the user owns this supplement
-        if(accountID && homebrewDef.owner !== accountID)
+        // If an userID is provided, verify the user owns this supplement
+        if(userID && homebrewDef.owner !== userID)
         {
             throw new Error(`No supplement with id '${ id }' found.`);
         }
@@ -135,7 +135,7 @@ export class SupplementSubManager
         const {
             includeOfficial = true,
             includeHomebrew = true,
-            accountID,
+            userID,
         } = options;
 
         const results : Supplement<T>[] = [];
@@ -150,7 +150,7 @@ export class SupplementSubManager
         // Get homebrew supplements
         if(includeHomebrew)
         {
-            const homebrewDefs = await this.entities.supplement.listBySystemType(system, type, accountID);
+            const homebrewDefs = await this.entities.supplement.listBySystemType(system, type, userID);
             results.push(...homebrewDefs.map((def) => this.fromHomebrew<T>(def)));
         }
 
@@ -174,7 +174,7 @@ export class SupplementSubManager
         const {
             includeOfficial = true,
             includeHomebrew = true,
-            accountID,
+            userID,
         } = options;
 
         const results : Supplement<T>[] = [];
@@ -189,7 +189,7 @@ export class SupplementSubManager
         // Search homebrew supplements
         if(includeHomebrew)
         {
-            const homebrewDefs = await this.entities.supplement.search(system, type, query, accountID);
+            const homebrewDefs = await this.entities.supplement.search(system, type, query, userID);
             results.push(...homebrewDefs.map((def) => this.fromHomebrew<T>(def)));
         }
 
@@ -215,11 +215,11 @@ export class SupplementSubManager
      * Create a new homebrew supplement.
      */
     async add<T extends Record<string, unknown> = Record<string, unknown>>(
-        accountID : string,
+        userID : string,
         newDef : NewSupplement
     ) : Promise<Supplement<T>>
     {
-        const created = await this.entities.supplement.add(accountID, newDef);
+        const created = await this.entities.supplement.add(userID, newDef);
         return this.fromHomebrew<T>(created);
     }
 
@@ -229,7 +229,7 @@ export class SupplementSubManager
      */
     async update<T extends Record<string, unknown> = Record<string, unknown>>(
         id : string,
-        accountID : string,
+        userID : string,
         updates : Partial<NewSupplement>
     ) : Promise<Supplement<T>>
     {
@@ -240,7 +240,7 @@ export class SupplementSubManager
             throw new Error('Cannot modify official supplements.');
         }
 
-        const updated = await this.entities.supplement.update(id, accountID, updates);
+        const updated = await this.entities.supplement.update(id, userID, updates);
         return this.fromHomebrew<T>(updated);
     }
 
@@ -248,7 +248,7 @@ export class SupplementSubManager
      * Remove a homebrew supplement.
      * Cannot remove official supplements.
      */
-    async remove(id : string, accountID : string) : Promise<{ status : 'ok' }>
+    async remove(id : string, userID : string) : Promise<{ status : 'ok' }>
     {
         // Check if this is an official supplement
         const staticDef = staticRA.getDefinition(id);
@@ -257,7 +257,7 @@ export class SupplementSubManager
             throw new Error('Cannot remove official supplements.');
         }
 
-        return this.entities.supplement.remove(id, accountID);
+        return this.entities.supplement.remove(id, userID);
     }
 
     /**

@@ -40,7 +40,7 @@
     import { useRoute } from 'vue-router';
 
     // Stores
-    import { useAccountStore } from './lib/resource-access/stores/account';
+    import { useUserStore } from './lib/resource-access/stores/user';
 
     // Components
     import AlertBanner from './components/news/alertBanner.vue';
@@ -50,7 +50,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const route = useRoute();
-    const accountStore = useAccountStore();
+    const userStore = useUserStore();
 
     const showFooter = computed(() => !route.meta.hideFooter);
 
@@ -58,7 +58,7 @@
     // Watchers
     //------------------------------------------------------------------------------------------------------------------
 
-    watch(() => accountStore.bsTheme, (newBSTheme) =>
+    watch(() => userStore.bsTheme, (newBSTheme) =>
     {
         // We have to manually set the bootstrap theme on the base body property for dumb reasons.
         document.documentElement.setAttribute('data-bs-theme', newBSTheme);

@@ -172,7 +172,7 @@ declare global
 
 async function init() : Promise<void>
 {
-    // Load current account
+    // Load current user
     await authMan.load();
     await systemsMan.load();
     if(features.campaigns)

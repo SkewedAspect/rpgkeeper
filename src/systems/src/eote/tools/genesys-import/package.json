@@ -10,7 +10,7 @@
         "import:dry-run": "tsx index.ts --dry-run"
     },
     "dependencies": {
-        "simple-git": "^3.30.0",
+        "simple-git": "^4.3.0",
         "yaml": "^2.8.1"
     },
     "devDependencies": {

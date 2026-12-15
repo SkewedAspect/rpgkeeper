@@ -43,7 +43,7 @@ export interface CampaignNoteDBSchema
 export interface CampaignParticipantDBSchema
 {
     campaign_id : string;
-    account_id : string;
+    user_id : string;
     role : CampaignRole
 }
 
@@ -106,7 +106,7 @@ export function characterFromDB(charDB : CampaignCharacterDBSchema) : CampaignCh
 export function participantFromDB(partDB : CampaignParticipantDBSchema) : CampaignParticipant
 {
     return {
-        accountID: partDB.account_id,
+        userID: partDB.user_id,
         role: partDB.role,
     };
 }

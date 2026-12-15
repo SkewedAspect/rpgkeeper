@@ -149,7 +149,7 @@ export const useNewsStore = defineStore('news', {
         // Post CRUD
         //--------------------------------------------------------------------------------------------------------------
 
-        async createPost(post : Omit<Post, 'id' | 'accountID' | 'slug' | 'created' | 'edited'>) : Promise<Post>
+        async createPost(post : Omit<Post, 'id' | 'userID' | 'slug' | 'created' | 'edited'>) : Promise<Post>
         {
             const newPost = await newsRA.createPost(post);
             this.posts.unshift(newPost);
@@ -181,7 +181,7 @@ export const useNewsStore = defineStore('news', {
         // Alert CRUD
         //--------------------------------------------------------------------------------------------------------------
 
-        async createAlert(alert : Omit<Alert, 'id' | 'accountID' | 'created'>) : Promise<Alert>
+        async createAlert(alert : Omit<Alert, 'id' | 'userID' | 'created'>) : Promise<Alert>
         {
             const newAlert = await newsRA.createAlert(alert);
             this.alerts.unshift(newAlert);

@@ -8,7 +8,7 @@ import tp from 'trivialperms';
 import rolesRA from './roles';
 
 // Models
-import type { Account } from '@rpgk/core';
+import type { User } from '@rpgk/core';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -19,12 +19,12 @@ class PermissionsResourceAccess
         tp.loadGroups(await rolesRA.list());
     }
 
-    hasPerm(user : Account, perm : string) : boolean
+    hasPerm(user : User, perm : string) : boolean
     {
         return tp.hasPerm(user, perm);
     }
 
-    hasGroup(user : Account, groupName : string) : boolean
+    hasGroup(user : User, groupName : string) : boolean
     {
         return tp.hasGroup(user, groupName);
     }

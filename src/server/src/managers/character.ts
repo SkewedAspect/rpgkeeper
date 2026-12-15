@@ -147,7 +147,7 @@ export class CharacterManager
     }
 
     async add(
-        accountID : string,
+        userID : string,
         newCharacter : Character,
         checker : SupplementExistsChecker
     ) : Promise<SavedCharacter>
@@ -159,7 +159,7 @@ export class CharacterManager
         const validatedChar = await this.validateSupplementRefs(newCharacter, checker);
 
         const notebook = await this.notebookEngine.add();
-        const newChar = await this.entities.character.add(accountID, { ...validatedChar, noteID: notebook.id });
+        const newChar = await this.entities.character.add(userID, { ...validatedChar, noteID: notebook.id });
 
         // Broadcast the update
         broadcast('/character', {

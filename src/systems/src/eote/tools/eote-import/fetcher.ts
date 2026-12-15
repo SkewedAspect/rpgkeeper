@@ -90,7 +90,7 @@ const xmlParser = new XMLParser({
         ];
 
         // Key should be an array only within TalentRows.TalentRow.Talents
-        if(name === 'Key' && jpath.includes('TalentRows'))
+        if(name === 'Key' && typeof jpath === 'string' && jpath.includes('TalentRows'))
         {
             return true;
         }

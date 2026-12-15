@@ -80,7 +80,7 @@
     import type { Campaign, CampaignRole } from '@rpgk/core';
 
     // Stores
-    import { useAccountStore } from '../lib/resource-access/stores/account';
+    import { useUserStore } from '../lib/resource-access/stores/user';
     import { useCampaignStore } from '../lib/resource-access/stores/campaign';
 
     // Components
@@ -91,7 +91,7 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { account } = storeToRefs(useAccountStore());
+    const { user } = storeToRefs(useUserStore());
     const { campaigns, status } = storeToRefs(useCampaignStore());
 
     //------------------------------------------------------------------------------------------------------------------
@@ -111,13 +111,13 @@
 
     function getCampaignRole(campaign : Campaign) : CampaignRole
     {
-        const role = campaign.participants.find((part) => part.accountID === account.value?.id);
+        const role = campaign.participants.find((part) => part.userID === user.value?.id);
         if(role)
         {
             return role.role;
         }
 
-        console.warn('No role found for account', account.value?.id, 'in campaign', campaign.id);
+        console.warn('No role found for user', user.value?.id, 'in campaign', campaign.id);
 
         return 'player';
     }

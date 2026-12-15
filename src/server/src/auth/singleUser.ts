@@ -26,14 +26,14 @@ const SINGLE_USER_NAME = 'RPGKeeper User';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-let singleUserAccount : { id : string; email : string; name ?: string; avatar ?: string } | null = null;
+let singleUser : { id : string; email : string; name ?: string; avatar ?: string } | null = null;
 let isInitializing = false;
 
 //----------------------------------------------------------------------------------------------------------------------
 
 async function ensureSingleUser() : Promise<void>
 {
-    if(singleUserAccount)
+    if(singleUser)
     {
         return;
     }
@@ -56,11 +56,11 @@ async function ensureSingleUser() : Promise<void>
     {
         const managers = await getManagers();
 
-        // Try to get existing account
+        // Try to get existing user
         try
         {
-            singleUserAccount = await managers.identity.account.getByEmail(SINGLE_USER_EMAIL);
-            logger.info(`Using existing single-user account: ${ singleUserAccount.id }`);
+            singleUser = await managers.identity.user.getByEmail(SINGLE_USER_EMAIL);
+            logger.info(`Using existing single user: ${ singleUser.id }`);
         }
         catch (error : unknown)
         {
@@ -70,13 +70,13 @@ async function ensureSingleUser() : Promise<void>
                 throw err;
             }
 
-            // Create account if it doesn't exist
-            singleUserAccount = await managers.identity.account.add({
+            // Create user if it doesn't exist
+            singleUser = await managers.identity.user.add({
                 name: SINGLE_USER_NAME,
                 email: SINGLE_USER_EMAIL,
                 avatar: '',
             });
-            logger.info(`Created single-user account: ${ singleUserAccount.id }`);
+            logger.info(`Created single user: ${ singleUser.id }`);
         }
     }
     finally
@@ -87,46 +87,27 @@ async function ensureSingleUser() : Promise<void>
 
 //----------------------------------------------------------------------------------------------------------------------
 
-/**
- * Middleware that automatically authenticates the single user
- */
-async function autoLoginMiddleware(req : Request, _res : Response, next : NextFunction) : Promise<void>
+// Every request is the single user. There is no session to create or look up, which is the point of this mode.
+async function singleUserMiddleware(req : Request, _res : Response, next : NextFunction) : Promise<void>
 {
-    // Skip if already authenticated
-    if(req.isAuthenticated())
-    {
-        next();
-        return;
-    }
-
-    // Ensure single user exists
     try
     {
         await ensureSingleUser();
+
+        if(singleUser)
+        {
+            // Read fresh each time, so changes to settings and roles show up without a restart.
+            const managers = await getManagers();
+            req.user = await managers.identity.user.get(singleUser.id);
+        }
+
+        next();
     }
     catch (error)
     {
-        logger.error('Failed to ensure single user exists:', error);
+        logger.error('Failed to load the single user:', error);
         next(error);
-        return;
     }
-
-    if(!singleUserAccount)
-    {
-        logger.error('Failed to get single user account');
-        next();
-        return;
-    }
-
-    // Auto-login the user
-    req.login(singleUserAccount, (err) =>
-    {
-        if(err)
-        {
-            logger.error('Failed to auto-login single user:', err);
-        }
-        next();
-    });
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -137,11 +118,10 @@ export default {
         logger.warn('SINGLE USER MODE ENABLED - No authentication security!');
         logger.warn('This mode should ONLY be used for personal deployments.');
 
-        // Create the single user account
+        // Create the single user
         await ensureSingleUser();
 
-        // Add middleware to auto-login on every request
-        app.use(autoLoginMiddleware);
+        app.use(singleUserMiddleware);
     },
 };
 

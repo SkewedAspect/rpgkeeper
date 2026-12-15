@@ -8,7 +8,7 @@ import axios from 'axios';
 import type { Character, SystemDetails } from '@rpgk/core';
 
 // Store
-import { useAccountStore } from './stores/account';
+import { useUserStore } from './stores/user';
 import { useSystemStore } from './stores/systems';
 
 // Utils
@@ -33,7 +33,7 @@ class CharacterResourceAccess
         return {
             id: undefined,
             system: '',
-            accountID: '',
+            userID: '',
             noteID: '',
             name: '',
             description: '',
@@ -67,8 +67,8 @@ class CharacterResourceAccess
     {
         if(!owner)
         {
-            const accountStore = useAccountStore();
-            owner = accountStore.account?.email ?? '';
+            const userStore = useUserStore();
+            owner = userStore.user?.email ?? '';
         }
 
         const { data } = await axios.get<Partial<Character>[]>('/api/characters', { params: { owner } });

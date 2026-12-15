@@ -63,8 +63,8 @@ export class NewsManager
     }
 
     async addPost(
-        _accountID : string,
-        post : Omit<Post, 'id' | 'accountID' | 'created' | 'edited'> & { slug : string }
+        _userID : string,
+        post : Omit<Post, 'id' | 'userID' | 'created' | 'edited'> & { slug : string }
     ) : Promise<Post>
     {
         // Set publishedAt if publishing
@@ -130,11 +130,11 @@ export class NewsManager
     }
 
     async addAlert(
-        accountID : string,
-        alert : Omit<Alert, 'id' | 'accountID' | 'created'>
+        userID : string,
+        alert : Omit<Alert, 'id' | 'userID' | 'created'>
     ) : Promise<Alert>
     {
-        return this.entities.alert.add(accountID, alert);
+        return this.entities.alert.add(userID, alert);
     }
 
     async updateAlert(

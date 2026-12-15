@@ -1,14 +1,14 @@
 //----------------------------------------------------------------------------------------------------------------------
-// Account Database Transform
+// User Database Transform
 //----------------------------------------------------------------------------------------------------------------------
 
-import type { Account, NewAccount } from '@rpgk/core/models/account';
+import type { NewUser, User } from '@rpgk/core/models/user';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export interface AccountDBSchema
+export interface UserDBSchema
 {
-    account_id : string;
+    id : string;
     email : string;
     name ?: string;
     avatar ?: string;
@@ -18,27 +18,27 @@ export interface AccountDBSchema
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export function toDB(account : NewAccount | Account) : AccountDBSchema
+export function toDB(user : NewUser | User) : UserDBSchema
 {
-    // Cast to Account to handle `id` correctly
-    const { id, groups, ...rest } = account as Account;
+    // Cast to User to handle `id` correctly
+    const { id, groups, ...rest } = user as User;
     return {
         ...rest,
-        account_id: id,
-        permissions: JSON.stringify(account.permissions ?? []),
-        settings: JSON.stringify(account.settings ?? {}),
+        id,
+        permissions: JSON.stringify(user.permissions ?? []),
+        settings: JSON.stringify(user.settings ?? {}),
     };
 }
 
-export function fromDB(account : AccountDBSchema) : Account
+export function fromDB(user : UserDBSchema) : User
 {
     return {
-        id: account.account_id,
-        email: account.email,
-        name: account.name,
-        avatar: account.avatar,
-        permissions: JSON.parse(account.permissions) ?? [],
-        settings: JSON.parse(account.settings) ?? {},
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        avatar: user.avatar,
+        permissions: JSON.parse(user.permissions) ?? [],
+        settings: JSON.parse(user.settings) ?? {},
     };
 }
 
