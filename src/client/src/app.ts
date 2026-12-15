@@ -44,13 +44,14 @@ import CharListPage from './pages/charListPage.vue';
 import DashboardPage from './pages/dashboardPage.vue';
 
 // Pages
+import AccountPage from './pages/accountPage.vue';
 import AdminPage from './pages/adminPage.vue';
 import AdminPostsPage from './pages/adminPostsPage.vue';
 import AdminAlertsPage from './pages/adminAlertsPage.vue';
 import HomePage from './pages/homePage.vue';
+import LoginPage from './pages/loginPage.vue';
 import NewsPage from './pages/newsPage.vue';
 import NewsPostPage from './pages/newsPostPage.vue';
-import SettingsPage from './pages/settingsPage.vue';
 
 // Utils
 import toastUtil from './lib/utils/toast';
@@ -70,10 +71,12 @@ const router = createRouter({
     history: createWebHistory(),
     routes: [
         { path: '/', name: 'home', component: HomePage },
+        { path: '/login', name: 'login', component: LoginPage },
         { path: '/dashboard', name: 'dashboard', component: DashboardPage },
         { path: '/characters', name: 'character-list', component: CharListPage },
         { path: '/characters/:id', name: 'character', component: CharacterPage, meta: { hideFooter: true } },
-        { path: '/settings', name: 'settings', component: SettingsPage },
+        { path: '/account', name: 'account', component: AccountPage },
+        { path: '/settings', redirect: '/account' },
         { path: '/news', name: 'news', component: NewsPage },
         { path: '/news/:slug', name: 'news-post', component: NewsPostPage },
         { path: '/admin', name: 'admin', component: AdminPage },

@@ -19,6 +19,28 @@ export interface UserSettings
 }
 
 /**
+ * A way of signing in that this server has switched on.
+ */
+export interface AuthProvider
+{
+    /** Identifier used in sign-in URLs. */
+    id : string;
+    /** Name to show on the sign-in button. */
+    name : string;
+}
+
+/**
+ * A way of signing in, and whether the current user's account is linked to it.
+ */
+export interface SignInMethod extends AuthProvider
+{
+    /** When it was linked, as an ISO date. Missing when it isn't linked. */
+    linkedOn ?: string;
+    /** Whether it can be unlinked and still leave the user a way to sign in. */
+    canUnlink : boolean;
+}
+
+/**
  * A user in RPGKeeper.
  */
 export interface User

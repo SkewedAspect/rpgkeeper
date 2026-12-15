@@ -3,7 +3,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 // Models
-import type { User } from '@rpgk/core';
+import type { AuthProvider, SignInMethod, User } from '@rpgk/core';
 
 // Stores
 import { useUserStore } from '../resource-access/stores/user';
@@ -46,12 +46,33 @@ class AuthManager
     // Public
     //------------------------------------------------------------------------------------------------------------------
 
+    async getProviders() : Promise<AuthProvider[]>
+    {
+        return authRA.getProviders();
+    }
+
+    async getSignInMethods() : Promise<SignInMethod[]>
+    {
+        return authRA.getSignInMethods();
+    }
+
+    /** Leaves the site for the provider, which sends the browser back to the account page. */
+    async linkProvider(providerID : string) : Promise<void>
+    {
+        window.location.assign(await authRA.startLink(providerID));
+    }
+
+    async unlinkProvider(providerID : string) : Promise<void>
+    {
+        await authRA.unlink(providerID);
+    }
+
     async signOut() : Promise<void>
     {
         await authRA.signOut();
 
-        // Normally we'd have to update the store, but we just reload the whole page.
-        window.location.reload();
+        // A full page load clears every store. It goes home because the current page may need a user.
+        window.location.assign('/');
     }
 
     //------------------------------------------------------------------------------------------------------------------

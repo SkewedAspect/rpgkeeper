@@ -5,7 +5,7 @@
 import axios from 'axios';
 
 // Models
-import type { User } from '@rpgk/core';
+import type { AuthProvider, SignInMethod, User } from '@rpgk/core';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -31,6 +31,30 @@ class AuthResourceAccess
         {
             return null;
         }
+    }
+
+    async getProviders() : Promise<AuthProvider[]>
+    {
+        const { data } = await axios.get('/auth/providers');
+        return data;
+    }
+
+    async getSignInMethods() : Promise<SignInMethod[]>
+    {
+        const { data } = await axios.get('/auth/methods');
+        return data;
+    }
+
+    /** Starts linking a provider, and returns its address to send the browser to. */
+    async startLink(providerID : string) : Promise<string>
+    {
+        const { data } = await axios.post(`/auth/methods/${ providerID }`);
+        return data.url;
+    }
+
+    async unlink(providerID : string) : Promise<void>
+    {
+        await axios.delete(`/auth/methods/${ providerID }`);
     }
 
     async signOut() : Promise<void>

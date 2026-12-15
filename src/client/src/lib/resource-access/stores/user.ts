@@ -31,6 +31,10 @@ export const useUserStore = defineStore('user', {
         };
     },
     getters: {
+        isSingleUserMode() : boolean
+        {
+            return this.user?.email === 'user@rpgkeeper.local';
+        },
         colorMode() : ValidColorMode
         {
             return this.user?.settings?.colorMode ?? 'auto';

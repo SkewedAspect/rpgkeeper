@@ -6,7 +6,7 @@ import { type Knex } from 'knex';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-export interface GoogleAuthConfig
+export interface OAuthProviderConfig
 {
     clientID : string;
     clientSecret : string;
@@ -20,8 +20,9 @@ export interface AuthConfig
         secret : string;
     },
 
-    // Auth Providers
-    google ?: GoogleAuthConfig;
+    // Auth Providers. Each is switched on by setting both of its values.
+    google ?: OAuthProviderConfig;
+    discord ?: OAuthProviderConfig;
 }
 
 export interface HTTPConfig

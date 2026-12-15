@@ -19,9 +19,9 @@
                 <Fa v-else icon="user-circle" size="2x" />
                 {{ user.name }}
             </template>
-            <BDropdownItem to="/settings">
+            <BDropdownItem to="/account">
                 <Fa icon="user-circle" />
-                Profile
+                Account
             </BDropdownItem>
             <BDropdownDivider />
             <BDropdownItem :href="bugURL" target="_blank">
@@ -51,7 +51,7 @@
         </BNavItemDropdown>
 
         <!-- Sign In Button -->
-        <BButton v-else variant="dark" href="/auth/google">
+        <BButton v-else variant="dark" to="/login">
             <Fa icon="sign-in" />
             Sign In
         </BButton>
@@ -84,7 +84,7 @@
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script lang="ts" setup>
-    import { computed, ref } from 'vue';
+    import { ref } from 'vue';
     import { storeToRefs } from 'pinia';
 
     // Stores
@@ -102,16 +102,10 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const store = useUserStore();
-    const { user } = storeToRefs(store);
+    const { user, isSingleUserMode } = storeToRefs(store);
 
     const bugURL = 'https://github.com/Morgul/rpgkeeper/issues/new?labels=bug,needs%20review&title=[Bug Report]%20';
     const feedbackURL = 'https://github.com/Morgul/rpgkeeper/issues/new?labels=feedback&title=[Feedback]%20';
-
-    //------------------------------------------------------------------------------------------------------------------
-    // Computed
-    //------------------------------------------------------------------------------------------------------------------
-
-    const isSingleUserMode = computed(() => user.value?.email === 'user@rpgkeeper.local');
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods

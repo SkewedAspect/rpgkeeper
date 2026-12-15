@@ -11,12 +11,16 @@ import { randomBytes } from 'node:crypto';
 import Database from 'better-sqlite3';
 import type { Knex } from 'knex';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
 import { getMigrations } from 'better-auth/db/migration';
 import { testUtils } from 'better-auth/plugins';
 import logging from '@strata-js/util-logging';
 
+// Models
+import type { AuthProvider } from '@rpgk/core/models/user';
+
 // Interfaces
-import type { ServerConfig } from '../interfaces/config.ts';
+import type { OAuthProviderConfig, ServerConfig } from '../interfaces/config.ts';
 
 // Utils
 import { getRoleIDsForEmail } from '../utils/autoRoles.ts';
@@ -26,6 +30,8 @@ import { shortID } from '../utils/misc.ts';
 //----------------------------------------------------------------------------------------------------------------------
 
 export type Auth = ReturnType<typeof betterAuth>;
+
+type SocialProviders = NonNullable<BetterAuthOptions['socialProviders']>;
 
 export interface AuthSetup
 {
@@ -45,12 +51,25 @@ export const AUTH_BASE_PATH = '/auth';
 // so it stays, and the route behind it hands off to better-auth's own callback.
 export const GOOGLE_REDIRECT_PATH = '/auth/google/redirect';
 
+// Where the browser lands when a sign-in fails, with the reason in `?error=`.
+export const LOGIN_PAGE_PATH = '/login';
+
+// Where the browser returns after linking a provider, with the reason in `?error=` when that fails.
+export const ACCOUNT_PAGE_PATH = '/account';
+
+// Every social provider we know how to offer, in the order the login page lists them.
+const SOCIAL_PROVIDERS = [
+    { id: 'google', name: 'Google', redirectPath: GOOGLE_REDIRECT_PATH },
+    { id: 'discord', name: 'Discord', redirectPath: undefined },
+] as const;
+
 const SESSION_DAYS = 7;
 const BUSY_TIMEOUT_MS = 5000;
 
 const logger = logging.getLogger('auth');
 
 let authInst : Auth | undefined;
+let enabledProviders : AuthProvider[] = [];
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -72,21 +91,71 @@ function openDatabase(config : ServerConfig) : Database.Database
     return sqlite;
 }
 
-// The config loader leaves `$NAME` in place when that environment variable isn't set.
-function getConfigValue(value : string | undefined) : string | undefined
+// The config loader leaves `$NAME` in place when that environment variable isn't set. Unquoted YAML can also turn a
+// value into something other than text, and a long number has already lost digits by then, so it can't be used.
+function getConfigValue(name : string, value : unknown) : string | undefined
 {
+    if(value === undefined || value === null) { return undefined; }
+    if(typeof value !== 'string')
+    {
+        throw new Error(`${ name } was read as a ${ typeof value }, not text. Quote it in the config file.`);
+    }
+
     return value && !value.startsWith('$') ? value : undefined;
 }
 
 // A secret everyone can read out of the config file is worse than one that doesn't survive a restart.
 function getSecret(config : ServerConfig) : string
 {
-    const secret = getConfigValue(config.auth.session.secret);
+    const secret = getConfigValue('auth.session.secret', config.auth.session.secret);
     if(secret) { return secret; }
 
     logger.warn('auth.session.secret is not set (env: SESSION_SECRET). Using a random one: every restart signs '
         + 'everyone out.');
     return randomBytes(32).toString('base64url');
+}
+
+function getCredentials(
+    id : string,
+    provider ?: OAuthProviderConfig
+) : { clientId : string, clientSecret : string } | undefined
+{
+    const clientId = getConfigValue(`auth.${ id }.clientID`, provider?.clientID);
+    const clientSecret = getConfigValue(`auth.${ id }.clientSecret`, provider?.clientSecret);
+
+    return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}
+
+function buildSocialProviders(config : ServerConfig, baseURL : string) : SocialProviders
+{
+    const socialProviders : SocialProviders = {};
+
+    for(const { id, redirectPath } of SOCIAL_PROVIDERS)
+    {
+        const credentials = getCredentials(id, config.auth[id]);
+        if(credentials)
+        {
+            socialProviders[id] = {
+                ...credentials,
+                ...(redirectPath ? { redirectURI: `${ baseURL }${ redirectPath }` } : {}),
+            };
+        }
+    }
+
+    return socialProviders;
+}
+
+// A provider that hasn't confirmed the address can't be allowed to claim it: the account it made would block the
+// address's real owner from signing in with anything else.
+function refuseUnverifiedSocialSignUp(user : { emailVerified ?: boolean }, path : string | undefined) : void
+{
+    if(path?.startsWith('/callback/') && !user.emailVerified)
+    {
+        throw new APIError('FORBIDDEN', {
+            code: 'email_not_verified',
+            message: 'The email address on that account has not been verified.',
+        });
+    }
 }
 
 // Runs after better-auth has committed the new user, so writing through Knex here can't deadlock with it.
@@ -107,29 +176,16 @@ async function grantAutoRoles(db : Knex, user : { id : string, email : string })
 function buildOptions(setup : AuthSetup, database : Database.Database) : BetterAuthOptions
 {
     const { config, db, httpSettings, baseURL, devMode } = setup;
-    const googleClientID = getConfigValue(config.auth.google?.clientID);
-    const googleClientSecret = getConfigValue(config.auth.google?.clientSecret);
-
-    const socialProviders : BetterAuthOptions['socialProviders'] = {};
-    if(googleClientID && googleClientSecret)
-    {
-        socialProviders.google = {
-            clientId: googleClientID,
-            clientSecret: googleClientSecret,
-            redirectURI: `${ baseURL }${ GOOGLE_REDIRECT_PATH }`,
-        };
-    }
-    else
-    {
-        logger.warn('Google sign-in is disabled: auth.google.clientID and auth.google.clientSecret are not set.');
-    }
 
     return {
         database,
         baseURL,
         basePath: AUTH_BASE_PATH,
         secret: getSecret(config),
-        socialProviders,
+        socialProviders: buildSocialProviders(config, baseURL),
+
+        // Failures that happen before better-auth knows where the sign-in started end up here too.
+        onAPIError: { errorURL: `${ baseURL }${ LOGIN_PAGE_PATH }` },
 
         // Column names follow our conventions; better-auth is told where each of its fields lives. The one name it
         // won't map is `id`.
@@ -153,6 +209,8 @@ function buildOptions(setup : AuthSetup, database : Database.Database) : BetterA
             },
         },
         account: {
+            // Someone linking a provider has signed in to both sides, so the addresses don't need to match.
+            accountLinking: { allowDifferentEmails: true },
             fields: {
                 userId: 'user_id',
                 accountId: 'account_id',
@@ -192,6 +250,7 @@ function buildOptions(setup : AuthSetup, database : Database.Database) : BetterA
         databaseHooks: {
             user: {
                 create: {
+                    before: async (user, context) => { refuseUnverifiedSocialSignUp(user, context?.path); },
                     after: async (user) => { await grantAutoRoles(db, user); },
                 },
             },
@@ -227,8 +286,32 @@ export async function initAuth(setup : AuthSetup) : Promise<Auth>
         await runMigrations();
     }
 
+    enabledProviders = SOCIAL_PROVIDERS
+        .filter(({ id }) => options.socialProviders?.[id] !== undefined)
+        .map(({ id, name }) => ({ id, name }));
+
+    if(enabledProviders.length > 0)
+    {
+        logger.info(`Sign-in providers: ${ enabledProviders.map(({ name }) => name).join(', ') }`);
+    }
+    else
+    {
+        logger.warn('No sign-in providers are enabled. Set the credentials for at least one under `auth`.');
+    }
+
     authInst = betterAuth(options);
     return authInst;
+}
+
+export function getEnabledProviders() : AuthProvider[]
+{
+    return enabledProviders;
+}
+
+// Every provider this version supports, including those this server has switched off.
+export function getKnownProviders() : AuthProvider[]
+{
+    return SOCIAL_PROVIDERS.map(({ id, name }) => ({ id, name }));
 }
 
 export function getAuth() : Auth

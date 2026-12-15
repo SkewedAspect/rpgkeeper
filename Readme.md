@@ -45,7 +45,10 @@ docker run -d -p 5678:5678 morgul/rpgkeeper:latest
 **Authentication:**
 - `DOMAIN` - The public address RPGKeeper is reached at, with its protocol (e.g., `"https://rpgkeeper.example.com"`). Sign-in links, the Google callback and the session cookie are all built from it. Required unless you run in Single User Mode.
 - `SESSION_SECRET` - A long random string used to sign session cookies. If it is not set, a random one is generated at startup and every restart signs everyone out.
-- `CLIENT_ID` / `CLIENT_SECRET` - Google OAuth credentials. Google sign-in is switched off when they are not set. The authorized redirect URI in the Google console is `<DOMAIN>/auth/google/redirect`.
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` - Google OAuth credentials. The authorized redirect URI in the Google console is `<DOMAIN>/auth/google/redirect`. The old names, `CLIENT_ID` and `CLIENT_SECRET`, still work but are deprecated.
+- `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` - Discord OAuth credentials. The redirect in the Discord developer portal is `<DOMAIN>/auth/callback/discord`.
+
+Each sign-in provider is switched on by setting both of its values, and the sign-in page lists whichever are on. A provider account whose email address is unverified cannot be used to sign in.
 
 **Admin/Mod Assignment:**
 - `ADMIN_EMAILS` - Comma-separated list of email addresses that should automatically get admin privileges when they create an account (e.g., `"user@example.com,admin@example.com"`)
@@ -144,13 +147,13 @@ You will also need to add a .env file to the root of the project. This file shou
 ```dotenv
 # Defaults for local development
 SESSION_SECRET='etched municipality unconscionably fribble *&^%$## 88'
-CLIENT_ID='712153107187-8e00g8d18nbk5esiffhkrbtr12vktlvq.apps.googleusercontent.com'
-CLIENT_SECRET='hOsFjUL-f_yky8djy1OSuvmp'
+GOOGLE_CLIENT_ID='<your Google client ID>'
+GOOGLE_CLIENT_SECRET='<your Google client secret>'
 SERVER_PORT=5678
 ```
 
 You will want to replace these with your own values (especially `SESSION_SECRET` and `MAILGUN_KEY`). You can get a
-`CLIENT_ID` and `CLIENT_SECRET` by creating a new project in the 
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` by creating a new project in the 
 [Google Developer Console](https://console.developers.google.com/).
 
 ### Running
