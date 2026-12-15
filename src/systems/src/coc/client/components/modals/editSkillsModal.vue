@@ -41,8 +41,8 @@
             </div>
 
             <div
-                v-for="(skill, index) in skills"
-                :key="index"
+                v-for="skill in skills"
+                :key="getRowKey(skill)"
                 class="skill-row d-flex align-items-center mb-2"
             >
                 <BFormInput
@@ -185,7 +185,7 @@
 <!--------------------------------------------------------------------------------------------------------------------->
 
 <script lang="ts" setup>
-    import { computed, ref, watch } from 'vue';
+    import { computed, ref, toRaw, watch } from 'vue';
 
     // Models
     import type { Character } from '@rpgk/core';
@@ -232,6 +232,9 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const skills = ref<CoCSkill[]>([]);
+
+    const rowKeys = new WeakMap<CoCSkill, number>();
+    let nextRowKey = 0;
     const characteristics = ref<CoCCharacteristics>({ ...cocDefaults.characteristics });
 
     // `era` follows the select; `appliedEra` is the era the skill list was last moved to.
@@ -314,6 +317,21 @@
     //------------------------------------------------------------------------------------------------------------------
     // Helpers
     //------------------------------------------------------------------------------------------------------------------
+
+    // Rows can be renamed and a new one goes in at the top, so neither the name nor the position can be the key.
+    function getRowKey(skill : CoCSkill) : number
+    {
+        const row = toRaw(skill);
+        let key = rowKeys.get(row);
+        if(key === undefined)
+        {
+            key = nextRowKey;
+            nextRowKey += 1;
+            rowKeys.set(row, key);
+        }
+
+        return key;
+    }
 
     function sortSkills(unsorted : CoCSkill[]) : CoCSkill[]
     {

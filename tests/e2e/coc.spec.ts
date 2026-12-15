@@ -29,6 +29,14 @@ async function saveModal(page : Page) : Promise<void>
     await modal.waitFor({ state: 'hidden', timeout: 5000 });
 }
 
+async function waitForSave(page : Page) : Promise<void>
+{
+    await page.waitForResponse((response) =>
+    {
+        return response.request().method() === 'PATCH' && response.url().includes('/api/characters/');
+    });
+}
+
 async function openEditor(page : Page, blockID : string) : Promise<void>
 {
     await page.locator(`#${ blockID }`).getByRole('button', { name: /edit/i })
@@ -111,12 +119,14 @@ test.describe('Call of Cthulhu Character Sheet', () =>
 
         // Half of maximum hit points in one hit is a major wound.
         await page.getByLabel('Hit Points amount').fill('6');
+        const saved = waitForSave(page);
         await page.getByRole('button', { name: 'Take damage from a single hit' }).click();
 
         await expect(hitPoints).toContainText('6 / 12');
         await expect(page.getByTitle('Major Wound')).toHaveClass(/btn-warning/);
 
-        // It was saved, not just shown.
+        // It was saved, not just shown. Reloading before the save has answered would cancel it.
+        await saved;
         await page.reload();
         await page.waitForLoadState('networkidle');
 
@@ -198,6 +208,29 @@ test.describe('Call of Cthulhu Character Sheet', () =>
 
         await expect(modal.locator('.name-error')).toContainText(`two skills named "${ firstName }"`);
         await expect(modal.getByRole('button', { name: /save/i })).toBeDisabled();
+    });
+
+    test('should keep the cursor in its row when a skill is added above it', async ({ page, character }) =>
+    {
+        const charID = await character.create(`Typist ${ Date.now() }`, 'coc');
+        await character.goto(charID);
+
+        await openEditor(page, 'coc-skills-block');
+
+        const modal = page.locator('.modal.show').last();
+        const names = modal.getByPlaceholder('Skill name');
+        const firstName = await names.nth(0).inputValue();
+
+        await names.nth(0).focus();
+        await page.locator('#coc-add-skill-select').selectOption('Science (Biology)');
+        await page.locator('#coc-add-skill-btn').click();
+        await names.nth(1).focus();
+        await page.locator('#coc-add-skill-select').selectOption('Science (Botany)');
+        await page.locator('#coc-add-skill-btn').evaluate((button : HTMLElement) => button.click());
+
+        // The row that had focus moved down one, and the focus went with it.
+        await expect(names.nth(2)).toHaveValue(firstName);
+        await expect(names.nth(2)).toBeFocused();
     });
 
     test('should not save a tracked stat below zero', async ({ page, character }) =>
