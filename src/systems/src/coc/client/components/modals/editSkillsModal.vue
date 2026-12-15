@@ -140,9 +140,13 @@
                 </div>
             </BCard>
 
+            <div v-if="nameError" class="name-error text-danger mt-3" role="alert">
+                {{ nameError }}
+            </div>
+
             <!-- Modal Buttons -->
             <template #ok="{ ok }">
-                <BButton variant="primary" @click="ok">
+                <BButton variant="primary" :disabled="!!nameError" @click="ok">
                     <Fa icon="save" />
                     Save
                 </BButton>
@@ -255,7 +259,20 @@
     // The rows hold whatever the inputs last gave them, which for a cleared number input is an empty string.
     const parsedSkills = computed<CoCSkill[]>(() =>
     {
-        return skills.value.map((skill) => ({ ...skill, value: parseInteger(skill.value) }));
+        return skills.value.map((skill) => ({ ...skill, name: skill.name.trim(), value: parseInteger(skill.value) }));
+    });
+
+    // Rolls find their skill by name, so two rows with one name would tick each other's boxes.
+    const nameError = computed<string | null>(() =>
+    {
+        const names = parsedSkills.value.map((skill) => skill.name.toLowerCase());
+        if(names.includes(''))
+        {
+            return 'Every skill needs a name.';
+        }
+
+        const duplicate = parsedSkills.value.find((skill, index) => names.indexOf(skill.name.toLowerCase()) !== index);
+        return duplicate ? `There are two skills named "${ duplicate.name }".` : null;
     });
 
     const availableGroups = computed(() => listAvailableSkills(skills.value, era.value));

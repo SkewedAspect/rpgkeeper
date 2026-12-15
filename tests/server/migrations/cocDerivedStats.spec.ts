@@ -9,10 +9,10 @@ import { expect } from 'chai';
 import {
     downgradeDetails,
     upgradeDetails,
-} from '../../../src/server/src/knex/migrations/20261213000000_coc_derived_stats.ts';
+} from '../../../src/server/src/knex/migrations/20261215000000_coc_derived_stats.ts';
 import {
     upgradeDetails as upgradeEraDetails,
-} from '../../../src/server/src/knex/migrations/20261213000001_coc_era.ts';
+} from '../../../src/server/src/knex/migrations/20261215000001_coc_era.ts';
 import { CoCDetailsSchema } from '../../../src/systems/src/coc/schemas/character.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
