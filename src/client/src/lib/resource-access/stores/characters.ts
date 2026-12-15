@@ -17,7 +17,7 @@ export type CharacterStoreStatus = 'unloaded' | 'loading' | 'loaded';
 export interface CharactersStoreState
 {
     status : CharacterStoreStatus;
-    saving : boolean;
+    savesInFlight : number;
     current : Character | null;
     characters : Character[];
 }
@@ -29,12 +29,16 @@ export const useCharacterStore = defineStore('characters', {
     {
         return {
             status: 'unloaded',
-            saving: false,
+            savesInFlight: 0,
             current: null,
             characters: [],
         };
     },
     getters: {
+        saving() : boolean
+        {
+            return this.savesInFlight > 0;
+        },
         recentCharacters() : Character[]
         {
             return this.characters
@@ -51,19 +55,24 @@ export const useCharacterStore = defineStore('characters', {
             this.characters = await charactersRA.getAllCharacters();
             this.status = 'loaded';
         },
-        async save(char ?: Character) : Promise<void>
+        async save(char ?: Character, shouldApply : () => boolean = () => true) : Promise<void>
         {
             char = char ?? this.current ?? undefined;
             if(char)
             {
-                this.saving = true;
+                this.savesInFlight += 1;
                 try
                 {
-                    this.update(await charactersRA.saveCharacter(char));
+                    const saved = await charactersRA.saveCharacter(char);
+                    if(shouldApply())
+                    {
+                        this.update(saved);
+                    }
                 }
                 finally
                 {
-                    this.saving = false;
+                    // The store may have been reset during the save, which starts the count over.
+                    this.savesInFlight = Math.max(0, this.savesInFlight - 1);
                 }
             }
         },

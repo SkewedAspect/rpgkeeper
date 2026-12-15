@@ -27,7 +27,10 @@ import toastUtil from '../utils/toast';
 class CharacterManager
 {
     #socket : Socket;
-    #calledWhileSaving = false;
+
+    // Saves on their way to the server, and the states waiting to go out after them, both by character id.
+    #saves = new Map<string, Promise<void>>();
+    #queued = new Map<string, Character>();
 
     constructor()
     {
@@ -60,8 +63,16 @@ class CharacterManager
         {
             case 'add':
             case 'update':
-                charStore.update(envelope.payload as Character);
+            {
+                // While a save of ours is still on its way, what the server has is older than what is on the sheet.
+                const character = envelope.payload as Character;
+                if(!character.id || !this.#saves.has(character.id))
+                {
+                    charStore.update(character);
+                }
+
                 break;
+            }
 
             case 'remove':
                 charStore.remove({ id: envelope.resource });
@@ -69,6 +80,61 @@ class CharacterManager
 
             default:
                 break;
+        }
+    }
+
+    //------------------------------------------------------------------------------------------------------------------
+    // Saving
+    //------------------------------------------------------------------------------------------------------------------
+
+    _reportFailedSave(character : Character, error : unknown) : void
+    {
+        // The sheet still shows the edit, so without this the loss only turns up on the next reload.
+        console.error(`Failed to save character '${ character.id }':`, error);
+        const charName = character.name || 'This character';
+        toastUtil.error(`${ charName } could not be saved. Your latest changes are not stored.`, {
+            duration: 8000,
+        });
+    }
+
+    async _saveUntilSettled(charID : string, character : Character) : Promise<void>
+    {
+        const charStore = useCharacterStore();
+
+        try
+        {
+            let next : Character | undefined = character;
+            while(next)
+            {
+                const saving : Character = next;
+                try
+                {
+                    // Once something newer is queued, the server's answer is out of date, and putting it on the sheet
+                    // would throw away the edits made in the meantime.
+                    // eslint-disable-next-line no-await-in-loop -- the saves must go out one after the other
+                    await charStore.save(saving, () => !this.#queued.has(charID));
+                }
+                catch(error)
+                {
+                    // Every save sends the whole character, so a queued one makes up for the one that failed.
+                    if(!this.#queued.has(charID))
+                    {
+                        this._reportFailedSave(saving, error);
+                        throw error;
+                    }
+
+                    console.warn(`Failed to save character '${ charID }', trying again with newer changes:`, error);
+                }
+
+                next = this.#queued.get(charID);
+                this.#queued.delete(charID);
+            }
+        }
+        finally
+        {
+            // This has to happen in the same tick as the last look at the queue. Any later, and a call in between would
+            // queue a change that nobody picks up.
+            this.#saves.delete(charID);
         }
     }
 
@@ -148,14 +214,14 @@ class CharacterManager
     }
 
     /**
-     * Save the character. Attempts to debounce to saves, meaning we will only save once at a time. If save is called
-     * while an ongoing save is happening, we will call save again.
+     * Save the character. Each character has at most one save in flight: a call that arrives during it queues the
+     * latest state, which goes out once that save is done. Every caller gets a promise that settles once nothing is
+     * left to save for that character, and rejects if the last save failed.
      *
      * @param character - The character object.
      */
     async save(character ?: Character) : Promise<void>
     {
-        this.#calledWhileSaving = false;
         const charStore = useCharacterStore();
 
         // Default to the selected character, if none is passed in.
@@ -169,33 +235,33 @@ class CharacterManager
             return;
         }
 
-        // If we're already saving, we just return.
-        if(charStore.saving)
+        // A new character has no id until the server has answered, so there is nothing to queue behind.
+        if(!character.id)
         {
-            this.#calledWhileSaving = true;
+            try
+            {
+                await charStore.save(character);
+            }
+            catch(error)
+            {
+                this._reportFailedSave(character, error);
+                throw error;
+            }
+
+            return;
         }
 
-        try
+        const inFlight = this.#saves.get(character.id);
+        if(inFlight)
         {
-            await charStore.save(character);
-        }
-        catch(error)
-        {
-            // The sheet still shows the edit, so without this the loss only turns up on the next reload.
-            console.error(`Failed to save character '${ character.id }':`, error);
-            const charName = character.name || 'This character';
-            toastUtil.error(`${ charName } could not be saved. Your latest changes are not stored.`, {
-                duration: 8000,
-            });
-
-            throw error;
+            this.#queued.set(character.id, character);
+            return inFlight;
         }
 
-        // Check to see if we need to save again, in case other changes have come in while saving.
-        if(this.#calledWhileSaving)
-        {
-            await this.save(character);
-        }
+        const save = this._saveUntilSettled(character.id, character);
+        this.#saves.set(character.id, save);
+
+        return save;
     }
 
     /**
