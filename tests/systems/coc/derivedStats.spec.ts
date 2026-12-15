@@ -319,10 +319,10 @@ describe('CoC derived stats', () =>
             expect(result.status.dying).to.equal(false);
         });
 
-        it('rounds half of an odd maximum down', () =>
+        it('does not round half of an odd maximum', () =>
         {
-            expect(applyDamage(13, healthy, 6, 13).status.majorWound).to.equal(true);
-            expect(applyDamage(13, healthy, 5, 13).status.majorWound).to.equal(false);
+            expect(applyDamage(13, healthy, 7, 13).status.majorWound).to.equal(true);
+            expect(applyDamage(13, healthy, 6, 13).status.majorWound).to.equal(false);
         });
 
         it('does not add small hits together into a major wound', () =>

@@ -223,8 +223,9 @@ export function applyDamage(
     const taken = Math.max(0, damage);
     const remaining = Math.max(0, hitPoints - taken);
 
-    // Without a maximum there is no "half of it", and every scratch would count as a major wound.
-    const isMajorWound = maxHitPoints > 0 && taken >= Math.floor(maxHitPoints / 2) && taken > 0;
+    // Without a maximum there is no "half of it", and every scratch would count as a major wound. Half is not
+    // rounded: at a maximum of 13 it takes 7, not 6.
+    const isMajorWound = maxHitPoints > 0 && taken * 2 >= maxHitPoints && taken > 0;
     const majorWound = status.majorWound || isMajorWound;
     const isDown = remaining === 0 && taken > 0;
 
