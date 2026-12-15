@@ -100,7 +100,6 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const { current } = storeToRefs(useCharacterStore());
-    const characterStore = useCharacterStore();
 
     const addEditModal = ref<InstanceType<typeof AddEditGearModal>>();
     const confirmModal = ref<InstanceType<typeof ConfirmModal>>();
@@ -148,14 +147,12 @@
     function onAdd(newGear : EoteGearRef) : void
     {
         character.value.details.gear.push(newGear);
-        characterStore.save();
         emit('save');
     }
 
     function onEdit(index : number, updatedGear : EoteGearRef) : void
     {
         character.value.details.gear.splice(index, 1, updatedGear);
-        characterStore.save();
         emit('save');
     }
 
@@ -167,7 +164,6 @@
             if(index !== -1)
             {
                 character.value.details.gear.splice(index, 1);
-                characterStore.save();
                 emit('save');
             }
             gearToDelete.value = null;

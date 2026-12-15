@@ -39,6 +39,9 @@
     // Models
     import type { EoteCharacter, EoteTalentInst, GenesysTalent } from '../../../models.ts';
 
+    // Managers
+    import charMan from '@client/lib/managers/character';
+
     // Stores
     import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
     import { useSupplementStore } from '@client/lib/resource-access/stores/supplements';
@@ -65,7 +68,6 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const { current } = storeToRefs(useCharacterStore());
-    const characterStore = useCharacterStore();
     const supplementStore = useSupplementStore();
     const systemStore = useSystemStore();
 
@@ -170,7 +172,7 @@
             if(index !== -1)
             {
                 character.value.details.talents.splice(index, 1);
-                characterStore.save();
+                charMan.save();
             }
             talentToDelete.value = null;
         }
@@ -193,7 +195,7 @@
             character.value.details.talents.push(talentInst);
         }
 
-        characterStore.save();
+        charMan.save();
     }
 </script>
 
