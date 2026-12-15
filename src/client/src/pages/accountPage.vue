@@ -1,51 +1,63 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Settings
+  -- Account Page
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
-    <div class="settings-page container pt-3">
-        <!-- Loading -->
-        <Loading v-if="!user" text="Account Loading..." />
+    <div id="account-page" class="container pt-3">
+        <div v-if="user">
+            <h1 class="mb-4">
+                <Fa icon="user-circle" />
+                Account
+            </h1>
 
-        <!-- Once loaded -->
-        <div v-else>
-            <!-- Giant Avatar Picture of Doom -->
-            <div class="text-center">
-                <BImg
-                    rounded="circle"
-                    width="128"
-                    height="128"
-                    :src="user.avatar"
-                    :alt="user.name"
-                    class="m-1"
-                    center
-                />
-                <h4 class="text-center">
-                    {{ user.email }}
-                </h4>
-            </div>
+            <BCard header-bg-variant="dark" header-text-variant="white" class="drop-shadow mb-4">
+                <template #header>
+                    <h5 class="align-middle mt-2">
+                        <Fa icon="id-card" />
+                        Profile
+                    </h5>
+                </template>
 
-            <!-- Display Name setting -->
-            <BFormRow class="mb-4">
-                <BCol offset="1" cols="10" offset-md="3" md="6" offset-lg="4" lg="4">
-                    <BInputGroup>
-                        <BFormInput v-model="user.name" placeholder="Display Name" />
+                <!-- Giant Avatar Picture of Doom -->
+                <div class="text-center">
+                    <BImg
+                        rounded="circle"
+                        width="128"
+                        height="128"
+                        :src="user.avatar"
+                        :alt="user.name"
+                        class="m-1"
+                        center
+                    />
+                    <h4 class="text-center">
+                        {{ user.email }}
+                    </h4>
+                </div>
 
-                        <template #append>
-                            <BButton variant="primary" @click="save()">
-                                <Fa icon="save" />
-                                Set Display Name
-                            </BButton>
-                        </template>
-                    </BInputGroup>
-                    <small class="text-muted">
-                        This is the name that will be displayed to other users.
-                    </small>
-                </BCol>
-            </BFormRow>
+                <!-- Display Name -->
+                <BFormRow>
+                    <BCol offset="1" cols="10" offset-md="3" md="6" offset-lg="4" lg="4">
+                        <BInputGroup>
+                            <BFormInput v-model="user.name" placeholder="Display Name" />
 
-            <!-- Settings -->
-            <BCard header-bg-variant="dark" header-text-variant="white" class="drop-shadow">
+                            <template #append>
+                                <BButton variant="primary" @click="save()">
+                                    <Fa icon="save" />
+                                    Set Display Name
+                                </BButton>
+                            </template>
+                        </BInputGroup>
+                        <small class="text-muted">
+                            This is the name that will be displayed to other users.
+                        </small>
+                    </BCol>
+                </BFormRow>
+            </BCard>
+
+            <SignInMethods v-if="!isSingleUserMode" class="mb-4" />
+
+            <!-- Preferences -->
+            <BCard header-bg-variant="dark" header-text-variant="white" class="drop-shadow mb-4">
                 <template #header>
                     <BButton
                         variant="primary"
@@ -57,7 +69,7 @@
                     </BButton>
                     <h5 class="align-middle mt-2">
                         <Fa icon="sliders-h" />
-                        Settings
+                        Preferences
                     </h5>
                 </template>
 
@@ -120,6 +132,7 @@
 <script lang="ts" setup>
 
     import { onBeforeMount } from 'vue';
+    import { useRouter } from 'vue-router';
     import { storeToRefs } from 'pinia';
 
     // Stores
@@ -129,7 +142,7 @@
     import authMan from '../lib/managers/auth';
 
     // Components
-    import Loading from '../components/ui/loadingWidget.vue';
+    import SignInMethods from '../components/account/signInMethods.vue';
 
     //------------------------------------------------------------------------------------------------------------------
     // Refs
@@ -147,8 +160,9 @@
         { text: 'Production Ready (Stable)', value: 'stable' },
     ];
 
+    const router = useRouter();
     const userStore = useUserStore();
-    const { user } = storeToRefs(userStore);
+    const { user, isSingleUserMode } = storeToRefs(userStore);
 
     //------------------------------------------------------------------------------------------------------------------
     // Methods
@@ -168,17 +182,21 @@
 
     onBeforeMount(() =>
     {
-        if(user.value)
+        // The user is loaded before the app mounts, so having none here means nobody is signed in.
+        if(!user.value)
         {
-            user.value.settings = {
-                // Default settings
-                colorMode: 'auto',
-                systemFilter: 'beta',
-
-                // Current settings
-                ...user.value.settings || {},
-            };
+            router.replace('/login');
+            return;
         }
+
+        user.value.settings = {
+            // Default settings
+            colorMode: 'auto',
+            systemFilter: 'beta',
+
+            // Current settings
+            ...user.value.settings || {},
+        };
 
         // Check to see if we have permissions to see disabled systems.
         if(authMan.hasPerm('Systems/viewDisabled'))

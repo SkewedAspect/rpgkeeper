@@ -47,12 +47,15 @@ import { setSIOInstance } from './utils/sio.ts';
 import program from './utils/args.ts';
 import { getVersion } from './utils/version.ts';
 import { getDB, runMigrations } from './utils/database.ts';
+import { mapDeprecatedEnv } from './utils/deprecatedEnv.ts';
 import { buildHTTPSettings } from './utils/httpSettings.ts';
 import { applyHTTPSecurity } from './utils/httpSecurity.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Server Configuration
 //----------------------------------------------------------------------------------------------------------------------
+
+const deprecationWarnings = mapDeprecatedEnv(process.env);
 
 const env = (process.env.ENVIRONMENT ?? 'local').toLowerCase();
 configUtil.load(`./config/${ env }.yml`);
@@ -63,6 +66,8 @@ const httpSettings = buildHTTPSettings(config.http, process.env);
 //----------------------------------------------------------------------------------------------------------------------
 
 const logger = logging.getLogger('server');
+
+deprecationWarnings.forEach((warning) => { logger.warn(warning); });
 
 //----------------------------------------------------------------------------------------------------------------------
 // Error Handler

@@ -30,8 +30,14 @@ database:
 auth:
   session:
     secret: $SESSION_SECRET
+
+  # Sign-in providers. Each one is switched on by setting both of its values. Keep the quotes: variables are filled in
+  # before the YAML is parsed, and Discord's IDs are all digits, so a bare one is read as a number and rounded.
   google:
-    clientID: $CLIENT_ID
-    clientSecret: $CLIENT_SECRET
+    clientID: '$GOOGLE_CLIENT_ID'
+    clientSecret: '$GOOGLE_CLIENT_SECRET'
+  discord:
+    clientID: '$DISCORD_CLIENT_ID'
+    clientSecret: '$DISCORD_CLIENT_SECRET'
 
 #-----------------------------------------------------------------------------------------------------------------------

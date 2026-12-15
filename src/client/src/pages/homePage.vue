@@ -23,8 +23,8 @@
                             Go to Dashboard
                             <Fa icon="arrow-right" />
                         </BButton>
-                        <BButton v-else variant="primary">
-                            Create free account
+                        <BButton v-else variant="primary" to="/login">
+                            Sign in or create an account
                             <Fa icon="sign-in" />
                         </BButton>
                     </div>
@@ -142,8 +142,8 @@
                 Go to Dashboard
                 <Fa icon="arrow-right" />
             </BButton>
-            <BButton v-else variant="primary" href="/auth/google">
-                Create free account
+            <BButton v-else variant="primary" to="/login">
+                Sign in or create an account
                 <Fa icon="sign-in" />
             </BButton>
         </div>
