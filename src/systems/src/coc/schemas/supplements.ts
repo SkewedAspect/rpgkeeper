@@ -25,9 +25,11 @@ export const BaseSupplementDataSchema = z.object({
  */
 export const WeaponDataSchema = BaseSupplementDataSchema.extend({
     /** Damage formula (e.g., "1d8 + 2 + {damageBonus}"). May include slash-separated values for range-based damage. */
-    damage: z.string().default(''),
+    damage: z.string().max(200)
+        .default(''),
     /** Range (e.g., "Touch", "STR/5 yards", "100 yards"). May include slash-separated values paired with damage. */
-    range: z.string().default(''),
+    range: z.string().max(200)
+        .default(''),
     /** Attacks per round (e.g., "1", "1 or 2", "1 (2) or full auto", "1/2") */
     attacks: z.union([ z.string(), z.number() ])
         .transform((val) => String(val))

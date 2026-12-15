@@ -25,8 +25,9 @@ const MYTHOS_SKILL_NAME = 'Cthulhu Mythos';
 const DAMAGE_BONUS_STEP = 80;
 const DAMAGE_BONUS_TABLE_END = 204;
 
-const HALF_BONUS_PATTERN = /\s*\+\s*\(\s*\{damageBonus\}\s*\/\s*2\s*\)/g;
-const FULL_BONUS_PATTERN = /\s*\+\s*\{damageBonus\}/g;
+// Neither starts with whitespace: a pattern that does goes quadratic on a long run of spaces with no `+` after it.
+const HALF_BONUS_PATTERN = /\+\s*\(\s*\{damageBonus\}\s*\/\s*2\s*\)/;
+const FULL_BONUS_PATTERN = /\+\s*\{damageBonus\}/;
 const BARE_BONUS_PATTERN = /\{damageBonus\}/g;
 
 const CHARACTERISTIC_RANGE_PATTERN = /\{(\w+)\}(?:\s*\/\s*(\d+))?/g;
@@ -34,7 +35,7 @@ const CHARACTERISTIC_RANGE_PATTERN = /\{(\w+)\}(?:\s*\/\s*(\d+))?/g;
 const HALVED_DICE_PATTERN = /\(\s*(\d+d\d+)\s*\/\s*2\s*\)/g;
 const RADIUS_PATTERN = /\byards?\b/i;
 const NOTE_WORD_PATTERN = /\b(?!floor\b)[a-z]{2,}\b/gi;
-const DANGLING_OPERATOR_PATTERN = /[\s+\-*/]+$/;
+const DANGLING_OPERATOR_CHARS = ' \t\r\n+-*/';
 const DICE_PATTERN = /\d/;
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -260,15 +261,24 @@ function formatBonusTerm(bonus : string, isHalf : boolean) : string
     return amount < 0 ? ` - ${ Math.abs(amount) }` : ` + ${ amount }`;
 }
 
+// Swap each `+ {damageBonus}` term for the bonus, along with the spaces in front of it, since the term brings its own.
+function replaceBonusTerm(damage : string, pattern : RegExp, term : string) : string
+{
+    const pieces = damage.split(pattern);
+    const last = pieces.pop() ?? '';
+
+    return [ ...pieces.map((piece) => piece.trimEnd()), last ].join(term);
+}
+
 /**
  * Fill a weapon's damage formula in with the investigator's damage bonus: `1d3 + {damageBonus}` reads `1d3 + 1d4`
  * for a bonus of 1d4, `1d3 - 2` for -2, and just `1d3` for none.
  */
 export function formatDamage(damage : string, bonus : string) : string
 {
-    return damage
-        .replace(HALF_BONUS_PATTERN, formatBonusTerm(bonus, true))
-        .replace(FULL_BONUS_PATTERN, formatBonusTerm(bonus, false))
+    const withHalf = replaceBonusTerm(damage, HALF_BONUS_PATTERN, formatBonusTerm(bonus, true));
+
+    return replaceBonusTerm(withHalf, FULL_BONUS_PATTERN, formatBonusTerm(bonus, false))
         .replace(BARE_BONUS_PATTERN, bonus);
 }
 
@@ -316,6 +326,17 @@ function splitDamage(damage : string) : string[]
     return [ ...parts, current.trim() ].filter((part) => part !== '');
 }
 
+function stripDanglingOperators(expression : string) : string
+{
+    let end = expression.length;
+    while(end > 0 && DANGLING_OPERATOR_CHARS.includes(expression[end - 1]))
+    {
+        end -= 1;
+    }
+
+    return expression.slice(0, end);
+}
+
 function buildDamageExpression(text : string) : string | null
 {
     if(RADIUS_PATTERN.test(text))
@@ -324,11 +345,11 @@ function buildDamageExpression(text : string) : string | null
     }
 
     // Half a damage bonus rounds down, and words like "burn" and "stun" are effects, not dice.
-    const expression = text
+    const withoutNotes = text
         .replace(HALVED_DICE_PATTERN, 'floor($1 / 2)')
-        .replace(NOTE_WORD_PATTERN, '')
-        .replace(DANGLING_OPERATOR_PATTERN, '')
-        .trim();
+        .replace(NOTE_WORD_PATTERN, '');
+
+    const expression = stripDanglingOperators(withoutNotes).trim();
 
     return DICE_PATTERN.test(expression) ? expression : null;
 }
