@@ -132,6 +132,22 @@ describe('CoC derived stats migration', () =>
             expect(upgradeDetails(upgraded)).to.deep.equal(upgraded);
         });
 
+        it('raises stats below zero to zero', () =>
+        {
+            const upgraded = upgradeDetails({
+                ...storedStatsDetails,
+                hitPoints: { value: -2, max: 15 },
+                magicPoints: { value: -1, max: 9 },
+                sanity: { value: -5, max: 99 },
+                luck: { value: -3, max: 99, starting: -4 },
+            });
+
+            expect(upgraded.hitPoints).to.equal(0);
+            expect(upgraded.magicPoints).to.equal(0);
+            expect(upgraded.sanity).to.equal(0);
+            expect(upgraded.luck).to.deep.equal({ value: 0, starting: 0 });
+        });
+
         it('zeroes stats that are missing or malformed', () =>
         {
             const upgraded = upgradeDetails({ ...storedStatsDetails, hitPoints: undefined, sanity: { value: 'lots' } });

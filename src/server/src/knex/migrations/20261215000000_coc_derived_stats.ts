@@ -29,9 +29,10 @@ function isRecord(value : unknown) : value is Record<string, unknown>
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+// Sheets could once be saved with a stat below zero, which the schema now rejects.
 function toNumber(value : unknown, fallback : number) : number
 {
-    return typeof value === 'number' && Number.isFinite(value) ? Math.trunc(value) : fallback;
+    return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : fallback;
 }
 
 function getCurrentValue(stat : unknown) : number
