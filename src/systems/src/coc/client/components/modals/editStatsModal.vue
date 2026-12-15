@@ -208,15 +208,21 @@
         }
     }
 
+    // The inputs' own minimum only stops the spinner, not a typed minus sign.
+    function parseTrackerValue(value : unknown) : number
+    {
+        return Math.max(0, parseInteger(value) ?? 0);
+    }
+
     function onSave() : void
     {
         emit('save', {
-            hitPoints: parseInteger(hitPoints.value) ?? 0,
-            magicPoints: parseInteger(magicPoints.value) ?? 0,
-            sanity: parseInteger(sanity.value) ?? 0,
+            hitPoints: parseTrackerValue(hitPoints.value),
+            magicPoints: parseTrackerValue(magicPoints.value),
+            sanity: parseTrackerValue(sanity.value),
             luck: {
-                value: parseInteger(luck.value.value) ?? 0,
-                starting: parseInteger(luck.value.starting) ?? 0,
+                value: parseTrackerValue(luck.value.value),
+                starting: parseTrackerValue(luck.value.starting),
             },
         });
     }

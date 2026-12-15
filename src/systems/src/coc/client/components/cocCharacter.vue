@@ -8,7 +8,6 @@
             <PortraitCard class="d-none d-lg-block" :src="char.portrait" size="lg" />
             <div class="d-flex gap-2 flex-column w-50">
                 <BioCard
-                    v-model:char="char"
                     :readonly="!isAuthorized"
                     @save="onSave"
                 />

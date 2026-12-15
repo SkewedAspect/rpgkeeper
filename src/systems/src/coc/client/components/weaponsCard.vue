@@ -52,7 +52,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="weapon in character.details.weapons" :key="weapon.name">
+                    <tr v-for="(weapon, weaponIndex) in character.details.weapons" :key="weaponIndex">
                         <td class="text-wrap">
                             {{ weapon.name }}
                         </td>

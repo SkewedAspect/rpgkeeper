@@ -11,6 +11,7 @@ import type { Knex } from 'knex';
 type Details = Record<string, unknown>;
 
 const DEFAULT_ERA = '1920s';
+const MODERN_ERA = 'modern';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Transforms
@@ -23,7 +24,7 @@ function isRecord(value : unknown) : value is Record<string, unknown>
 
 export function upgradeDetails(details : Details) : Details
 {
-    return { ...details, era: typeof details.era === 'string' ? details.era : DEFAULT_ERA };
+    return { ...details, era: details.era === MODERN_ERA ? MODERN_ERA : DEFAULT_ERA };
 }
 
 export function downgradeDetails(details : Details) : Details

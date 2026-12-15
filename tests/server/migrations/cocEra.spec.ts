@@ -4,7 +4,7 @@
 
 import { expect } from 'chai';
 
-import { downgradeDetails, upgradeDetails } from '../../../src/server/src/knex/migrations/20261213000001_coc_era.ts';
+import { downgradeDetails, upgradeDetails } from '../../../src/server/src/knex/migrations/20261215000001_coc_era.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -18,6 +18,11 @@ describe('CoC era migration', () =>
     it('leaves an era that is already set alone', () =>
     {
         expect(upgradeDetails({ era: 'modern' })).to.deep.equal({ era: 'modern' });
+    });
+
+    it('replaces an era the sheet would reject', () =>
+    {
+        expect(upgradeDetails({ era: 'gaslight' })).to.deep.equal({ era: '1920s' });
     });
 
     it('removes the era on the way back down', () =>

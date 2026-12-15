@@ -66,8 +66,10 @@ export const CoCCharacteristicsSchema = z.object({
 //----------------------------------------------------------------------------------------------------------------------
 
 export const CoCLuckSchema = z.object({
-    value: z.number().int(),
-    starting: z.number().int(),
+    value: z.number().int()
+        .min(0),
+    starting: z.number().int()
+        .min(0),
 });
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -143,9 +145,12 @@ export const CoCDetailsSchema = z.object({
     characteristics: CoCCharacteristicsSchema,
     skills: z.array(CoCSkillSchema),
     luck: CoCLuckSchema,
-    sanity: z.number().int(),
-    hitPoints: z.number().int(),
-    magicPoints: z.number().int(),
+    sanity: z.number().int()
+        .min(0),
+    hitPoints: z.number().int()
+        .min(0),
+    magicPoints: z.number().int()
+        .min(0),
     status: CoCStatusSchema,
     weapons: z.array(CoCWeaponSchema),
     backstory: CoCBackstorySchema,

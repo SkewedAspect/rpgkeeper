@@ -183,6 +183,61 @@ test.describe('Call of Cthulhu Character Sheet', () =>
         await expect(skills.locator('.skill-summary')).toContainText('Modern era');
     });
 
+    test('should refuse to save two skills with one name', async ({ page, character }) =>
+    {
+        const charID = await character.create(`Namesake ${ Date.now() }`, 'coc');
+        await character.goto(charID);
+
+        await openEditor(page, 'coc-skills-block');
+
+        const modal = page.locator('.modal.show').last();
+        const names = modal.getByPlaceholder('Skill name');
+        const firstName = await names.nth(0).inputValue();
+
+        await names.nth(1).fill(` ${ firstName } `);
+
+        await expect(modal.locator('.name-error')).toContainText(`two skills named "${ firstName }"`);
+        await expect(modal.getByRole('button', { name: /save/i })).toBeDisabled();
+    });
+
+    test('should not save a tracked stat below zero', async ({ page, character }) =>
+    {
+        const charID = await character.create(`Negative ${ Date.now() }`, 'coc');
+        await character.goto(charID);
+
+        await setCharacteristics(page);
+
+        await openEditor(page, 'coc-stats-block');
+        await page.locator('#hp-value-input').fill('-3');
+        await saveModal(page);
+
+        await expect(page.locator('#coc-hitPoints-tracker')).toContainText('0 / 12');
+    });
+
+    test('should carry two of the same weapon', async ({ page, character }) =>
+    {
+        const charID = await character.create(`Akimbo ${ Date.now() }`, 'coc');
+        await character.goto(charID);
+
+        await openEditor(page, 'coc-weapons-block');
+
+        for(let count = 0; count < 2; count++)
+        {
+            /* eslint-disable no-await-in-loop -- the weapon is picked twice, one after the other */
+            await page.locator('#coc-browse-weapons-btn').click();
+
+            const browser = page.locator('.modal.show', { hasText: 'Browse Weapons' });
+            await browser.locator('.list-group-item', { hasText: 'Thompson' }).click();
+            await browser.getByRole('button', { name: /select/i }).click();
+            await browser.waitFor({ state: 'hidden', timeout: 5000 });
+            /* eslint-enable no-await-in-loop */
+        }
+
+        await saveModal(page);
+
+        await expect(page.locator('#coc-weapons-block tr', { hasText: 'Thompson' })).toHaveCount(2);
+    });
+
     test('should add a weapon from the library and roll its damage', async ({ page, character }) =>
     {
         const charID = await character.create(`Gunner ${ Date.now() }`, 'coc');

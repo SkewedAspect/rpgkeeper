@@ -477,6 +477,12 @@ describe('CoCDetailsSchema', () =>
         }
     });
 
+    it('rejects a tracked stat below zero', () =>
+    {
+        expect(CoCDetailsSchema.safeParse({ ...validDetails, hitPoints: -3 }).success).to.be.false;
+        expect(CoCDetailsSchema.safeParse({ ...validDetails, luck: { value: -1, starting: 50 } }).success).to.be.false;
+    });
+
     it('accepts minimal valid details', () =>
     {
         const result = CoCDetailsSchema.safeParse(minimalValidDetails);

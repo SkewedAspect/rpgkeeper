@@ -60,7 +60,12 @@
                 <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
                     <BFormInput v-model="weapon.damage" placeholder="Damage" aria-label="Damage" class="wide-field" />
                     <BFormInput v-model="weapon.range" placeholder="Range" aria-label="Range" class="wide-field" />
-                    <BFormInput v-model="weapon.attacks" placeholder="Attacks" aria-label="Attacks" class="narrow-field" />
+                    <BFormInput
+                        v-model="weapon.attacks"
+                        placeholder="Attacks"
+                        aria-label="Attacks"
+                        class="narrow-field"
+                    />
                     <BFormInput v-model="weapon.ammo" placeholder="Ammo" aria-label="Ammo" class="narrow-field" />
                     <BFormInput
                         v-model.number="weapon.malfunction"
@@ -140,7 +145,7 @@
         </SupplementBrowserModal>
 
         <!-- Add/Edit Library Weapon Modal -->
-        <AddEditWeaponModal ref="addEditWeaponModal" />
+        <AddEditWeaponModal ref="addEditWeaponModal" @add="onLibraryWeaponAdded" />
     </div>
 </template>
 
@@ -274,6 +279,13 @@
             ...weapon,
             scope: supplement.official ? 'public' : 'user',
         });
+    }
+
+    // A weapon made from the browser was made to be carried, so it goes straight onto the sheet.
+    function onLibraryWeaponAdded(supplement : CoCWeaponSupplement) : void
+    {
+        onBrowseSelect(supplement);
+        browseModal.value?.hide();
     }
 
     function addCustomWeapon() : void

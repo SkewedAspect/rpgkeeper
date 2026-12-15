@@ -51,6 +51,7 @@
                         :title="readonly ? undefined : `Roll ${ skill.name }`"
                         @click="onRoll(skill)"
                         @keydown.enter.self="onRoll(skill)"
+                        @keydown.space.self.prevent="onRoll(skill)"
                     >
                         <td>
                             {{ skill.name }}
