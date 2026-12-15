@@ -11,7 +11,6 @@ import { randomBytes } from 'node:crypto';
 import Database from 'better-sqlite3';
 import type { Knex } from 'knex';
 import { type BetterAuthOptions, betterAuth } from 'better-auth';
-import { APIError } from 'better-auth/api';
 import { getMigrations } from 'better-auth/db/migration';
 import { testUtils } from 'better-auth/plugins';
 import logging from '@strata-js/util-logging';
@@ -32,6 +31,7 @@ import { shortID } from '../utils/misc.ts';
 export type Auth = ReturnType<typeof betterAuth>;
 
 type SocialProviders = NonNullable<BetterAuthOptions['socialProviders']>;
+type ValidateUserInfo = NonNullable<NonNullable<BetterAuthOptions['user']>['validateUserInfo']>;
 
 export interface AuthSetup
 {
@@ -146,21 +146,30 @@ function buildSocialProviders(config : ServerConfig, baseURL : string) : SocialP
 }
 
 // A provider that hasn't confirmed the address can't be allowed to claim it: the account it made would block the
-// address's real owner from signing in with anything else.
-function refuseUnverifiedSocialSignUp(user : { emailVerified ?: boolean }, path : string | undefined) : void
+// address's real owner from signing in with anything else. better-auth asks this on every route that can create a user,
+// so it doesn't depend on how the sign-in reached us.
+const refuseUnverifiedSocialSignUp : ValidateUserInfo = ({ user, source }) =>
 {
-    if(path?.startsWith('/callback/') && !user.emailVerified)
+    if(source.method === 'oauth' && source.action === 'create-user' && !user.emailVerified)
     {
-        throw new APIError('FORBIDDEN', {
-            code: 'email_not_verified',
-            message: 'The email address on that account has not been verified.',
-        });
+        return {
+            error: 'email_not_verified',
+            errorDescription: 'The email address on that account has not been verified.',
+        };
     }
-}
+
+    return undefined;
+};
 
 // Runs after better-auth has committed the new user, so writing through Knex here can't deadlock with it.
-async function grantAutoRoles(db : Knex, user : { id : string, email : string }) : Promise<void>
+async function grantAutoRoles(
+    db : Knex,
+    user : { id : string, email : string, emailVerified : boolean }
+) : Promise<void>
 {
+    // Anyone can type in an admin's address. Only someone who has proved it's theirs gets the role.
+    if(!user.emailVerified) { return; }
+
     const roleIDs = getRoleIDsForEmail(user.email);
     if(roleIDs.length === 0) { return; }
 
@@ -190,6 +199,7 @@ function buildOptions(setup : AuthSetup, database : Database.Database) : BetterA
         // Column names follow our conventions; better-auth is told where each of its fields lives. The one name it
         // won't map is `id`.
         user: {
+            validateUserInfo: refuseUnverifiedSocialSignUp,
             fields: {
                 image: 'avatar',
                 emailVerified: 'email_verified',
@@ -250,7 +260,6 @@ function buildOptions(setup : AuthSetup, database : Database.Database) : BetterA
         databaseHooks: {
             user: {
                 create: {
-                    before: async (user, context) => { refuseUnverifiedSocialSignUp(user, context?.path); },
                     after: async (user) => { await grantAutoRoles(db, user); },
                 },
             },

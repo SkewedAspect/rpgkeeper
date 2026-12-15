@@ -4,6 +4,7 @@
 
 /* eslint-disable @typescript-eslint/no-unused-expressions, camelcase */
 
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -21,6 +22,7 @@ import type { HTTPSettings } from '../../../src/server/src/utils/httpSettings.ts
 
 const BASE_URL = 'http://localhost:5678';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const GOOGLE_KEYS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const DISCORD_TOKEN_URL = 'https://discord.com/api/oauth2/token';
 const DISCORD_PROFILE_URL = 'https://discord.com/api/users/@me';
 const SHORT_ID_PATTERN = /^[a-zA-Z0-9]{10}$/;
@@ -381,6 +383,75 @@ describe('better-auth Instance', () =>
             }));
 
             expect(start.ok).to.be.false;
+        });
+    });
+
+    // A client can also hand over an ID token it got from Google itself, skipping the redirect and the callback.
+    describe('Google ID token sign-in', () =>
+    {
+        const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+
+        function mockGoogleKeys() : void
+        {
+            const next = globalThis.fetch;
+            globalThis.fetch = async (input, init) =>
+            {
+                const url = input instanceof Request ? input.url : String(input);
+                if(url !== GOOGLE_KEYS_URL) { return next(input, init); }
+
+                const key = { ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' };
+                return Response.json({ keys: [ key ] });
+            };
+        }
+
+        async function signInWithToken(email : string, isVerified : boolean) : Promise<Response>
+        {
+            const now = Math.floor(Date.now() / 1000);
+            const content = [
+                encodeSegment({ alg: 'RS256', typ: 'JWT', kid: 'test-key' }),
+                encodeSegment({
+                    iss: 'https://accounts.google.com',
+                    aud: 'test-client-id',
+                    sub: `google-${ email }`,
+                    iat: now,
+                    exp: now + 600,
+                    email,
+                    email_verified: isVerified,
+                    name: 'Token User',
+                }),
+            ].join('.');
+            const token = `${ content }.${ sign('sha256', Buffer.from(content), privateKey).toString('base64url') }`;
+
+            return auth.handler(new Request(`${ BASE_URL }/auth/sign-in/social`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', 'origin': BASE_URL },
+                body: JSON.stringify({ provider: 'google', idToken: { token } }),
+            }));
+        }
+
+        beforeEach(() => { mockGoogleKeys(); });
+
+        it('accepts a verified email', async () =>
+        {
+            await setup();
+            const response = await signInWithToken('token@example.com', true);
+
+            expect(response.status).to.equal(200);
+            expect(await db('user').select()).to.have.lengthOf(1);
+        });
+
+        it('refuses an unverified email, and gives it no account or role', async () =>
+        {
+            process.env['ADMIN_EMAILS'] = 'boss@example.com';
+            await setup();
+            const response = await signInWithToken('boss@example.com', false);
+
+            const counts = {
+                status: response.status,
+                users: (await db('user').select()).length,
+                roles: (await db('user_role').select()).length,
+            };
+            expect(counts).to.deep.equal({ status: 403, users: 0, roles: 0 });
         });
     });
 
