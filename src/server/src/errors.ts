@@ -124,6 +124,18 @@ export class MissingDecoderError extends AppError
 
 //----------------------------------------------------------------------------------------------------------------------
 
+export class InvalidCharacterError extends AppError
+{
+    constructor(message : string)
+    {
+        super(message, 'ERR_INVALID_CHARACTER');
+
+        this.statusCode = 422;
+    }
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
 export class NotAuthorizedError extends AppError
 {
     public operation : string;

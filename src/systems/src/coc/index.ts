@@ -18,6 +18,11 @@ export {
 // Models
 export * from './models.ts';
 
+// Engines
+export * from './engines/derivedStats.ts';
+export * from './engines/rolls.ts';
+export * from './engines/skills.ts';
+
 // Note: Schemas are NOT re-exported to avoid naming conflicts.
 // Import directly from './schemas/character.ts' or './schemas/supplements.ts' as needed.
 

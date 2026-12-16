@@ -5,7 +5,7 @@
 import { SupportStatus, type SystemDefinition } from '@rpgk/core';
 
 // Local models
-import type { CoCSkill, CoCSystemDetails } from './models.ts';
+import type { CoCSkill, CoCSkillFamily, CoCSystemDetails } from './models.ts';
 import { CoCDetailsSchema } from './schemas/character.ts';
 
 // Supplement schemas
@@ -52,6 +52,18 @@ export const specializations : CoCSkill[] = [
     { name: 'Science (Physics)', defaultValue: 1, value: 1, used: false },
     { name: 'Science (Zoology)', defaultValue: 1, value: 1, used: false },
     { name: 'Operate Heavy Machinery', defaultValue: 1, value: 1, used: false },
+    { name: 'Artillery', defaultValue: 1, value: 1, used: false },
+    { name: 'Demolitions', defaultValue: 1, value: 1, used: false },
+];
+
+export const skillFamilies : CoCSkillFamily[] = [
+    { name: 'Art and Craft', defaultValue: 5 },
+    { name: 'Fighting', defaultValue: null },
+    { name: 'Firearms', defaultValue: null },
+    { name: 'Language', defaultValue: 1 },
+    { name: 'Pilot', defaultValue: 1 },
+    { name: 'Science', defaultValue: 1 },
+    { name: 'Survival', defaultValue: 10 },
 ];
 
 export const baseSkills : CoCSkill[] = [
@@ -129,6 +141,7 @@ export const cocDefaults : CoCSystemDetails = {
         pronouns: '',
         residence: '',
     },
+    era: '1920s',
     characteristics: {
         strength: 0,
         constitution: 0,
@@ -140,24 +153,13 @@ export const cocDefaults : CoCSystemDetails = {
         education: 0,
     },
     skills: defaultSkills,
-    movement: 0,
     luck: {
         value: 0,
-        max: 99,
         starting: 0,
     },
-    sanity: {
-        value: 0,
-        max: 99,
-    },
-    hitPoints: {
-        value: 0,
-        max: 10,
-    },
-    magicPoints: {
-        value: 0,
-        max: 0,
-    },
+    sanity: 0,
+    hitPoints: 0,
+    magicPoints: 0,
     status: {
         temporaryInsanity: false,
         indefiniteInsanity: false,
@@ -167,7 +169,7 @@ export const cocDefaults : CoCSystemDetails = {
     },
     weapons: [
         {
-            name: 'Unknown',
+            name: 'Unarmed',
             damage: '1d3 + {damageBonus}',
             range: 'Touch',
             attacks: '1',
@@ -175,7 +177,7 @@ export const cocDefaults : CoCSystemDetails = {
             malfunction: null,
             notes: '',
             skill: 'Fighting (Brawl)',
-            reference: 'Coc-IH:250',
+            reference: 'CoC-IH:250',
             official: true,
             owner: undefined,
             scope: 'public',
@@ -214,7 +216,7 @@ const cocDefinition : SystemDefinition<CoCSystemDetails> & { detailsSchema : typ
         + 'often not what they seem—you and your friends are the only thing standing in the way of diabolical cults '
         + 'and cosmic monsters from beyond space!',
     defaults: cocDefaults,
-    status: SupportStatus.Alpha,
+    status: SupportStatus.Beta,
     supplements: {
         weapon: { schema: WeaponDataSchema },
         spell: { schema: SpellDataSchema },

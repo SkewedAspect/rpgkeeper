@@ -19,6 +19,10 @@ export const validCoCCharacteristicNames = [
 
 export type CoCCharacteristicName = typeof validCoCCharacteristicNames[number];
 
+export const cocEras = [ '1920s', 'modern' ] as const;
+
+export type CoCEra = typeof cocEras[number];
+
 export interface CoCBackstory
 {
     description : string;
@@ -43,15 +47,51 @@ export interface CoCSkill
     used : boolean;
 }
 
+/** A group of skills sharing a name, told apart by what is in the brackets: `Science (Biology)`. */
+export interface CoCSkillFamily
+{
+    name : string;
+
+    /** The base every member starts from, or null when each member has its own (the weapon skills). */
+    defaultValue : number | null;
+}
+
+export interface CoCSkillGroup
+{
+    label : string;
+    skills : CoCSkill[];
+}
+
 export type CoCCharacteristics
     = Record<typeof validCoCCharacteristicNames[number], number>;
 
-export interface CoCStat
+export interface CoCLuck
 {
     value : number;
-    max : number;
-    starting ?: number;
+    starting : number;
 }
+
+export interface CoCStatus
+{
+    temporaryInsanity : boolean;
+    indefiniteInsanity : boolean;
+    majorWound : boolean;
+    unconscious : boolean;
+    dying : boolean;
+}
+
+/** Something on the sheet asking to be rolled against. */
+export interface CoCRollRequest
+{
+    name : string;
+    target : number;
+
+    /** Set when the roll is against a skill, so a success can earn that skill its improvement check. */
+    skillName ?: string;
+}
+
+/** The values that move during play. Their ceilings are derived, not stored. */
+export type CoCTrackedStats = Pick<CoCSystemDetails, 'hitPoints' | 'magicPoints' | 'sanity' | 'luck'>;
 
 export interface CocBiography
 {
@@ -72,6 +112,18 @@ export interface CoCWeapon extends Omit<Supplement, 'id'>
     ammo : string | null;
     malfunction : number | null;
     skill : string;
+    notes ?: string;
+    reference ?: string | string[];
+}
+
+/** A weapon in the library, as opposed to the copy of one an investigator carries. */
+export type CoCWeaponSupplement = Supplement & CoCWeapon;
+
+/** One piece of a weapon's damage entry. Pieces that are only words or a blast radius have nothing to roll. */
+export interface CoCDamagePart
+{
+    text : string;
+    expression : string | null;
 }
 
 export interface CoCWealth
@@ -84,20 +136,14 @@ export interface CoCWealth
 export interface CoCSystemDetails
 {
     biography : CocBiography;
+    era : CoCEra;
     characteristics : CoCCharacteristics;
     skills : CoCSkill[];
-    movement : number;
-    luck : CoCStat;
-    sanity : CoCStat;
-    hitPoints : CoCStat;
-    magicPoints : CoCStat;
-    status : {
-        temporaryInsanity : boolean;
-        indefiniteInsanity : boolean;
-        majorWound : boolean;
-        unconscious : boolean;
-        dying : boolean;
-    }
+    luck : CoCLuck;
+    sanity : number;
+    hitPoints : number;
+    magicPoints : number;
+    status : CoCStatus;
     weapons : CoCWeapon[];
     backstory : CoCBackstory;
     gear : string[];

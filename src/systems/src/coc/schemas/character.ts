@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { jsonCodec, stringOrNumberToString } from '@rpgk/core/utils/codecs';
 
 // Local models
-import { validCoCCharacteristicNames } from '../models.ts';
+import { cocEras, validCoCCharacteristicNames } from '../models.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Characteristic Names Schema
@@ -62,14 +62,14 @@ export const CoCCharacteristicsSchema = z.object({
 });
 
 //----------------------------------------------------------------------------------------------------------------------
-// Stat Schema
+// Luck Schema
 //----------------------------------------------------------------------------------------------------------------------
 
-export const CoCStatSchema = z.object({
-    value: z.number().int(),
-    max: z.number().int(),
+export const CoCLuckSchema = z.object({
+    value: z.number().int()
+        .min(0),
     starting: z.number().int()
-        .optional(),
+        .min(0),
 });
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -101,8 +101,8 @@ export const CoCWeaponSchema = z.object({
     official: z.boolean(),
 
     // Weapon-specific fields
-    damage: z.string(),
-    range: z.string(),
+    damage: z.string().max(200),
+    range: z.string().max(200),
     attacks: stringOrNumberToString,
     ammo: stringOrNumberToString.nullable(),
     malfunction: z.number().int()
@@ -141,14 +141,16 @@ export const CoCStatusSchema = z.object({
 
 export const CoCDetailsSchema = z.object({
     biography: CocBiographySchema,
+    era: z.enum(cocEras),
     characteristics: CoCCharacteristicsSchema,
     skills: z.array(CoCSkillSchema),
-    movement: z.number().int()
+    luck: CoCLuckSchema,
+    sanity: z.number().int()
         .min(0),
-    luck: CoCStatSchema,
-    sanity: CoCStatSchema,
-    hitPoints: CoCStatSchema,
-    magicPoints: CoCStatSchema,
+    hitPoints: z.number().int()
+        .min(0),
+    magicPoints: z.number().int()
+        .min(0),
     status: CoCStatusSchema,
     weapons: z.array(CoCWeaponSchema),
     backstory: CoCBackstorySchema,

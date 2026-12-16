@@ -86,9 +86,9 @@ class CharacterResourceAccess
             .catch((error) =>
             {
                 const charID = character.id ?? null;
-                if(error.response.status === 422)
+                if(error.response?.status === 422)
                 {
-                    throw new InvalidCharacterError(charID, error.response.data);
+                    throw new InvalidCharacterError(charID, error.response.data?.message ?? error.message);
                 }
                 else
                 {
@@ -98,9 +98,7 @@ class CharacterResourceAccess
 
         if(status === 205)
         {
-            toastUtil.warning('Changes have been made to remove inaccessible content.', {
-                autoHideDelay: 8000,
-            });
+            toastUtil.warning('Changes have been made to remove inaccessible content.', { duration: 8000 });
 
             console.warn('Disallowed content was filtered from character on save.');
             if(character.id)

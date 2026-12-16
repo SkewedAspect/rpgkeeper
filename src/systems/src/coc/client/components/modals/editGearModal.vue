@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- editGearModal
+  -- EditGearModal
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -99,6 +99,9 @@
     import type { Character } from '@rpgk/core';
     import type { CoCSystemDetails, CoCWealth } from '../../../models.ts';
 
+    // Utils
+    import { parseInteger } from '@client/lib/utils/misc';
+
     // Components
     import { BModal } from 'bootstrap-vue-next';
     import CloseButton from '@client/components/ui/closeButton.vue';
@@ -142,7 +145,7 @@
 
     function onSave() : void
     {
-        emit('save', { gear: gear.value, wealth: wealth.value });
+        emit('save', { gear: gear.value, wealth: { ...wealth.value, cash: parseInteger(wealth.value.cash) ?? 0 } });
         gear.value = [];
         wealth.value = { cash: 0, assets: '', spendingLevel: '' };
     }

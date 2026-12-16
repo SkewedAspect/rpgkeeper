@@ -156,4 +156,29 @@ export function uniqBy<T>(arr : T[], iteratee : keyof T | ((item : T) => unknown
     return arr.filter((x, i, self) => i === self.findIndex((y) => iter(x) === iter(y)));
 }
 
+/**
+ * Read a whole number out of a form value. A number input bound with `v-model.number` hands back an empty string
+ * when cleared, and whatever was typed when it can't be parsed, so neither is safe to store as is.
+ *
+ * @param value - The value to read.
+ *
+ * @returns The value truncated to an integer, or `null` if it isn't a finite number.
+ */
+export function parseInteger(value : unknown) : number | null
+{
+    // `Number()` reads null, booleans and blank strings as 0 or 1, so only real numbers and non-blank strings get in.
+    if(typeof value === 'number')
+    {
+        return Number.isFinite(value) ? Math.trunc(value) : null;
+    }
+
+    if(typeof value !== 'string' || value.trim() === '')
+    {
+        return null;
+    }
+
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------

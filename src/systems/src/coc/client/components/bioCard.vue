@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Biography Card Component
+  -- Biography Card
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -9,7 +9,7 @@
             <div class="d-flex">
                 <h5 class="align-items-center d-flex m-0 me-2 flex-grow-0 flex-shrink-0 w-75">
                     <Fa class="me-1" icon="address-card" />
-                    <span class="d-none d-md-block">
+                    <span class="text-truncate">
                         {{ char.name }}
                     </span>
                 </h5>
@@ -23,7 +23,7 @@
         </template>
 
         <!-- Card Body -->
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap column-gap-2">
             <div class="flex-fill text-nowrap">
                 <b>Occupation:</b>
                 <span class="ms-1">{{ bio.occupation || '-' }}</span>
@@ -37,7 +37,7 @@
                 <span class="ms-1">{{ bio.pronouns || '-' }}</span>
             </div>
         </div>
-        <div class="d-flex gap-2 mt-2">
+        <div class="d-flex flex-wrap column-gap-2 mt-2">
             <div class="flex-fill text-nowrap">
                 <b>Birthplace:</b>
                 <span class="ms-1">{{ bio.birthplace || '-' }}</span>
@@ -78,15 +78,13 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
     import { truncate } from 'lodash';
 
     // Interfaces
-    import type { Character } from '@rpgk/core';
-    import type { CoCSystemDetails, CocBiography } from '../../models.ts';
+    import type { CocBiography } from '../../models.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import EditBioModal from './modals/editBioModal.vue';
@@ -112,7 +110,6 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
     const editModal = ref<InstanceType<typeof EditBioModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
@@ -120,7 +117,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const readonly = computed(() => props.readonly);
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
 
     const bio = computed(() => char.value.details.biography);
 

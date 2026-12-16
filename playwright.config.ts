@@ -15,8 +15,8 @@ export default defineConfig({
     reporter: 'html',
 
     use: {
-        // Base URL for all tests - assumes dev server is running
-        baseURL: 'http://localhost:5678',
+        // Base URL for all tests - assumes dev server is running. Set E2E_BASE_URL to aim at another one.
+        baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5678',
 
         // Collect trace on first retry
         trace: 'on-first-retry',

@@ -24,141 +24,95 @@
             </template>
 
             <!-- Modal Content -->
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="text-muted small flex-fill">
+                    Current values only. Maximums, move rate, damage bonus and build follow from the characteristics.
+                </span>
+                <BButton
+                    id="coc-fill-stats-btn"
+                    v-b-tooltip.hover
+                    variant="outline-secondary"
+                    size="sm"
+                    class="text-nowrap"
+                    title="Full hit points and magic points, and sanity equal to POW"
+                    @click="fillStartingStats"
+                >
+                    <Fa icon="sync" />
+                    Starting values
+                </BButton>
+            </div>
             <div class="d-flex gap-2">
                 <BFormGroup
                     label="Hit Points"
                     label-class="fw-bold"
+                    label-for="hp-value-input"
                     class="flex-fill"
                 >
-                    <div class="d-flex gap-2">
-                        <BFormInput
-                            id="hp-value-input"
-                            v-model="hitPoints.value"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="999"
-                            placeholder="Value"
-                        />
-                        <BFormInput
-                            id="hp-max-input"
-                            v-model="hitPoints.max"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="999"
-                            placeholder="Max"
-                        />
-                    </div>
+                    <BFormInput
+                        id="hp-value-input"
+                        v-model.number="hitPoints"
+                        type="number"
+                        step="1"
+                        min="0"
+                        max="999"
+                    />
                 </BFormGroup>
                 <BFormGroup
                     label="Magic Points"
                     label-class="fw-bold"
+                    label-for="mp-value-input"
                     class="flex-fill"
                 >
-                    <div class="d-flex gap-2">
-                        <BFormInput
-                            id="mp-value-input"
-                            v-model="magicPoints.value"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="999"
-                            placeholder="Value"
-                        />
-                        <BFormInput
-                            id="mp-max-input"
-                            v-model="magicPoints.max"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="999"
-                            placeholder="Max"
-                        />
-                    </div>
+                    <BFormInput
+                        id="mp-value-input"
+                        v-model.number="magicPoints"
+                        type="number"
+                        step="1"
+                        min="0"
+                        max="999"
+                    />
                 </BFormGroup>
-            </div>
-            <div class="d-flex gap-2 mt-2">
                 <BFormGroup
                     label="Sanity"
                     label-class="fw-bold"
+                    label-for="sanity-value-input"
                     class="flex-fill"
                 >
-                    <div class="d-flex gap-2">
-                        <BFormInput
-                            id="sanity-value-input"
-                            v-model="sanity.value"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="99"
-                            placeholder="Value"
-                        />
-                        <BFormInput
-                            id="sanity-max-input"
-                            v-model="sanity.max"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="99"
-                            placeholder="Max"
-                        />
-                    </div>
-                </BFormGroup>
-                <BFormGroup
-                    label="Luck"
-                    label-class="fw-bold"
-                    class="flex-fill"
-                >
-                    <div class="d-flex gap-2">
-                        <BFormInput
-                            id="luck-value-input"
-                            v-model="luck.value"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="99"
-                            placeholder="Value"
-                        />
-                        <BFormInput
-                            id="luck-max-input"
-                            v-model="luck.max"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="99"
-                            placeholder="Max"
-                        />
-                        <BFormInput
-                            id="luck-starting-input"
-                            v-model="luck.starting"
-                            number
-                            type="number"
-                            step="1"
-                            min="0"
-                            max="99"
-                            placeholder="Starting"
-                        />
-                    </div>
+                    <BFormInput
+                        id="sanity-value-input"
+                        v-model.number="sanity"
+                        type="number"
+                        step="1"
+                        min="0"
+                        max="99"
+                    />
                 </BFormGroup>
             </div>
             <div class="d-flex gap-2 mt-2">
                 <BFormGroup
-                    label="Movement"
+                    label="Luck"
                     label-class="fw-bold"
+                    label-for="luck-value-input"
+                    class="flex-fill"
                 >
                     <BFormInput
-                        id="movement-input"
-                        v-model="movement"
-                        number
+                        id="luck-value-input"
+                        v-model.number="luck.value"
+                        type="number"
+                        step="1"
+                        min="0"
+                        max="99"
+                    />
+                </BFormGroup>
+                <BFormGroup
+                    label="Starting Luck"
+                    label-class="fw-bold"
+                    label-for="luck-starting-input"
+                    class="flex-fill"
+                >
+                    <BFormInput
+                        id="luck-starting-input"
+                        v-model.number="luck.starting"
                         type="number"
                         step="1"
                         min="0"
@@ -191,7 +145,13 @@
 
     // Models
     import type { Character } from '@rpgk/core';
-    import type { CoCStat, CoCSystemDetails } from '../../../models.ts';
+    import type { CoCCharacteristics, CoCLuck, CoCSystemDetails, CoCTrackedStats } from '../../../models.ts';
+
+    // Engines
+    import { buildStartingStats } from '../../../engines/derivedStats.ts';
+
+    // Utils
+    import { parseInteger } from '@client/lib/utils/misc';
 
     // Components
     import { BModal } from 'bootstrap-vue-next';
@@ -201,16 +161,7 @@
     // Component Definition
     //------------------------------------------------------------------------------------------------------------------
 
-    interface CoCStatsPayload
-    {
-        hitPoints : CoCStat;
-        magicPoints : CoCStat;
-        sanity : CoCStat;
-        luck : CoCStat;
-        movement : number;
-    }
-
-    type Events = (e : 'save', stats : CoCStatsPayload) => void;
+    type Events = (e : 'save', stats : CoCTrackedStats) => void;
 
     const emit = defineEmits<Events>();
 
@@ -218,11 +169,11 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const hitPoints = ref<CoCStat>({ value: 0, max: 0 });
-    const magicPoints = ref<CoCStat>({ value: 0, max: 0 });
-    const sanity = ref<CoCStat>({ value: 0, max: 0 });
-    const luck = ref<CoCStat>({ value: 0, max: 0, starting: 0 });
-    const movement = ref(0);
+    const hitPoints = ref(0);
+    const magicPoints = ref(0);
+    const sanity = ref(0);
+    const luck = ref<CoCLuck>({ value: 0, starting: 0 });
+    const characteristics = ref<CoCCharacteristics | null>(null);
 
     const innerModal = ref<InstanceType<typeof BModal> | null>(null);
 
@@ -232,11 +183,11 @@
 
     function show(char : Character<CoCSystemDetails>) : void
     {
-        hitPoints.value = { ...char.details.hitPoints };
-        magicPoints.value = { ...char.details.magicPoints };
-        sanity.value = { ...char.details.sanity };
+        hitPoints.value = char.details.hitPoints;
+        magicPoints.value = char.details.magicPoints;
+        sanity.value = char.details.sanity;
         luck.value = { ...char.details.luck };
-        movement.value = char.details.movement;
+        characteristics.value = char.details.characteristics;
 
         innerModal.value?.show();
     }
@@ -246,24 +197,42 @@
         innerModal.value?.hide();
     }
 
+    function fillStartingStats() : void
+    {
+        if(characteristics.value)
+        {
+            const starting = buildStartingStats(characteristics.value);
+            hitPoints.value = starting.hitPoints;
+            magicPoints.value = starting.magicPoints;
+            sanity.value = starting.sanity;
+        }
+    }
+
+    // The inputs' own minimum only stops the spinner, not a typed minus sign.
+    function parseTrackerValue(value : unknown) : number
+    {
+        return Math.max(0, parseInteger(value) ?? 0);
+    }
+
     function onSave() : void
     {
         emit('save', {
-            hitPoints: hitPoints.value,
-            magicPoints: magicPoints.value,
-            sanity: sanity.value,
-            luck: luck.value,
-            movement: movement.value,
+            hitPoints: parseTrackerValue(hitPoints.value),
+            magicPoints: parseTrackerValue(magicPoints.value),
+            sanity: parseTrackerValue(sanity.value),
+            luck: {
+                value: parseTrackerValue(luck.value.value),
+                starting: parseTrackerValue(luck.value.starting),
+            },
         });
     }
 
     function onCancel() : void
     {
-        hitPoints.value = { value: 0, max: 0 };
-        magicPoints.value = { value: 0, max: 0 };
-        sanity.value = { value: 0, max: 0 };
-        luck.value = { value: 0, max: 0, starting: 0 };
-        movement.value = 0;
+        hitPoints.value = 0;
+        magicPoints.value = 0;
+        sanity.value = 0;
+        luck.value = { value: 0, starting: 0 };
     }
 
     //------------------------------------------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 <!----------------------------------------------------------------------------------------------------------------------
-  -- Backstory Card Component
+  -- Backstory Card
   --------------------------------------------------------------------------------------------------------------------->
 
 <template>
@@ -23,60 +23,23 @@
         </template>
 
         <!-- Card Body -->
-        <div class="d-flex gap-2">
-            <div class="flex-fill">
-                <b>Ideology:</b>
-                <span class="ms-1">{{ backstory.ideology || '-' }}</span>
-            </div>
-            <div class="flex-fill">
-                <b>Significant People:</b>
-                <span class="ms-1">{{ backstory.significantPeople || '-' }}</span>
-            </div>
-        </div>
-        <div class="d-flex gap-2 mt-2">
-            <div class="flex-fill">
-                <b>Meaningful Locations:</b>
-                <span class="ms-1">{{ backstory.meaningfulLocations || '-' }}</span>
-            </div>
-            <div class="flex-fill">
-                <b>Treasured Possession:</b>
-                <span class="ms-1">{{ backstory.treasuredPossession || '-' }}</span>
+        <div class="backstory-grid">
+            <div v-for="field in fields" :key="field.key">
+                <div class="fw-bold">
+                    {{ field.label }}
+                </div>
+                <div :class="{ 'text-muted': !backstory[field.key] }">
+                    {{ backstory[field.key] || 'None' }}
+                </div>
             </div>
         </div>
-        <div class="d-flex gap-2 mt-2">
-            <div class="flex-fill">
-                <b>Traits:</b>
-                <span class="ms-1">{{ backstory.traits || '-' }}</span>
+        <template v-if="backstory.description">
+            <hr class="my-2">
+            <div class="fw-bold">
+                Description
             </div>
-            <div class="flex-fill">
-                <b>Injuries:</b>
-                <span class="ms-1">{{ backstory.injuries || '-' }}</span>
-            </div>
-        </div>
-        <div class="d-flex gap-2 mt-2">
-            <div class="flex-fill">
-                <b>Phobias:</b>
-                <span class="ms-1">{{ backstory.phobias || '-' }}</span>
-            </div>
-            <div class="flex-fill">
-                <b>Arcane Tomes:</b>
-                <span class="ms-1">{{ backstory.arcaneTomes || '-' }}</span>
-            </div>
-        </div>
-        <div class="d-flex gap-2 mt-2">
-            <div class="flex-fill">
-                <b>Encounters:</b>
-                <span class="ms-1">{{ backstory.encounters || '-' }}</span>
-            </div>
-        </div>
-        <BFormGroup
-            id="backstory-desc-input-group"
-            label="Description"
-            label-class="fw-bold"
-            class="mt-2"
-        >
-            <MarkdownBlock class="font-sm" :text="backstory.description || '-'" inline />
-        </BFormGroup>
+            <MarkdownBlock class="font-sm" :text="backstory.description" inline />
+        </template>
 
         <!-- Edit Modal -->
         <EditBackstoryModal id="editModal" ref="editModal" @save="onEditSave" />
@@ -85,13 +48,12 @@
 
 <!--------------------------------------------------------------------------------------------------------------------->
 
-<style lang="scss">
+<style lang="scss" scoped>
     #coc-backstory-block {
-        &.card:not(.readonly) {
-            .card-header {
-                padding-top: 0.5rem !important;
-                padding-bottom: 0.5rem !important;
-            }
+        .backstory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.5rem 1rem;
         }
     }
 </style>
@@ -100,14 +62,12 @@
 
 <script lang="ts" setup>
     import { computed, ref } from 'vue';
-    import { storeToRefs } from 'pinia';
 
     // Interfaces
-    import type { Character } from '@rpgk/core';
-    import type { CoCBackstory, CoCSystemDetails } from '../../models.ts';
+    import type { CoCBackstory } from '../../models.ts';
 
-    // Stores
-    import { useCharacterStore } from '@client/lib/resource-access/stores/characters';
+    // Composables
+    import { useCoCCharacter } from '../composables/character.ts';
 
     // Components
     import EditBackstoryModal from './modals/editBackstoryModal.vue';
@@ -133,7 +93,18 @@
     // Refs
     //------------------------------------------------------------------------------------------------------------------
 
-    const { current } = storeToRefs(useCharacterStore());
+    const fields : { key : Exclude<keyof CoCBackstory, 'description'>, label : string }[] = [
+        { key: 'ideology', label: 'Ideology & Beliefs' },
+        { key: 'significantPeople', label: 'Significant People' },
+        { key: 'meaningfulLocations', label: 'Meaningful Locations' },
+        { key: 'treasuredPossession', label: 'Treasured Possessions' },
+        { key: 'traits', label: 'Traits' },
+        { key: 'injuries', label: 'Injuries & Scars' },
+        { key: 'phobias', label: 'Phobias & Manias' },
+        { key: 'arcaneTomes', label: 'Arcane Tomes & Spells' },
+        { key: 'encounters', label: 'Encounters with Strange Entities' },
+    ];
+
     const editModal = ref<InstanceType<typeof EditBackstoryModal> | null>(null);
 
     //------------------------------------------------------------------------------------------------------------------
@@ -141,7 +112,7 @@
     //------------------------------------------------------------------------------------------------------------------
 
     const readonly = computed(() => props.readonly);
-    const char = computed<Character<CoCSystemDetails>>(() => current.value as any);
+    const char = useCoCCharacter();
 
     const backstory = computed(() => char.value.details.backstory);
 

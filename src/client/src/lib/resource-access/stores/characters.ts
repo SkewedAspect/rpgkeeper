@@ -57,8 +57,14 @@ export const useCharacterStore = defineStore('characters', {
             if(char)
             {
                 this.saving = true;
-                this.update(await charactersRA.saveCharacter(char));
-                this.saving = false;
+                try
+                {
+                    this.update(await charactersRA.saveCharacter(char));
+                }
+                finally
+                {
+                    this.saving = false;
+                }
             }
         },
         find<T extends SystemDetails>(characterID : string) : Character<T> | undefined
