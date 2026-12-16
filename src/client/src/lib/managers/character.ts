@@ -32,6 +32,9 @@ class CharacterManager
     #saves = new Map<string, Promise<void>>();
     #queued = new Map<string, Character>();
 
+    // Whose characters are in the store.
+    #loadedFor : string | null = null;
+
     constructor()
     {
         // Listen for messages on the socket.
@@ -46,13 +49,35 @@ class CharacterManager
     async _onUserChanged(user : User | null) : Promise<void>
     {
         const charStore = useCharacterStore();
-        if(user && user.email)
+        const email = user?.email || null;
+
+        // This runs on any change to the user store, settings included. Loading again for the same user would replace
+        // the characters with the server's copies, and lose the edits whose save is still on its way.
+        if(email === this.#loadedFor)
+        {
+            return;
+        }
+
+        this.#loadedFor = email;
+        if(!email)
+        {
+            charStore.$reset();
+            return;
+        }
+
+        try
         {
             await charStore.load();
         }
-        else
+        catch(error)
         {
-            charStore.$reset();
+            // Nothing was loaded, so the next change gets to try again.
+            if(this.#loadedFor === email)
+            {
+                this.#loadedFor = null;
+            }
+
+            throw error;
         }
     }
 

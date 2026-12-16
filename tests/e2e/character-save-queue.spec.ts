@@ -163,15 +163,31 @@ test.describe('Character Save Queue', () =>
         await expectStoredConditions(page, [ 'Stagg.', 'Immob.' ]);
     });
 
+    test('should keep a change when the sheet is left and opened again during its save', async ({ page, character }) =>
+    {
+        const charID = await character.create(`Restless ${ Date.now() }`, 'eote');
+        await character.goto(charID);
+
+        let release = () : void => undefined;
+        const released = new Promise<void>((resolve) => { release = resolve; });
+        await holdSaves(page, () => released);
+
+        await condition(page, 'Stagg.').click();
+        await openFromList(page, charID);
+        await expectConditions(page, [ 'Stagg.' ]);
+        await condition(page, 'Immob.').click();
+        release();
+
+        await page.waitForTimeout(1500);
+        await expectConditions(page, [ 'Stagg.', 'Immob.' ]);
+        await expectStoredConditions(page, [ 'Stagg.', 'Immob.' ]);
+    });
+
     test('should store both of two characters saved close together', async ({ page, character }) =>
     {
         const firstID = await character.create(`Twin One ${ Date.now() }`, 'eote');
         const secondID = await character.create(`Twin Two ${ Date.now() }`, 'eote');
-
-        // The first visit to the list after a page load fetches every character again, which is not what this is about.
-        await page.goto('/characters');
-        await page.waitForLoadState('networkidle');
-        await openFromList(page, firstID);
+        await character.goto(firstID);
 
         let release = () : void => undefined;
         const released = new Promise<void>((resolve) => { release = resolve; });
