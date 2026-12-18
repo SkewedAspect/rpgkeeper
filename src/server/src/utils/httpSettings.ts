@@ -1,13 +1,12 @@
 //----------------------------------------------------------------------------------------------------------------------
 // HTTP Settings
-//
-// Environment variables win over the config file, so a Docker deployment can change these without mounting its own
-// config. A value that can't be parsed throws, whichever source it came from: a typo must not silently fall back to
-// a weaker setting.
 //----------------------------------------------------------------------------------------------------------------------
 
 // Interfaces
 import type { HTTPConfig } from '../interfaces/config.ts';
+
+// Utils
+import { type Environment, getSetting, parseBoolean } from './settings.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -21,27 +20,9 @@ export interface HTTPSettings
 // What a config file actually holds is only known at runtime, and `secure` is the key `useSecureCookie` replaced.
 type RawHTTPConfig = { [Key in keyof HTTPConfig] ?: unknown } & { secure ?: unknown };
 
-type HTTPEnvironment = Record<string, string | undefined>;
-
-type SettingParser<T> = (name : string, value : unknown) => T;
-
 const HOP_COUNT_PATTERN = /^\d+$/;
 
 //----------------------------------------------------------------------------------------------------------------------
-
-function parseBoolean(name : string, value : unknown) : boolean
-{
-    if(typeof value === 'boolean') { return value; }
-
-    if(typeof value === 'string')
-    {
-        const normalized = value.trim().toLowerCase();
-        if(normalized === 'true') { return true; }
-        if(normalized === 'false') { return false; }
-    }
-
-    throw new Error(`Invalid value for ${ name }: '${ value }'. Expected 'true' or 'false'.`);
-}
 
 function parseSecureCookie(name : string, value : unknown) : boolean | 'auto'
 {
@@ -65,27 +46,9 @@ function parseHopCount(name : string, value : unknown) : number
     throw new Error(`Invalid value for ${ name }: '${ value }'. Expected a whole number of proxies, 0 or more.`);
 }
 
-// An empty environment variable counts as unset: compose files pass one through whenever the host hasn't defined it.
-function getSetting<T>(
-    parse : SettingParser<T>,
-    envName : string,
-    env : HTTPEnvironment,
-    configName : string,
-    configValue : unknown,
-    fallback : T
-) : T
-{
-    const envValue = env[envName]?.trim();
-    if(envValue) { return parse(envName, envValue); }
-
-    if(configValue !== undefined && configValue !== null) { return parse(configName, configValue); }
-
-    return fallback;
-}
-
 //----------------------------------------------------------------------------------------------------------------------
 
-export function buildHTTPSettings(config : RawHTTPConfig, env : HTTPEnvironment) : HTTPSettings
+export function buildHTTPSettings(config : RawHTTPConfig, env : Environment) : HTTPSettings
 {
     if(config.secure !== undefined)
     {

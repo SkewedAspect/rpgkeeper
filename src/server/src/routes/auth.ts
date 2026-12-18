@@ -7,15 +7,18 @@
 
 import express, { type RequestHandler, type Response } from 'express';
 import { fromNodeHeaders } from 'better-auth/node';
+import { z } from 'zod';
 
 // Auth
-import { AUTH_BASE_PATH, LOGIN_PAGE_PATH, getAuth, getEnabledProviders } from '../auth/betterAuth.ts';
+import { AUTH_BASE_PATH, LOGIN_PAGE_PATH, getAuth, getEnabledProviders, getSignInOptions } from '../auth/betterAuth.ts';
 import { forwardCookies } from '../auth/session.ts';
-import { listSignInMethods, startLink, unlink } from '../auth/signInMethods.ts';
+import { listSignInMethods, savePassword, startLink, unlink } from '../auth/signInMethods.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
 const router = express.Router();
+
+const passwordBody = z.object({ newPassword: z.string(), currentPassword: z.string().optional() });
 
 // Single-user mode has a user but no session, and nothing to link: it never signs in.
 const requireSession : RequestHandler = async (req, resp, next) =>
@@ -61,9 +64,9 @@ router.post('/logout', async (req, resp) =>
 });
 
 // The sign-in options this server has switched on
-router.get('/providers', (_req, resp) =>
+router.get('/options', (_req, resp) =>
 {
-    resp.json(getEnabledProviders());
+    resp.json(getSignInOptions());
 });
 
 // Start a sign-in with one of those providers
@@ -105,6 +108,20 @@ router.get('/methods', requireSession, async (req, resp) =>
 router.post('/methods/:provider', requireSession, async (req, resp) =>
 {
     await sendResponse(await startLink(fromNodeHeaders(req.headers), String(req.params.provider)), resp);
+});
+
+// Set or change the current user's password
+router.put('/password', requireSession, express.json(), async (req, resp) =>
+{
+    const body = passwordBody.safeParse(req.body);
+    if(!body.success)
+    {
+        resp.status(400).json({ code: 'INVALID_PASSWORD', message: 'A new password is needed.' });
+        return;
+    }
+
+    const { newPassword, currentPassword } = body.data;
+    await sendResponse(await savePassword(fromNodeHeaders(req.headers), newPassword, currentPassword), resp);
 });
 
 // Unlink a provider

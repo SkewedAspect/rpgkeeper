@@ -9,6 +9,9 @@
 #   * secrets.GOOGLE_CLIENT_SECRET - The Google OAuth 2.0 Client Secret
 #   * secrets.DISCORD_CLIENT_ID - The Discord OAuth 2.0 Client ID (optional; Discord sign-in is off without it)
 #   * secrets.DISCORD_CLIENT_SECRET - The Discord OAuth 2.0 Client Secret (optional)
+#   * secrets.SMTP_HOST - The mail server to send from, on port 587 (optional; no mail is sent without it)
+#   * secrets.SMTP_USER - The login for that server, which is also the address mail comes from (optional)
+#   * secrets.SMTP_PASSWORD - The password for that login (optional)
 #   * secrets.BETA_SESSION_SECRET - The beta site's session secret
 #   * secrets.PROD_SESSION_SECRET - The prod site's session secret
 # ----------------------------------------------------------------------------------------------------------------------
@@ -112,7 +115,7 @@ jobs:
           password: ${{ secrets.PORTAINER_PASSWORD }}
           stack-name: 'rpgkeeper-beta'
           stack-definition: 'compose/beta.yml'
-          template-variables: '{"client": "${{ secrets.GOOGLE_CLIENT_ID }}", "secret": "${{ secrets.GOOGLE_CLIENT_SECRET }}", "discordClient": "${{ secrets.DISCORD_CLIENT_ID }}", "discordSecret": "${{ secrets.DISCORD_CLIENT_SECRET }}", "sess": "${{ secrets.BETA_SESSION_SECRET }}"}'
+          template-variables: '{"client": "${{ secrets.GOOGLE_CLIENT_ID }}", "secret": "${{ secrets.GOOGLE_CLIENT_SECRET }}", "discordClient": "${{ secrets.DISCORD_CLIENT_ID }}", "discordSecret": "${{ secrets.DISCORD_CLIENT_SECRET }}", "smtpHost": "${{ secrets.SMTP_HOST }}", "smtpUser": "${{ secrets.SMTP_USER }}", "smtpPassword": "${{ secrets.SMTP_PASSWORD }}", "sess": "${{ secrets.BETA_SESSION_SECRET }}"}'
           prune-stack: false
           pull-image: true
 
@@ -147,6 +150,6 @@ jobs:
           password: ${{ secrets.PORTAINER_PASSWORD }}
           stack-name: 'rpgkeeper'
           stack-definition: 'compose/prod.yml'
-          template-variables: '{"version": "${{ env.VERSION }}", "client": "${{ secrets.GOOGLE_CLIENT_ID }}", "secret": "${{ secrets.GOOGLE_CLIENT_SECRET }}", "discordClient": "${{ secrets.DISCORD_CLIENT_ID }}", "discordSecret": "${{ secrets.DISCORD_CLIENT_SECRET }}", "sess": "${{ secrets.PROD_SESSION_SECRET }}"}'
+          template-variables: '{"version": "${{ env.VERSION }}", "client": "${{ secrets.GOOGLE_CLIENT_ID }}", "secret": "${{ secrets.GOOGLE_CLIENT_SECRET }}", "discordClient": "${{ secrets.DISCORD_CLIENT_ID }}", "discordSecret": "${{ secrets.DISCORD_CLIENT_SECRET }}", "smtpHost": "${{ secrets.SMTP_HOST }}", "smtpUser": "${{ secrets.SMTP_USER }}", "smtpPassword": "${{ secrets.SMTP_PASSWORD }}", "sess": "${{ secrets.PROD_SESSION_SECRET }}"}'
           prune-stack: false
           pull-image: true

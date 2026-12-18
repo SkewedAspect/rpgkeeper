@@ -9,12 +9,23 @@
                 Sign in to RPGKeeper
             </h2>
             <p class="text-center text-muted mb-4">
-                New here? Signing in creates your account.
+                <template v-if="options?.local">
+                    New here? <RouterLink to="/sign-up">
+                        Create an account
+                    </RouterLink>
+                </template>
+                <template v-else>
+                    New here? Signing in creates your account.
+                </template>
             </p>
 
             <BAlert v-if="errorMessage" variant="danger" :model-value="true">
                 <Fa icon="exclamation-triangle" />
                 {{ errorMessage }}
+            </BAlert>
+
+            <BAlert v-else-if="successMessage" variant="success" :model-value="true">
+                {{ successMessage }}
             </BAlert>
 
             <div v-if="status === 'loading'" class="text-center py-3">
@@ -25,11 +36,11 @@
                 The sign-in options could not be loaded. Try reloading the page.
             </BAlert>
 
-            <BAlert v-else-if="providers.length === 0" variant="warning" :model-value="true">
+            <BAlert v-else-if="providers.length === 0 && !options?.local" variant="warning" :model-value="true">
                 No sign-in options are set up on this server.
             </BAlert>
 
-            <div v-else class="d-grid gap-2">
+            <div v-if="providers.length > 0" class="d-grid gap-2">
                 <BButton
                     v-for="provider in providers"
                     :key="provider.id"
@@ -42,6 +53,37 @@
                     Continue with {{ provider.name }}
                 </BButton>
             </div>
+
+            <template v-if="options?.local">
+                <div v-if="providers.length > 0" class="d-flex align-items-center gap-3 my-3 text-muted">
+                    <hr class="flex-grow-1">
+                    or
+                    <hr class="flex-grow-1">
+                </div>
+
+                <BForm @submit.prevent="signIn()">
+                    <EmailInput id="login-email" v-model="email" :server-error="errors.email" />
+                    <AccountField
+                        id="login-password"
+                        v-model="password"
+                        label="Password"
+                        type="password"
+                        autocomplete="current-password"
+                        blank-message="Enter your password."
+                    />
+                    <div class="d-grid">
+                        <BButton type="submit" variant="primary" size="lg" :disabled="isBusy">
+                            Sign in
+                        </BButton>
+                    </div>
+                </BForm>
+
+                <p class="text-center mt-3 mb-0">
+                    <RouterLink to="/reset-password">
+                        Forgot your password?
+                    </RouterLink>
+                </p>
+            </template>
         </BCard>
     </div>
 </template>
@@ -87,13 +129,18 @@
     import { useRoute, useRouter } from 'vue-router';
 
     // Models
-    import type { AuthProvider } from '@rpgk/core';
+    import type { SignInOptions } from '@rpgk/core';
 
     // Managers
     import authMan from '../lib/managers/auth';
 
     // Components
+    import AccountField from '../components/account/accountField.vue';
+    import EmailInput from '../components/account/emailInput.vue';
     import ProviderIcon from '../components/ui/providerIcon.vue';
+
+    // Utils
+    import { type AuthErrors, getAuthErrors } from '../lib/utils/authErrors';
 
     //------------------------------------------------------------------------------------------------------------------
 
@@ -112,6 +159,8 @@
         email_not_found: 'That account did not share an email address, and we need one to sign you in.',
         // eslint-disable-next-line camelcase
         signup_disabled: 'New accounts are not being accepted right now.',
+        TOKEN_EXPIRED: 'That link has expired. Sign in with your password to get a new one.',
+        INVALID_TOKEN: 'That link isn\'t valid. Sign in with your password to get a new one.',
     };
 
     const DEFAULT_ERROR_MESSAGE = 'Something went wrong while signing you in. Please try again.';
@@ -123,20 +172,63 @@
     const route = useRoute();
     const router = useRouter();
 
-    const providers = ref<AuthProvider[]>([]);
+    const options = ref<SignInOptions>();
     const status = ref<LoadStatus>('loading');
+    const email = ref('');
+    const password = ref('');
+    const isBusy = ref(false);
+    const errors = ref<AuthErrors>({});
 
     //------------------------------------------------------------------------------------------------------------------
     // Computed
     //------------------------------------------------------------------------------------------------------------------
 
+    const providers = computed(() => options.value?.providers ?? []);
+
     const errorMessage = computed(() =>
     {
+        if(errors.value.form) { return errors.value.form; }
+
         const code = route.query.error;
         if(typeof code !== 'string') { return undefined; }
 
+        // Someone else may have signed up with the address and never proved it was theirs. A reset takes it back.
+        if(code === 'account_not_linked' && options.value?.local)
+        {
+            return 'An account with that email address already exists. Sign in the way you did before, or reset its '
+                + 'password if you don\'t remember making it.';
+        }
+
         return ERROR_MESSAGES[code] ?? DEFAULT_ERROR_MESSAGE;
     });
+
+    const successMessage = computed(() =>
+    {
+        if(route.query.verified !== undefined) { return 'Your email address is verified. You can sign in now.'; }
+        if(route.query.reset !== undefined) { return 'Your password has been changed. Sign in with the new one.'; }
+
+        return undefined;
+    });
+
+    //------------------------------------------------------------------------------------------------------------------
+    // Methods
+    //------------------------------------------------------------------------------------------------------------------
+
+    async function signIn() : Promise<void>
+    {
+        errors.value = {};
+        isBusy.value = true;
+
+        try
+        {
+            await authMan.signIn(email.value, password.value);
+        }
+        catch (error)
+        {
+            errors.value = getAuthErrors(error);
+            isBusy.value = false;
+        }
+    }
 
     //------------------------------------------------------------------------------------------------------------------
     // Lifecycle Hooks
@@ -152,7 +244,7 @@
 
         try
         {
-            providers.value = await authMan.getProviders();
+            options.value = await authMan.getSignInOptions();
             status.value = 'loaded';
         }
         catch (_error)

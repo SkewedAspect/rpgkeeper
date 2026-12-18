@@ -28,6 +28,9 @@ import { authHelpers, userSession } from './auth/session.ts';
 // Interfaces
 import type { ServerConfig } from './interfaces/config.ts';
 
+// Resource Access
+import { MailResourceAccess } from './resource-access/mail.ts';
+
 // Routes
 import authRouter from './routes/auth.ts';
 import noteRouter from './routes/notebook.ts';
@@ -50,6 +53,9 @@ import { getDB, runMigrations } from './utils/database.ts';
 import { mapDeprecatedEnv } from './utils/deprecatedEnv.ts';
 import { buildHTTPSettings } from './utils/httpSettings.ts';
 import { applyHTTPSecurity } from './utils/httpSecurity.ts';
+import { buildMailSettings } from './utils/mailSettings.ts';
+import { LIMITED_PATHS, passwordLimiter } from './utils/passwordLimiter.ts';
+import { getSetting, parseBoolean } from './utils/settings.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 // Server Configuration
@@ -62,6 +68,15 @@ configUtil.load(`./config/${ env }.yml`);
 
 const config = configUtil.get<ServerConfig>();
 const httpSettings = buildHTTPSettings(config.http, process.env);
+const mailSettings = buildMailSettings(config.mail, process.env);
+const localAccounts = getSetting(
+    parseBoolean,
+    'LOCAL_ACCOUNTS',
+    process.env,
+    'auth.local.enabled',
+    config.auth.local?.enabled,
+    true
+);
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -117,7 +132,15 @@ async function main() : Promise<void>
         : (process.env['DOMAIN'] ?? `http://localhost:${ config.http.port }`);
 
     // Must follow the Knex migrations above: better-auth only adds its own tables to the schema they leave behind.
-    const auth = await initAuth({ config, db: await getDB(), httpSettings, baseURL, devMode });
+    const auth = await initAuth({
+        config,
+        db: await getDB(),
+        httpSettings,
+        baseURL,
+        devMode,
+        mail: new MailResourceAccess(mailSettings),
+        localAccounts: localAccounts && !singleUserMode,
+    });
 
     //------------------------------------------------------------------------------------------------------------------
 
@@ -194,6 +217,7 @@ async function main() : Promise<void>
     // Auth Routes. Ours come first; whatever they don't match is better-auth's. Its handler reads the raw request
     // body, so all of this has to sit above `express.json()`.
     app.use(AUTH_BASE_PATH, authLimiter);
+    app.use(LIMITED_PATHS.map((path) => `${ AUTH_BASE_PATH }${ path }`), passwordLimiter());
     if(devMode)
     {
         // Dev-only test authentication (for E2E tests)

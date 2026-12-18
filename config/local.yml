@@ -40,4 +40,12 @@ auth:
     clientID: '$DISCORD_CLIENT_ID'
     clientSecret: '$DISCORD_CLIENT_SECRET'
 
+  # Email and password accounts. (env: LOCAL_ACCOUNTS)
+  local:
+    enabled: true
+
+# Outgoing mail, for verifying email addresses and resetting passwords. It's set by environment variable: SMTP_HOST,
+# SMTP_PORT, SMTP_USER, SMTP_PASSWORD and MAIL_FROM. Without SMTP_HOST, new accounts don't have to verify their address,
+# and reset links are written to the server log.
+
 #-----------------------------------------------------------------------------------------------------------------------

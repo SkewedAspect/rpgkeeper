@@ -13,9 +13,10 @@ import { expect } from 'chai';
 import Knex from 'knex';
 import configUtil from '@strata-js/util-config';
 
-import { type Auth, getEnabledProviders, initAuth } from '../../../src/server/src/auth/betterAuth.ts';
-import { listSignInMethods, startLink, unlink } from '../../../src/server/src/auth/signInMethods.ts';
+import { type Auth, getEnabledProviders, getSignInOptions, initAuth } from '../../../src/server/src/auth/betterAuth.ts';
+import { listSignInMethods, savePassword, startLink, unlink } from '../../../src/server/src/auth/signInMethods.ts';
 import type { ServerConfig } from '../../../src/server/src/interfaces/config.ts';
+import { type MailMessage, MailResourceAccess } from '../../../src/server/src/resource-access/mail.ts';
 import type { HTTPSettings } from '../../../src/server/src/utils/httpSettings.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -47,6 +48,26 @@ interface ProviderSetup
 {
     google ?: boolean;
     discord ?: boolean;
+
+    // Email and password accounts, and whether the server can send mail.
+    local ?: 'mail' | 'noMail';
+}
+
+// Keeps what it's given. Pretends to be a working server or a missing one.
+class MockMail extends MailResourceAccess
+{
+    readonly sent : MailMessage[] = [];
+    readonly #enabled : boolean;
+
+    constructor(enabled : boolean)
+    {
+        super();
+        this.#enabled = enabled;
+    }
+
+    override get enabled() : boolean { return this.#enabled; }
+
+    override async send(message : MailMessage) : Promise<void> { this.sent.push(message); }
 }
 
 interface SignInResult
@@ -66,6 +87,7 @@ describe('better-auth Instance', () =>
     let directory : string;
     let db : Knex.Knex;
     let auth : Auth;
+    let mail : MockMail;
     let googleProfile : GoogleProfile;
     let discordProfile : DiscordProfile;
 
@@ -245,12 +267,15 @@ describe('better-auth Instance', () =>
     // Starts auth on the current database, as a restart with different providers switched on would.
     async function startAuth(providers : ProviderSetup, settings : Partial<HTTPSettings> = {}) : Promise<void>
     {
+        mail = new MockMail(providers.local === 'mail');
         auth = await initAuth({
             config: buildConfig(join(directory, 'test.db'), providers),
             db,
             httpSettings: { trustProxy: 0, useSecureCookie: 'auto', useSecureHeaders: true, ...settings },
             baseURL: BASE_URL,
             devMode: false,
+            mail,
+            localAccounts: providers.local !== undefined,
         });
     }
 
@@ -749,6 +774,258 @@ describe('better-auth Instance', () =>
             expect(await db('account').select()).to.have.lengthOf(2);
         });
     });
+
+    describe('email and password', () =>
+    {
+        const EMAIL = 'local@example.com';
+        const PASSWORD = 'correct-horse-battery';
+
+        beforeEach(() => { mockGoogle(); });
+
+        async function post(path : string, body : object) : Promise<Response>
+        {
+            return auth.handler(new Request(`${ BASE_URL }/auth${ path }`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', 'origin': BASE_URL },
+                body: JSON.stringify(body),
+            }));
+        }
+
+        async function signUp(email = EMAIL, password = PASSWORD) : Promise<Response>
+        {
+            return post('/sign-up/email', { email, password, name: 'Local User' });
+        }
+
+        async function signInWithPassword(password = PASSWORD) : Promise<Response>
+        {
+            return post('/sign-in/email', { email: EMAIL, password });
+        }
+
+        async function getCode(response : Response) : Promise<string | undefined>
+        {
+            return (await response.json() as { code ?: string }).code;
+        }
+
+        // The link from the newest message.
+        function getLink() : URL
+        {
+            const address = mail.sent.at(-1)?.text.match(/^http\S+$/m)?.[0];
+            if(!address) { throw new Error('No message with a link was sent.'); }
+
+            return new URL(address);
+        }
+
+        async function openLink() : Promise<string | null>
+        {
+            const response = await auth.handler(new Request(getLink()));
+            return response.headers.get('location');
+        }
+
+        async function resetPassword(newPassword : string) : Promise<Response>
+        {
+            await post('/request-password-reset', { email: EMAIL });
+            return post('/reset-password', { newPassword, token: getLink().searchParams.get('token') });
+        }
+
+        async function getUser() : Promise<{ id : string, email_verified : number }>
+        {
+            return db('user').where({ email: EMAIL })
+                .first();
+        }
+
+        it('is off unless asked for', async () =>
+        {
+            await setup();
+
+            expect((await signUp()).status).to.equal(400);
+            expect(await db('user').select()).to.have.lengthOf(0);
+            expect(getSignInOptions().local).to.be.undefined;
+        });
+
+        describe('with mail', () =>
+        {
+            beforeEach(async () =>
+            {
+                process.env['ADMIN_EMAILS'] = EMAIL;
+                await setup({}, { google: true, local: 'mail' });
+            });
+
+            it('does not sign anyone in, or grant a role, until the address is verified', async () =>
+            {
+                const response = await signUp();
+
+                expect(response.status).to.equal(200);
+                expect(toCookieHeader(response)).to.equal('');
+                expect(await getCode(await signInWithPassword())).to.equal('EMAIL_NOT_VERIFIED');
+                expect(await db('user_role').select()).to.have.lengthOf(0);
+
+                // One from signing up, and another from trying to sign in.
+                expect(mail.sent.map(({ to }) => to)).to.deep.equal([ EMAIL, EMAIL ]);
+            });
+
+            it('signs in and grants the role once it is', async () =>
+            {
+                await signUp();
+
+                expect(await openLink()).to.equal('/login?verified=true');
+
+                const response = await signInWithPassword();
+                const user = await getUser();
+                expect(await getSessionUserID(toCookieHeader(response))).to.equal(user.id);
+                expect(await db('user_role').select()).to.deep.equal([ { user_id: user.id, role_id: 1 } ]);
+            });
+
+            it('always returns from the link to the login page', async () =>
+            {
+                await post('/sign-up/email', {
+                    email: EMAIL,
+                    password: PASSWORD,
+                    name: 'Local User',
+                    callbackURL: '/somewhere-else',
+                });
+
+                expect(getLink().searchParams.get('callbackURL')).to.equal('/login?verified=true');
+            });
+
+            it('answers a taken address like a free one, and tells its owner', async () =>
+            {
+                await signUp();
+                const response = await signUp(EMAIL, 'another-password');
+
+                expect(response.status).to.equal(200);
+                expect(await db('user').select()).to.have.lengthOf(1);
+                expect(mail.sent.at(-1)?.subject).to.match(/already have/);
+            });
+
+            it('keeps what the requester typed out of the message', async () =>
+            {
+                await post('/sign-up/email', { email: EMAIL, password: PASSWORD, name: 'Buy at evil.example' });
+
+                expect(JSON.stringify(mail.sent)).to.not.include('evil.example');
+            });
+
+            it('lets the owner of an address take back an account someone else made with it', async () =>
+            {
+                await signUp();
+                const profile = { sub: 'google-local', email: EMAIL, name: 'Real Owner' };
+                const blocked = await signInWithGoogle(profile);
+                expect(blocked.location).to.match(/^\/login\?error=account_not_linked/);
+
+                expect((await resetPassword('owners-own-password')).status).to.equal(200);
+
+                expect((await signInWithPassword()).status).to.equal(401);
+                expect((await signInWithPassword('owners-own-password')).status).to.equal(200);
+                const user = await getUser();
+                expect(await getSessionUserID((await signInWithGoogle(profile)).cookie)).to.equal(user.id);
+                expect(await db('user_role').select()).to.have.lengthOf(1);
+            });
+
+            it('signs every session out when the password is reset, and takes a link only once', async () =>
+            {
+                await signUp();
+                await openLink();
+                const cookie = toCookieHeader(await signInWithPassword());
+
+                await resetPassword('a-brand-new-password');
+                const token = getLink().searchParams.get('token');
+                const again = await post('/reset-password', { newPassword: 'yet-another-password', token });
+
+                expect(await getSessionUserID(cookie)).to.be.undefined;
+                expect(await getCode(again)).to.equal('INVALID_TOKEN');
+            });
+
+            it('answers a reset for an unknown address the same way, and sends nothing', async () =>
+            {
+                const response = await post('/request-password-reset', { email: 'nobody@example.com' });
+
+                expect(response.status).to.equal(200);
+                expect(mail.sent).to.have.lengthOf(0);
+            });
+        });
+
+        describe('without mail', () =>
+        {
+            it('signs a new user straight in, unverified and without a role', async () =>
+            {
+                process.env['ADMIN_EMAILS'] = EMAIL;
+                await setup({}, { local: 'noMail' });
+
+                const response = await signUp();
+
+                const user = await getUser();
+                expect(await getSessionUserID(toCookieHeader(response))).to.equal(user.id);
+                expect(user.email_verified).to.equal(0);
+                expect(await db('user_role').select()).to.have.lengthOf(0);
+            });
+
+            it('grants the role once the link from the log is used', async () =>
+            {
+                process.env['ADMIN_EMAILS'] = EMAIL;
+                await setup({}, { local: 'noMail' });
+                await signUp();
+
+                await openLink();
+
+                expect(await db('user_role').select()).to.have.lengthOf(1);
+            });
+
+            it('says when an address is taken, and refuses a short password', async () =>
+            {
+                await setup({}, { local: 'noMail' });
+                await signUp();
+
+                expect(await getCode(await signUp())).to.equal('USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL');
+                expect(await getCode(await signUp('other@example.com', 'short'))).to.equal('PASSWORD_TOO_SHORT');
+            });
+        });
+
+        describe('on an account made with a provider', () =>
+        {
+            let headers : Headers;
+
+            beforeEach(async () =>
+            {
+                await setup({}, { google: true, local: 'mail' });
+                const { cookie } = await signInWithGoogle({ sub: 'google-local', email: EMAIL, name: 'Local User' });
+                headers = new Headers({ cookie });
+            });
+
+            it('can be added, signs in, and counts as another way in', async () =>
+            {
+                expect((await savePassword(headers, PASSWORD)).status).to.equal(200);
+
+                expect((await signInWithPassword()).status).to.equal(200);
+                const methods = await listSignInMethods(headers);
+                expect(methods.map(({ id, canUnlink }) => [ id, canUnlink ]))
+                    .to.deep.equal([ [ 'google', true ], [ 'credential', true ] ]);
+            });
+
+            it('needs the current one to change, and signs other sessions out', async () =>
+            {
+                await savePassword(headers, PASSWORD);
+                const other = toCookieHeader(await signInWithPassword());
+
+                expect(await getCode(await savePassword(headers, 'new-password-1'))).to.equal('INVALID_PASSWORD');
+                expect(await getCode(await savePassword(headers, 'new-password-1', 'wrong-password')))
+                    .to.equal('INVALID_PASSWORD');
+
+                const changed = await savePassword(headers, 'new-password-1', PASSWORD);
+                expect(changed.status).to.equal(200);
+                expect(await getSessionUserID(other)).to.be.undefined;
+                expect(await getSessionUserID(toCookieHeader(changed))).to.equal((await getUser()).id);
+            });
+
+            it('can be removed again, but not when it is the only way in', async () =>
+            {
+                await savePassword(headers, PASSWORD);
+
+                expect((await unlink(headers, 'google')).status).to.equal(200);
+                expect(await getCode(await unlink(headers, 'credential'))).to.equal('LAST_SIGN_IN_METHOD');
+            });
+        });
+    });
+
+    //------------------------------------------------------------------------------------------------------------------
 
     describe('session cookie', () =>
     {
