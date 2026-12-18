@@ -7,6 +7,14 @@ import type { ValidSupportStatus } from './system.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
 
+/** Identifier of the email and password sign-in method, which isn't a provider. */
+export const PASSWORD_METHOD_ID = 'credential';
+
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
+
+//----------------------------------------------------------------------------------------------------------------------
+
 /**
  * User-configurable user settings.
  */
@@ -27,6 +35,19 @@ export interface AuthProvider
     id : string;
     /** Name to show on the sign-in button. */
     name : string;
+}
+
+/**
+ * Every way of signing in that this server offers.
+ */
+export interface SignInOptions
+{
+    providers : AuthProvider[];
+    /** Email and password accounts. Missing when they're switched off. */
+    local ?: {
+        /** Whether the server can send mail. New accounts have to verify their address when it can. */
+        sendsMail : boolean;
+    };
 }
 
 /**

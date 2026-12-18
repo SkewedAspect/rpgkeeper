@@ -21,6 +21,7 @@
                 <!-- Giant Avatar Picture of Doom -->
                 <div class="text-center">
                     <BImg
+                        v-if="user.avatar"
                         rounded="circle"
                         width="128"
                         height="128"
@@ -29,6 +30,7 @@
                         class="m-1"
                         center
                     />
+                    <Fa v-else icon="user-circle" class="default-avatar text-muted m-1" />
                     <h4 class="text-center">
                         {{ user.email }}
                     </h4>
@@ -126,6 +128,14 @@
         </div>
     </div>
 </template>
+
+<!--------------------------------------------------------------------------------------------------------------------->
+
+<style lang="scss" scoped>
+    .default-avatar {
+        font-size: 128px;
+    }
+</style>
 
 <!--------------------------------------------------------------------------------------------------------------------->
 

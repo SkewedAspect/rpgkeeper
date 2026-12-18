@@ -25,6 +25,7 @@ npm install              # Install all dependencies
 npm run build            # Build frontend with Vite
 npm run dev              # Start dev server (DEBUG=true)
 npm start                # Start production server
+npm run mailpit          # Catch outgoing mail locally (needs Docker)
 npm run lint             # Lint all code
 npm run lint:types       # TypeScript type checking (tsgo)
 npm run lint:types:vue   # Vue TypeScript checking (vue-tsc)

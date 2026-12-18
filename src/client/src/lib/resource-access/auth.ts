@@ -5,7 +5,7 @@
 import axios from 'axios';
 
 // Models
-import type { AuthProvider, SignInMethod, User } from '@rpgk/core';
+import type { SignInMethod, SignInOptions, User } from '@rpgk/core';
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -16,7 +16,6 @@ class AuthResourceAccess
         return {
             ...user,
             name: (user.name || user.email) ?? 'Unknown',
-            avatar: user.avatar || `https://identicons.github.com/${ user.id.replace(/-/g, '') }.png`,
         };
     }
 
@@ -24,8 +23,9 @@ class AuthResourceAccess
     {
         try
         {
+            // Nobody being signed in isn't an error: the response is just empty.
             const { data } = await axios.get('/auth/user', { withCredentials: true });
-            return this._buildModel(data);
+            return data ? this._buildModel(data) : null;
         }
         catch (_error)
         {
@@ -33,10 +33,37 @@ class AuthResourceAccess
         }
     }
 
-    async getProviders() : Promise<AuthProvider[]>
+    async getSignInOptions() : Promise<SignInOptions>
     {
-        const { data } = await axios.get('/auth/providers');
+        const { data } = await axios.get('/auth/options');
         return data;
+    }
+
+    async signIn(email : string, password : string) : Promise<void>
+    {
+        await axios.post('/auth/sign-in/email', { email, password });
+    }
+
+    /** Makes an account, and returns whether that also signed in to it. */
+    async signUp(name : string, email : string, password : string) : Promise<boolean>
+    {
+        const { data } = await axios.post('/auth/sign-up/email', { name, email, password });
+        return !!data.token;
+    }
+
+    async requestPasswordReset(email : string) : Promise<void>
+    {
+        await axios.post('/auth/request-password-reset', { email });
+    }
+
+    async resetPassword(token : string, newPassword : string) : Promise<void>
+    {
+        await axios.post('/auth/reset-password', { token, newPassword });
+    }
+
+    async savePassword(newPassword : string, currentPassword ?: string) : Promise<void>
+    {
+        await axios.put('/auth/password', { newPassword, currentPassword });
     }
 
     async getSignInMethods() : Promise<SignInMethod[]>

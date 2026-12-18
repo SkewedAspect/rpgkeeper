@@ -8,6 +8,12 @@ services:
       GOOGLE_CLIENT_ID: "{{client}}"
       DISCORD_CLIENT_ID: "{{discordClient}}"
       DISCORD_CLIENT_SECRET: "{{discordSecret}}"
+      # Turn on once the SMTP secrets are set. Without mail, anyone could sign up with an address that isn't theirs.
+      LOCAL_ACCOUNTS: "false"
+      SMTP_HOST: "{{smtpHost}}"
+      SMTP_USER: "{{smtpUser}}"
+      SMTP_PASSWORD: "{{smtpPassword}}"
+      MAIL_FROM: "RPGKeeper <{{smtpUser}}>"
     restart: unless-stopped
     volumes:
       - /srv/docker/rpgkeeper-beta/db:/app/db

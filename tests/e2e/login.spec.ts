@@ -6,10 +6,14 @@ import { type Page, expect, test } from '@playwright/test';
 
 //----------------------------------------------------------------------------------------------------------------------
 
-// Which providers a server offers depends on its credentials, so the list is supplied here.
-async function mockProviders(page : Page, providers : { id : string, name : string }[]) : Promise<void>
+// What a server offers depends on its settings, so it's supplied here.
+async function mockProviders(
+    page : Page,
+    providers : { id : string, name : string }[],
+    local ?: { sendsMail : boolean }
+) : Promise<void>
 {
-    await page.route('**/auth/providers', (route) => route.fulfill({ json: providers }));
+    await page.route('**/auth/options', (route) => route.fulfill({ json: { providers, local } }));
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -86,6 +90,27 @@ test.describe('Login Page', () =>
         await page.goto('/login');
 
         await expect(page.getByText(/no sign-in options are set up/i)).toBeVisible();
+    });
+
+    test('offers an email and password form when local accounts are on', async ({ page }) =>
+    {
+        await mockProviders(page, [], { sendsMail: true });
+        await page.goto('/login?verified=true');
+
+        await expect(page.getByText(/your email address is verified/i)).toBeVisible();
+        await expect(page.getByLabel('Password')).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', '/sign-up');
+        await expect(page.getByRole('link', { name: /forgot your password/i }))
+            .toHaveAttribute('href', '/reset-password');
+    });
+
+    test('has no form when local accounts are off', async ({ page }) =>
+    {
+        await mockProviders(page, [ { id: 'google', name: 'Google' } ]);
+        await page.goto('/login');
+
+        await expect(page.getByRole('button', { name: /continue with google/i })).toBeVisible();
+        await expect(page.getByLabel('Password')).toHaveCount(0);
     });
 
     test('explains a failed sign-in without echoing text from the URL', async ({ page }) =>

@@ -12,6 +12,9 @@
 <script lang="ts" setup>
     import { computed } from 'vue';
 
+    // Models
+    import { PASSWORD_METHOD_ID } from '@rpgk/core';
+
     // Components
     import GoogleLogo from './googleLogo.vue';
 
@@ -32,6 +35,8 @@
 
     const icon = computed(() =>
     {
+        if(props.provider === PASSWORD_METHOD_ID) { return 'lock'; }
+
         const brand = BRAND_ICONS[props.provider];
         return brand ? [ 'fab', brand ] : 'sign-in';
     });

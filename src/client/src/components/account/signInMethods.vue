@@ -20,6 +20,10 @@
             {{ errorMessage }}
         </BAlert>
 
+        <BAlert v-else-if="successMessage" variant="success" :model-value="true">
+            {{ successMessage }}
+        </BAlert>
+
         <div v-if="status === 'loading'" class="text-center py-3">
             <BSpinner label="Loading..." />
         </div>
@@ -29,42 +33,49 @@
         </BAlert>
 
         <BListGroup v-else>
-            <BListGroupItem
-                v-for="method in methods"
-                :key="method.id"
-                class="d-flex align-items-center gap-3"
-                :data-provider="method.id"
-            >
-                <ProviderIcon :provider="method.id" class="fs-4" />
-                <div class="flex-grow-1">
-                    <div>{{ method.name }}</div>
-                    <small class="text-muted">
-                        <template v-if="method.linkedOn">Linked {{ formatDate(method.linkedOn) }}</template>
-                        <template v-else>Not linked</template>
-                    </small>
+            <BListGroupItem v-for="method in methods" :key="method.id" :data-provider="method.id">
+                <div class="d-flex align-items-center gap-3">
+                    <ProviderIcon :provider="method.id" class="fs-4" />
+                    <div class="flex-grow-1">
+                        <div>{{ method.name }}</div>
+                        <small class="text-muted">{{ describe(method) }}</small>
+                    </div>
+
+                    <BButton
+                        v-if="isPassword(method) && !isEditingPassword"
+                        :variant="method.linkedOn ? 'secondary' : 'primary'"
+                        :disabled="isBusy"
+                        @click="isEditingPassword = true"
+                    >
+                        {{ method.linkedOn ? 'Change password' : 'Set a password' }}
+                    </BButton>
+                    <BButton
+                        v-else-if="!isPassword(method) && !method.linkedOn"
+                        variant="primary"
+                        :disabled="isBusy"
+                        :aria-label="`Link ${ method.name }`"
+                        @click="link(method)"
+                    >
+                        Link
+                    </BButton>
+
+                    <BButton
+                        v-if="method.canUnlink"
+                        variant="outline-danger"
+                        :disabled="isBusy"
+                        :aria-label="`${ isPassword(method) ? 'Remove' : 'Unlink' } ${ method.name }`"
+                        @click="unlink(method)"
+                    >
+                        {{ isPassword(method) ? 'Remove' : 'Unlink' }}
+                    </BButton>
                 </div>
 
-                <BButton
-                    v-if="!method.linkedOn"
-                    variant="primary"
-                    :disabled="isBusy"
-                    :aria-label="`Link ${ method.name }`"
-                    @click="link(method)"
-                >
-                    Link
-                </BButton>
-                <BButton
-                    v-else-if="method.canUnlink"
-                    variant="outline-danger"
-                    :disabled="isBusy"
-                    :aria-label="`Unlink ${ method.name }`"
-                    @click="unlink(method)"
-                >
-                    Unlink
-                </BButton>
-                <small v-else class="text-muted">
-                    Your only way to sign in
-                </small>
+                <PasswordForm
+                    v-if="isPassword(method) && isEditingPassword"
+                    :has-password="method.linkedOn !== undefined"
+                    @saved="onPasswordSaved()"
+                    @cancel="isEditingPassword = false"
+                />
             </BListGroupItem>
         </BListGroup>
     </BCard>
@@ -78,12 +89,13 @@
     import axios from 'axios';
 
     // Models
-    import type { SignInMethod } from '@rpgk/core';
+    import { PASSWORD_METHOD_ID, type SignInMethod } from '@rpgk/core';
 
     // Managers
     import authMan from '../../lib/managers/auth';
 
     // Components
+    import PasswordForm from './passwordForm.vue';
     import ProviderIcon from '../ui/providerIcon.vue';
 
     //------------------------------------------------------------------------------------------------------------------
@@ -117,6 +129,8 @@
     const methods = ref<SignInMethod[]>([]);
     const status = ref<LoadStatus>('loading');
     const isBusy = ref(false);
+    const isEditingPassword = ref(false);
+    const successMessage = ref<string>();
     const errorMessage = ref<string>();
 
     //------------------------------------------------------------------------------------------------------------------
@@ -131,6 +145,19 @@
     function formatDate(date : string) : string
     {
         return new Date(date).toLocaleDateString(undefined, { dateStyle: 'medium' });
+    }
+
+    function isPassword(method : SignInMethod) : boolean
+    {
+        return method.id === PASSWORD_METHOD_ID;
+    }
+
+    function describe(method : SignInMethod) : string
+    {
+        if(!method.linkedOn) { return isPassword(method) ? 'Not set' : 'Not linked'; }
+
+        const linked = `${ isPassword(method) ? 'Set' : 'Linked' } ${ formatDate(method.linkedOn) }`;
+        return method.canUnlink ? linked : `${ linked }. Your only way to sign in.`;
     }
 
     async function load() : Promise<void>
@@ -149,6 +176,7 @@
     async function run(action : () => Promise<void>) : Promise<void>
     {
         errorMessage.value = undefined;
+        successMessage.value = undefined;
         isBusy.value = true;
 
         try
@@ -177,6 +205,14 @@
             await authMan.unlinkProvider(method.id);
             await load();
         });
+    }
+
+    async function onPasswordSaved() : Promise<void>
+    {
+        errorMessage.value = undefined;
+        successMessage.value = 'Your password has been saved.';
+        isEditingPassword.value = false;
+        await load();
     }
 
     //------------------------------------------------------------------------------------------------------------------

@@ -12,6 +12,11 @@ export interface OAuthProviderConfig
     clientSecret : string;
 }
 
+export interface LocalAuthConfig
+{
+    enabled ?: boolean;
+}
+
 export interface AuthConfig
 {
     // `session.secret` signs better-auth's cookies. The name is from the express-session days and is kept so existing
@@ -23,6 +28,18 @@ export interface AuthConfig
     // Auth Providers. Each is switched on by setting both of its values.
     google ?: OAuthProviderConfig;
     discord ?: OAuthProviderConfig;
+
+    // Email and password accounts. On unless switched off.
+    local ?: LocalAuthConfig;
+}
+
+export interface MailConfig
+{
+    host ?: string;
+    port ?: number;
+    user ?: string;
+    password ?: string;
+    from ?: string;
 }
 
 export interface HTTPConfig
@@ -43,6 +60,7 @@ export interface ServerConfig
 {
     auth : AuthConfig;
     http : HTTPConfig;
+    mail ?: MailConfig;
     database : DatabaseConfig
 }
 

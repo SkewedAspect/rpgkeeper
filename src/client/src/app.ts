@@ -52,6 +52,8 @@ import HomePage from './pages/homePage.vue';
 import LoginPage from './pages/loginPage.vue';
 import NewsPage from './pages/newsPage.vue';
 import NewsPostPage from './pages/newsPostPage.vue';
+import ResetPasswordPage from './pages/resetPasswordPage.vue';
+import SignUpPage from './pages/signUpPage.vue';
 
 // Utils
 import toastUtil from './lib/utils/toast';
@@ -72,6 +74,8 @@ const router = createRouter({
     routes: [
         { path: '/', name: 'home', component: HomePage },
         { path: '/login', name: 'login', component: LoginPage },
+        { path: '/sign-up', name: 'sign-up', component: SignUpPage },
+        { path: '/reset-password', name: 'reset-password', component: ResetPasswordPage },
         { path: '/dashboard', name: 'dashboard', component: DashboardPage },
         { path: '/characters', name: 'character-list', component: CharListPage },
         { path: '/characters/:id', name: 'character', component: CharacterPage, meta: { hideFooter: true } },

@@ -50,9 +50,24 @@ docker run -d -p 5678:5678 morgul/rpgkeeper:latest
 
 Each sign-in provider is switched on by setting both of its values, and the sign-in page lists whichever are on. A provider account whose email address is unverified cannot be used to sign in.
 
+**Email and password accounts:**
+- `LOCAL_ACCOUNTS` - `true` (default) or `false`. Lets people sign up with an email address and a password.
+- `SMTP_HOST` - The mail server used to verify email addresses and reset passwords.
+- `SMTP_PORT` - Its port (default `587`). Port `465` uses TLS from the start.
+- `SMTP_USER` / `SMTP_PASSWORD` - The login for that server. Set both, or neither. A login is only ever sent over an encrypted connection.
+- `MAIL_FROM` - The address mail comes from (e.g., `"RPGKeeper <noreply@example.com>"`). Defaults to `SMTP_USER`.
+
+To send from Gmail, use `smtp.gmail.com`, your address, and an [app password](https://support.google.com/accounts/answer/185833).
+
+With a mail server, a new account can't be used until its email address is verified. Without one:
+- New accounts work straight away, and nobody checks that the address is theirs. **Set up mail, or turn local accounts off, if your server is open to people you don't know.**
+- Verification and password reset links are written to the server log. If someone forgets their password, have them ask for a reset, then send them the link from the log.
+
 **Admin/Mod Assignment:**
-- `ADMIN_EMAILS` - Comma-separated list of email addresses that should automatically get admin privileges when they create an account (e.g., `"user@example.com,admin@example.com"`)
-- `MOD_EMAILS` - Comma-separated list of email addresses that should automatically get moderator privileges when they create an account
+- `ADMIN_EMAILS` - Comma-separated list of email addresses that should automatically get admin privileges when they create an account with a verified address (e.g., `"user@example.com,admin@example.com"`)
+- `MOD_EMAILS` - Comma-separated list of email addresses that should automatically get moderator privileges in the same way
+
+Without a mail server, sign up with your admin address and then open the verification link from the server log.
 
 **HTTP / HTTPS:**
 - `USE_SECURE_HEADERS` - `true` (default) or `false`. Sends the headers that force browsers onto HTTPS. Set to `false` if you serve RPGKeeper over plain HTTP, otherwise the page will not load.
@@ -91,7 +106,7 @@ docker run -d -p 5678:5678 \
 ```
 
 When enabled:
-- Google OAuth is disabled
+- Sign-in is disabled
 - A default user account is automatically created
 - All requests are automatically authenticated as this user
 - No login screen is shown
@@ -150,9 +165,14 @@ SESSION_SECRET='etched municipality unconscionably fribble *&^%$## 88'
 GOOGLE_CLIENT_ID='<your Google client ID>'
 GOOGLE_CLIENT_SECRET='<your Google client secret>'
 SERVER_PORT=5678
+
+# Send mail to Mailpit. Start it with `npm run mailpit`, and read the mail at http://localhost:8025.
+# SMTP_HOST='localhost'
+# SMTP_PORT=1025
+# MAIL_FROM='RPGKeeper <noreply@rpgkeeper.test>'
 ```
 
-You will want to replace these with your own values (especially `SESSION_SECRET` and `MAILGUN_KEY`). You can get a
+You will want to replace these with your own values (especially `SESSION_SECRET`). You can get a
 `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` by creating a new project in the 
 [Google Developer Console](https://console.developers.google.com/).
 
@@ -168,6 +188,17 @@ Finally, you will need to start the dev server:
 
 It should create a new database file: `<project_root>/db/rpgk.db`. You should now be able to access the running client
 at http://localhost:5678/.
+
+#### Testing email
+
+To see the emails RPGKeeper sends, uncomment the mail settings in your `.env` file and start [Mailpit](https://mailpit.axllent.org),
+a local mail server that catches everything and delivers nothing. It needs Docker:
+
+* `npm run mailpit`
+
+Restart the dev server after changing `.env`. The mail shows up at http://localhost:8025, and is gone once Mailpit stops.
+With the settings on, new accounts have to verify their email address. With them commented out, accounts work straight
+away, and links are written to the server log.
 
 #### Checking your work
 

@@ -16,10 +16,21 @@ import { testUtils } from 'better-auth/plugins';
 import logging from '@strata-js/util-logging';
 
 // Models
-import type { AuthProvider } from '@rpgk/core/models/user';
+import {
+    type AuthProvider,
+    MAX_PASSWORD_LENGTH,
+    MIN_PASSWORD_LENGTH,
+    type SignInOptions,
+} from '@rpgk/core/models/user';
 
 // Interfaces
 import type { OAuthProviderConfig, ServerConfig } from '../interfaces/config.ts';
+
+// Auth
+import { buildExistingAccountMessage, buildPasswordResetMessage, buildVerificationMessage } from './messages.ts';
+
+// Resource Access
+import type { MailMessage, MailResourceAccess } from '../resource-access/mail.ts';
 
 // Utils
 import { getRoleIDsForEmail } from '../utils/autoRoles.ts';
@@ -40,6 +51,10 @@ export interface AuthSetup
     httpSettings : HTTPSettings;
     baseURL : string;
     devMode : boolean;
+    mail : MailResourceAccess;
+
+    // Whether people can sign up and sign in with an email address and a password.
+    localAccounts : boolean;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -54,6 +69,9 @@ export const GOOGLE_REDIRECT_PATH = '/auth/google/redirect';
 // Where the browser lands when a sign-in fails, with the reason in `?error=`.
 export const LOGIN_PAGE_PATH = '/login';
 
+// Where a password reset link leads, with its token in `?token=`. Without one, the page asks for an address to send to.
+export const RESET_PASSWORD_PAGE_PATH = '/reset-password';
+
 // Where the browser returns after linking a provider, with the reason in `?error=` when that fails.
 export const ACCOUNT_PAGE_PATH = '/account';
 
@@ -64,12 +82,13 @@ const SOCIAL_PROVIDERS = [
 ] as const;
 
 const SESSION_DAYS = 7;
+const LINK_LIFETIME_SECONDS = 60 * 60;
 const BUSY_TIMEOUT_MS = 5000;
 
 const logger = logging.getLogger('auth');
 
 let authInst : Auth | undefined;
-let enabledProviders : AuthProvider[] = [];
+let signInOptions : SignInOptions = { providers: [] };
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -161,7 +180,7 @@ const refuseUnverifiedSocialSignUp : ValidateUserInfo = ({ user, source }) =>
     return undefined;
 };
 
-// Runs after better-auth has committed the new user, so writing through Knex here can't deadlock with it.
+// Runs after better-auth has committed its own change to the user, so writing through Knex here can't deadlock with it.
 async function grantAutoRoles(
     db : Knex,
     user : { id : string, email : string, emailVerified : boolean }
@@ -179,7 +198,75 @@ async function grantAutoRoles(
         .onConflict([ 'user_id', 'role_id' ])
         .ignore();
 
-    logger.info(`Auto-assigned roles ${ roleIDs.join(', ') } to new user: ${ user.id }`);
+    logger.info(`Auto-assigned roles ${ roleIDs.join(', ') } to user: ${ user.id }`);
+}
+
+// Sending isn't waited for: how long it takes would tell whoever asked whether the address has an account.
+function sendInBackground(mail : MailResourceAccess, message : MailMessage) : void
+{
+    mail.send(message).catch((error) =>
+    {
+        logger.error(`Failed to send '${ message.subject }':`, error);
+    });
+}
+
+type LocalAccountOptions = Pick<BetterAuthOptions, 'emailAndPassword' | 'emailVerification'>;
+
+function buildLocalAccountOptions({ db, baseURL, mail, localAccounts } : AuthSetup) : LocalAccountOptions
+{
+    if(!localAccounts) { return {}; }
+
+    return {
+        emailAndPassword: {
+            enabled: true,
+            minPasswordLength: MIN_PASSWORD_LENGTH,
+            maxPasswordLength: MAX_PASSWORD_LENGTH,
+
+            // Without mail there is no way to ask someone to prove an address is theirs, so nobody is made to.
+            requireEmailVerification: mail.enabled,
+
+            resetPasswordTokenExpiresIn: LINK_LIFETIME_SECONDS,
+            revokeSessionsOnPasswordReset: true,
+            sendResetPassword: async ({ user, token }) =>
+            {
+                const url = `${ baseURL }${ RESET_PASSWORD_PAGE_PATH }?token=${ token }`;
+                sendInBackground(mail, buildPasswordResetMessage(user.email, url));
+            },
+
+            // The link only went to that address, so using it proves as much as the verification link does.
+            onPasswordReset: async ({ user }) =>
+            {
+                await db('user').where({ id: user.id })
+                    // eslint-disable-next-line camelcase
+                    .update({ email_verified: true });
+                await grantAutoRoles(db, { ...user, emailVerified: true });
+            },
+            onExistingUserSignUp: async ({ user }) =>
+            {
+                sendInBackground(mail, buildExistingAccountMessage(
+                    user.email,
+                    `${ baseURL }${ LOGIN_PAGE_PATH }`,
+                    `${ baseURL }${ RESET_PASSWORD_PAGE_PATH }`
+                ));
+            },
+        },
+        emailVerification: {
+            sendOnSignUp: true,
+            sendOnSignIn: true,
+            expiresIn: LINK_LIFETIME_SECONDS,
+
+            // The link doesn't sign anyone in: whoever opens it may not be who chose the account's password. And it
+            // always returns to our login page, whatever the request asked for.
+            autoSignInAfterVerification: false,
+            sendVerificationEmail: async ({ user, token }) =>
+            {
+                const query = new URLSearchParams({ token, callbackURL: `${ LOGIN_PAGE_PATH }?verified=true` });
+                const url = `${ baseURL }${ AUTH_BASE_PATH }/verify-email?${ query }`;
+                sendInBackground(mail, buildVerificationMessage(user.email, url));
+            },
+            afterEmailVerification: async (user) => { await grantAutoRoles(db, user); },
+        },
+    };
 }
 
 function buildOptions(setup : AuthSetup, database : Database.Database) : BetterAuthOptions
@@ -192,6 +279,7 @@ function buildOptions(setup : AuthSetup, database : Database.Database) : BetterA
         basePath: AUTH_BASE_PATH,
         secret: getSecret(config),
         socialProviders: buildSocialProviders(config, baseURL),
+        ...buildLocalAccountOptions(setup),
 
         // Failures that happen before better-auth knows where the sign-in started end up here too.
         onAPIError: { errorURL: `${ baseURL }${ LOGIN_PAGE_PATH }` },
@@ -295,26 +383,39 @@ export async function initAuth(setup : AuthSetup) : Promise<Auth>
         await runMigrations();
     }
 
-    enabledProviders = SOCIAL_PROVIDERS
+    const providers = SOCIAL_PROVIDERS
         .filter(({ id }) => options.socialProviders?.[id] !== undefined)
         .map(({ id, name }) => ({ id, name }));
+    signInOptions = { providers, local: setup.localAccounts ? { sendsMail: setup.mail.enabled } : undefined };
 
-    if(enabledProviders.length > 0)
+    const names = [ ...providers.map(({ name }) => name), ...(setup.localAccounts ? [ 'email and password' ] : []) ];
+    if(names.length > 0)
     {
-        logger.info(`Sign-in providers: ${ enabledProviders.map(({ name }) => name).join(', ') }`);
+        logger.info(`Sign-in options: ${ names.join(', ') }`);
     }
     else
     {
-        logger.warn('No sign-in providers are enabled. Set the credentials for at least one under `auth`.');
+        logger.warn('Nobody can sign in. Turn on local accounts, or set the credentials for a provider under `auth`.');
+    }
+
+    if(setup.localAccounts && !setup.mail.enabled)
+    {
+        logger.warn('No mail server is set up (env: SMTP_HOST). New accounts are not asked to verify their email '
+            + 'address, and password reset links are written to this log.');
     }
 
     authInst = betterAuth(options);
     return authInst;
 }
 
+export function getSignInOptions() : SignInOptions
+{
+    return signInOptions;
+}
+
 export function getEnabledProviders() : AuthProvider[]
 {
-    return enabledProviders;
+    return signInOptions.providers;
 }
 
 // Every provider this version supports, including those this server has switched off.

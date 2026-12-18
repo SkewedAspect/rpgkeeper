@@ -3,7 +3,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 // Models
-import type { AuthProvider, SignInMethod, User } from '@rpgk/core';
+import type { SignInMethod, SignInOptions, User } from '@rpgk/core';
 
 // Stores
 import { useUserStore } from '../resource-access/stores/user';
@@ -46,9 +46,44 @@ class AuthManager
     // Public
     //------------------------------------------------------------------------------------------------------------------
 
-    async getProviders() : Promise<AuthProvider[]>
+    async getSignInOptions() : Promise<SignInOptions>
     {
-        return authRA.getProviders();
+        return authRA.getSignInOptions();
+    }
+
+    async signIn(email : string, password : string) : Promise<void>
+    {
+        await authRA.signIn(email, password);
+
+        // A full page load fills every store for the new user, as coming back from a provider does.
+        window.location.assign('/');
+    }
+
+    /** Returns whether the account is ready to use. If it isn't, its email address has to be verified first. */
+    async signUp(name : string, email : string, password : string) : Promise<boolean>
+    {
+        const isSignedIn = await authRA.signUp(name, email, password);
+        if(isSignedIn)
+        {
+            window.location.assign('/');
+        }
+
+        return isSignedIn;
+    }
+
+    async requestPasswordReset(email : string) : Promise<void>
+    {
+        await authRA.requestPasswordReset(email);
+    }
+
+    async resetPassword(token : string, newPassword : string) : Promise<void>
+    {
+        await authRA.resetPassword(token, newPassword);
+    }
+
+    async savePassword(newPassword : string, currentPassword ?: string) : Promise<void>
+    {
+        await authRA.savePassword(newPassword, currentPassword);
     }
 
     async getSignInMethods() : Promise<SignInMethod[]>
