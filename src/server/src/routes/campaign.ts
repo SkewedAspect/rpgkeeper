@@ -51,6 +51,15 @@ router.get('/', processRequest({ query: CampValidators.CampFilter }), async (req
         if(typeof userID === 'string')
         {
             userID = userID.toLowerCase();
+            if(!permsUtil.canViewDetails(req.user, { email: userID }))
+            {
+                resp.status(403)
+                    .json({
+                        type: 'NotAuthorized',
+                        message: `You are not authorized to look up another user's campaigns by email.`,
+                    });
+                return;
+            }
         }
 
         const filters = parseQuery(query);

@@ -55,6 +55,16 @@ router.get('/', processRequest({ query: CharValidators.CharFilter }), async(req,
             if(typeof owner === 'string')
             {
                 owner = owner.toLowerCase();
+                if(!permsMan.canViewDetails(req.user, { email: owner }))
+                {
+                    resp.status(403)
+                        .json({
+                            type: 'NotAuthorized',
+                            message: `You are not authorized to look up another user's characters by email.`,
+                        });
+                    return;
+                }
+
                 const user = await managers.identity.user.getByEmail(owner);
                 query.userID = `${ user.id }`;
             }
