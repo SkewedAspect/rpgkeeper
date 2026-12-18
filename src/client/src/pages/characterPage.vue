@@ -79,7 +79,7 @@
                     Notes
                 </template>
 
-                <NoteBook />
+                <NoteBook :readonly="!canModifyNotes" />
             </BTab>
         </BTabs>
     </BContainer>
@@ -118,6 +118,7 @@
     import { useCharacterStore } from '../lib/resource-access/stores/characters';
 
     // Managers
+    import authMan from '../lib/managers/auth';
     import charMan from '../lib/managers/character';
 
     // Components
@@ -159,6 +160,8 @@
             && !!char.value
             && (user.value.id || 'nope!') === char.value.userID;
     });
+
+    const canModifyNotes = computed(() => isAuthorized.value || authMan.hasPerm('Notes/canModifyAll'));
 
     const bugLink = computed(() =>
     {

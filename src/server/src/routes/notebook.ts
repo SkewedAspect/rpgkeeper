@@ -2,7 +2,7 @@
 // Routes for Notes
 //----------------------------------------------------------------------------------------------------------------------
 
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import logging from '@strata-js/util-logging';
 
 // Managers
@@ -20,6 +20,27 @@ import { convertQueryToRecord, ensureAuthenticated, errorHandler, getParam } fro
 
 const router = express.Router();
 const logger = logging.getLogger('notes router');
+
+//----------------------------------------------------------------------------------------------------------------------
+
+async function ensureCanModify(req : Request, resp : Response, next : NextFunction) : Promise<void>
+{
+    const managers = await getManagers();
+    const notebookID = getParam(req, 'noteID');
+
+    if(req.user && (hasPerm(req.user, 'Notes/canModifyAll')
+        || await managers.notebook.isOwner(notebookID, req.user.id)))
+    {
+        next();
+        return;
+    }
+
+    resp.status(403)
+        .json({
+            type: 'NotAuthorized',
+            message: `You are not authorized to change notebook '${ notebookID }'.`,
+        });
+}
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -76,6 +97,7 @@ router.post(
         params: NotebookValidators.RouteParams,
         body: NotebookValidators.NotebookPage.partial({ id: true }),
     }),
+    ensureCanModify,
     async(req, resp) =>
     {
         const managers = await getManagers();
@@ -91,17 +113,22 @@ router.post(
 
 router.patch(
     '/:noteID/pages/:pageID',
+    ensureAuthenticated,
     processRequest({
         params: NotebookValidators.RouteParams,
         body: NotebookValidators.NotebookPage,
     }),
-    ensureAuthenticated,
+    ensureCanModify,
     async(req, resp) =>
     {
         const managers = await getManagers();
 
         // Update the note
-        const newPage = await managers.notebook.updatePage(getParam(req, 'pageID'), req.body);
+        const newPage = await managers.notebook.updatePage(
+            getParam(req, 'noteID'),
+            getParam(req, 'pageID'),
+            req.body
+        );
         resp.json(newPage);
     }
 );
@@ -110,6 +137,7 @@ router.delete(
     '/:noteID',
     ensureAuthenticated,
     processRequest({ params: NotebookValidators.RouteParams }),
+    ensureCanModify,
     async(req, resp) =>
     {
         const managers = await getManagers();
@@ -123,13 +151,14 @@ router.delete(
     '/:noteID/pages/:pageID',
     ensureAuthenticated,
     processRequest({ params: NotebookValidators.RouteParams }),
+    ensureCanModify,
     async(req, resp) =>
     {
         const managers = await getManagers();
 
         try
         {
-            resp.json(await managers.notebook.removePage(getParam(req, 'pageID')));
+            resp.json(await managers.notebook.removePage(getParam(req, 'noteID'), getParam(req, 'pageID')));
         }
         catch (error)
         {

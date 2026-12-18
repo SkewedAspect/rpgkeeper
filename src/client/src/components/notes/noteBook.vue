@@ -21,7 +21,7 @@
                         text-field="title"
                         value-field="index"
                     />
-                    <BButtonToolbar class="flex-shrink-0 flex-grow-0 w-auto">
+                    <BButtonToolbar v-if="!readonly" class="flex-shrink-0 flex-grow-0 w-auto">
                         <BButton @click="openAddEditModal()">
                             <Fa icon="file-plus" fixed-width />
                             <span class="d-none d-md-inline">New</span>
@@ -42,7 +42,9 @@
         <!-- No Notes help text -->
         <div v-if="notes.pages.length < 1" class="card-body text-center">
             <h5>No pages found.</h5>
-            <i>To add a note, click the</i> <Fa icon="file-plus" /> New <i>button above.</i>
+            <template v-if="!readonly">
+                <i>To add a note, click the</i> <Fa icon="file-plus" /> New <i>button above.</i>
+            </template>
         </div>
 
         <!-- Notes tabs -->
@@ -90,6 +92,15 @@
     import NotePage from './notePage.vue';
     import AddEditModal from './addEditModal.vue';
     import DeleteModal from './deleteModal.vue';
+
+    //------------------------------------------------------------------------------------------------------------------
+
+    interface Props
+    {
+        readonly ?: boolean;
+    }
+
+    const { readonly = false } = defineProps<Props>();
 
     //------------------------------------------------------------------------------------------------------------------
 

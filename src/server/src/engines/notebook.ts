@@ -39,6 +39,11 @@ export class NotebookEngine
         return this.entities.notebook.list(filters);
     }
 
+    async isOwner(notebookID : string, userID : string) : Promise<boolean>
+    {
+        return this.entities.notebook.isOwner(notebookID, userID);
+    }
+
     async getPage(pageID : string) : Promise<NotebookPage>
     {
         return this.entities.notebook.getPage(pageID);
@@ -72,9 +77,13 @@ export class NotebookEngine
         return newPage;
     }
 
-    async updatePage(pageID : string, pageUpdate : Partial<NotebookPage>) : Promise<NotebookPage>
+    async updatePage(
+        notebookID : string,
+        pageID : string,
+        pageUpdate : Partial<NotebookPage>
+    ) : Promise<NotebookPage>
     {
-        const newPage = await this.entities.notebook.updatePage(pageID, pageUpdate);
+        const newPage = await this.entities.notebook.updatePage(notebookID, pageID, pageUpdate);
 
         // Broadcast the update
         broadcast('/notebook/page', {
@@ -99,15 +108,17 @@ export class NotebookEngine
         return { status: 'ok' };
     }
 
-    async removePage(pageID : string) : Promise<{ status : 'ok' }>
+    async removePage(notebookID : string, pageID : string) : Promise<{ status : 'ok' }>
     {
-        await this.entities.notebook.removePage(pageID);
-
-        // Broadcast the removal
-        broadcast('/notebook/page', {
-            type: 'remove',
-            resource: pageID,
-        });
+        const removed = await this.entities.notebook.removePage(notebookID, pageID);
+        if(removed)
+        {
+            // Broadcast the removal
+            broadcast('/notebook/page', {
+                type: 'remove',
+                resource: pageID,
+            });
+        }
 
         return { status: 'ok' };
     }

@@ -84,6 +84,17 @@ export class NotebookResourceAccess
             }));
     }
 
+    /** A notebook belongs to whoever owns the character it's attached to. */
+    async isOwner(notebookID : string, userID : string) : Promise<boolean>
+    {
+        const character = await this.db('character')
+            .select('character_id')
+            .where({ note_id: notebookID, user_id: userID })
+            .first();
+
+        return character !== undefined;
+    }
+
     async getPage(pageID : string | number) : Promise<NotebookPage>
     {
         const pages = await this.db('note_page as np')
@@ -138,10 +149,18 @@ export class NotebookResourceAccess
         return this.get(newNoteID);
     }
 
-    async updatePage(pageID : string | number, pageUpdate : Partial<NotebookPage>) : Promise<NotebookPage>
+    async updatePage(
+        notebookID : string,
+        pageID : string | number,
+        pageUpdate : Partial<NotebookPage>
+    ) : Promise<NotebookPage>
     {
         // Get the current page
         const page = await this.getPage(pageID);
+        if(page.notebookID !== notebookID)
+        {
+            throw new NotFoundError(`No page record found for id '${ pageID }'.`);
+        }
 
         // Mix the current page with the allowed updates.
         const allowedUpdate = {
@@ -165,13 +184,14 @@ export class NotebookResourceAccess
         return this.getPage(pageID);
     }
 
-    async removePage(pageID : string) : Promise<{ status : 'ok' }>
+    /** Returns whether there was a page to remove. */
+    async removePage(notebookID : string, pageID : string) : Promise<boolean>
     {
-        await this.db('note_page')
-            .where({ page_id: pageID })
+        const removedCount = await this.db('note_page')
+            .where({ page_id: pageID, note_id: notebookID })
             .delete();
 
-        return { status: 'ok' };
+        return removedCount > 0;
     }
 
     async remove(notebookID : string) : Promise<{ status : 'ok' }>
