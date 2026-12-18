@@ -54,7 +54,7 @@ import { mapDeprecatedEnv } from './utils/deprecatedEnv.ts';
 import { buildHTTPSettings } from './utils/httpSettings.ts';
 import { applyHTTPSecurity } from './utils/httpSecurity.ts';
 import { buildMailSettings } from './utils/mailSettings.ts';
-import { LIMITED_PATHS, passwordLimiter } from './utils/passwordLimiter.ts';
+import { passwordLimiter } from './utils/passwordLimiter.ts';
 import { getSetting, parseBoolean } from './utils/settings.ts';
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -217,7 +217,7 @@ async function main() : Promise<void>
     // Auth Routes. Ours come first; whatever they don't match is better-auth's. Its handler reads the raw request
     // body, so all of this has to sit above `express.json()`.
     app.use(AUTH_BASE_PATH, authLimiter);
-    app.use(LIMITED_PATHS.map((path) => `${ AUTH_BASE_PATH }${ path }`), passwordLimiter());
+    app.use(AUTH_BASE_PATH, passwordLimiter());
     if(devMode)
     {
         // Dev-only test authentication (for E2E tests)
