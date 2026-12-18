@@ -37,6 +37,11 @@ export class NotebookManager
         return this.engine.list(filters);
     }
 
+    async isOwner(notebookID : string, userID : string) : Promise<boolean>
+    {
+        return this.engine.isOwner(notebookID, userID);
+    }
+
     async getPage(pageID : string) : Promise<NotebookPage>
     {
         return this.engine.getPage(pageID);
@@ -52,9 +57,13 @@ export class NotebookManager
         return this.engine.addPage(notebookID, page);
     }
 
-    async updatePage(pageID : string, pageUpdate : Partial<NotebookPage>) : Promise<NotebookPage>
+    async updatePage(
+        notebookID : string,
+        pageID : string,
+        pageUpdate : Partial<NotebookPage>
+    ) : Promise<NotebookPage>
     {
-        return this.engine.updatePage(pageID, pageUpdate);
+        return this.engine.updatePage(notebookID, pageID, pageUpdate);
     }
 
     async remove(notebookID : string) : Promise<{ status : 'ok' }>
@@ -62,9 +71,9 @@ export class NotebookManager
         return this.engine.remove(notebookID);
     }
 
-    async removePage(pageID : string) : Promise<{ status : 'ok' }>
+    async removePage(notebookID : string, pageID : string) : Promise<{ status : 'ok' }>
     {
-        return this.engine.removePage(pageID);
+        return this.engine.removePage(notebookID, pageID);
     }
 }
 
