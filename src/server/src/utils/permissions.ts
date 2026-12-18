@@ -37,4 +37,19 @@ export function hasGroup(user : User | undefined, groupName : string) : boolean
     return tp.hasGroup(user, groupName);
 }
 
+/**
+ * Whether someone may see a user's private details, which includes finding out that an email address has an account.
+ * Give whichever of the user's `id` and `email` is known.
+ */
+export function canViewDetails(viewer : User | undefined, target : { id ?: string, email ?: string }) : boolean
+{
+    if(!viewer)
+    {
+        return false;
+    }
+
+    const isSelf = target.id === viewer.id || target.email?.toLowerCase() === viewer.email.toLowerCase();
+    return isSelf || hasPerm(viewer, 'Users/canViewDetails');
+}
+
 //----------------------------------------------------------------------------------------------------------------------

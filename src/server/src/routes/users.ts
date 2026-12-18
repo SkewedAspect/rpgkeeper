@@ -9,6 +9,9 @@ import logging from '@strata-js/util-logging';
 import { getManagers } from '../managers/index.ts';
 import * as permsMan from '../utils/permissions.ts';
 
+// Models
+import type { User } from '@rpgk/core/models/user';
+
 // Validation
 import * as UserValidators from '../engines/validation/models/user.ts';
 import { processRequest, validationErrorHandler } from '../engines/validation/express.ts';
@@ -23,11 +26,30 @@ const logger = logging.getLogger('users router');
 
 //----------------------------------------------------------------------------------------------------------------------
 
+// What anyone may know about a user.
+function toPublic({ id, name, avatar } : User) : Pick<User, 'id' | 'name' | 'avatar'>
+{
+    return { id, name, avatar };
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+
 router.get(
     '/',
+    ensureAuthenticated,
     processRequest({ query: UserValidators.UserFilter }),
     async (req, resp) =>
     {
+        if(!permsMan.hasPerm(req.user, 'Users/canViewDetails'))
+        {
+            resp.status(403)
+                .json({
+                    type: 'NotAuthorized',
+                    message: `You are not authorized to list users.`,
+                });
+            return;
+        }
+
         const managers = await getManagers();
         resp.json((await managers.identity.user.list(req.query)).map((userObj) =>
         {
@@ -48,28 +70,9 @@ router.get(
     async (req, resp) =>
     {
         const managers = await getManagers();
-        const currentUser = req.user;
         const user = await managers.identity.user.get(getParam(req, 'userID'));
 
-        const sameOrAdmin = currentUser && (currentUser.id === getParam(req, 'userID') || permsMan.hasPerm(
-            currentUser,
-            `Users/canViewDetails`
-        ));
-
-        if(req.isAuthenticated() && sameOrAdmin)
-        {
-            resp.json(user);
-        }
-        else
-        {
-            const {
-                permissions,
-                groups,
-                settings,
-                ...restUser
-            } = user;
-            resp.json(restUser);
-        }
+        resp.json(permsMan.canViewDetails(req.user, user) ? user : toPublic(user));
     }
 );
 
@@ -104,7 +107,7 @@ router.patch(
 
         // Update the user
         const newUser = await managers.identity.user.update(targetID, req.body);
-        resp.json(newUser);
+        resp.json(permsMan.canViewDetails(user, newUser) ? newUser : toPublic(newUser));
     }
 );
 
