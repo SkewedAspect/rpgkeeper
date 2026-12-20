@@ -59,7 +59,7 @@ function getDB() : Database.Database
         {
             throw new Error('Could not find package directory');
         }
-        const dbPath = path.join(pkgDir, 'db', 'static.db');
+        const dbPath = path.join(pkgDir, 'db-static', 'static.db');
         db = new Database(dbPath, { readonly: true });
     }
     return db;
@@ -79,16 +79,12 @@ export function getSources(system : string) : Source[]
     }
     catch (_error)
     {
-        // If static.db doesn't exist or can't be opened, return empty array
-        // This is normal for fresh Docker deployments before static.db is copied
+        // Without static.db there is no official content, but everything else still works.
         if(!hasWarnedAboutMissingDb)
         {
             hasWarnedAboutMissingDb = true;
             logger.warn('static.db not found. Official game supplements will not be available.');
-            logger.warn('For Docker deployments, copy static.db from the image:');
-            logger.warn('  docker run --rm -v /path/to/volume:/dest <image> cp /app/db/static.db /dest/');
-            logger.warn('Or mount only rpgk.db instead of the entire /app/db directory.');
-            logger.warn('See README.md for more details.');
+            logger.warn('It belongs in the `db-static` folder. Build it with `npm run db:build-static`.');
         }
         return [];
     }

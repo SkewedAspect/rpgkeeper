@@ -25,8 +25,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const SYSTEMS_PATH = path.join(__dirname, '../src');
-const OUTPUT_PATH = path.join(__dirname, '../../../db/static.db');
-const FAILURES_PATH = path.join(__dirname, '../../../db/static-validation-failures.txt');
+// Kept apart from the `db` folder: that one holds user data and gets mounted over, which would hide this file.
+const OUTPUT_DIR = path.join(__dirname, '../../../db-static');
+const OUTPUT_PATH = path.join(OUTPUT_DIR, 'static.db');
+const FAILURES_PATH = path.join(OUTPUT_DIR, 'static-validation-failures.txt');
 
 //----------------------------------------------------------------------------------------------------------------------
 // Types
@@ -188,6 +190,8 @@ async function buildDatabase() : Promise<void>
     console.log(`   Output: ${ OUTPUT_PATH }`);
 
     // Remove existing database
+    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+
     if(fs.existsSync(OUTPUT_PATH))
     {
         fs.unlinkSync(OUTPUT_PATH);

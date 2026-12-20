@@ -132,7 +132,7 @@ export async function up(knex : Knex) : Promise<void>
 {
     // Open databases
     const dbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db', 'rpgk.db');
-    const staticDbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db', 'static.db');
+    const staticDbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db-static', 'static.db');
 
     // Check if static.db exists before trying to open it
     if(!fs.existsSync(staticDbPath))
