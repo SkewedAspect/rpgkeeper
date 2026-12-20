@@ -96,7 +96,7 @@ Open the link from that line, then sign in.
 Things to know:
 
 - **`DOMAIN` has to match what people type.** Sign-in is refused from any other address, so if you use `http://192.168.1.50:5678`, then `http://localhost:5678` won't work, even on the server itself.
-- **Forgotten passwords:** have your friend use "Forgot your password?" on the sign-in page, then find the link with `docker compose logs rpgkeeper | grep reset-password` and send it to them. Links work for one hour.
+- **Forgotten passwords:** have your friend use "Forgot your password?" on the sign-in page, then find the link with `docker compose logs rpgkeeper | grep -B3 'reset-password?token'`. Check that the `To:` line above it is your friend's address before you send it to them, since anyone who can reach the server can ask for a reset. Links work for one hour.
 - **Backups:** everything is in the `rpgkeeper-db` volume. Back up `rpgk.db` from it.
 - **Updating:** run `docker compose pull`, then `docker compose up -d`.
 - **Google sign-in won't work here.** Google only sends people back to `https://` addresses on a real domain name.
@@ -239,7 +239,7 @@ docker run -d -p 5678:5678 -v /path/to/data:/app/db morgul/rpgkeeper:latest
 
 The official game data (weapons, armor, talents, etc.) is part of the image, in `/app/db-static`, so it updates with the image. An older setup may have a `static.db` in its mounted folder; it's no longer used and can be deleted.
 
-**Moving from a single mounted file:** the files that go with your `rpgk.db` are inside the old container, so copy the whole folder out of it before you remove it. Then start a new container with that folder mounted:
+**Moving from a single mounted file:** the files that go with your `rpgk.db` are inside the old container, so copy the whole folder out of it before you remove it. Then start a new container with that folder mounted. If you didn't start the old one with `--name rpgkeeper`, use the name or ID that `docker ps` shows in place of `rpgkeeper`:
 
 ```bash
 docker stop rpgkeeper
