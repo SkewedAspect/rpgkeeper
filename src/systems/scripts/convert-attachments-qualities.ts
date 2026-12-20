@@ -47,7 +47,7 @@ interface Quality
 // Load all qualities from static.db
 function loadQualities() : Map<string, Quality>
 {
-    const dbPath = path.join(import.meta.dirname, '../../../db/static.db');
+    const dbPath = path.join(import.meta.dirname, '../../../db-static/static.db');
     const db = new Database(dbPath, { readonly: true });
 
     const qualities = db.prepare(`

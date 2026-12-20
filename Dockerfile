@@ -57,9 +57,10 @@ COPY --from=npm-builder /app/node_modules /app/node_modules
 COPY --from=bundle-builder /app/package.json /app/
 COPY --from=bundle-builder /app/knexfile.ts /app/
 
-# Create db directory and copy static.db
+# The official game data. It stays out of /app/db, which is the volume and gets mounted over.
+COPY --from=bundle-builder /app/db-static/static.db /app/db-static/
+
 RUN mkdir -p /app/db
-COPY --from=bundle-builder /app/db/static.db /app/db/
 
 WORKDIR /app
 ADD config/ /app/config/

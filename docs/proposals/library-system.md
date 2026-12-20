@@ -117,13 +117,13 @@ Benefits:
 
 ```bash
 npm run db:build-static
-# Reads YAML files, outputs db/static.db
+# Reads YAML files, outputs db-static/static.db
 ```
 
 **Deploy: Copy the file**
 
 ```bash
-scp db/static.db production:/app/db/
+scp db-static/static.db production:/app/db-static/
 ```
 
 No migrations. No seeding logic. Atomic updates. Roll back = deploy previous file.
@@ -434,7 +434,7 @@ Everything specific to that game system:
 1. ✅ Create static DB build pipeline (YAML → SQLite)
    - `scripts/convert-seeds-to-yaml.ts` - Converts database seeds to YAML
    - `src/systems/scripts/build-static-db.ts` - Builds SQLite from YAML
-   - `npm run db:build-static` - NPM script (outputs to `db/static.db`)
+   - `npm run db:build-static` - NPM script (outputs to `db-static/static.db`)
 2. ✅ Add static DB resource access (`src/server/src/resource-access/static.ts`)
 3. ⏳ Add `definitions` table to main DB (UGC)
 4. ⏳ Add `campaign_definitions` junction table

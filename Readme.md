@@ -75,7 +75,6 @@ services:
 
 volumes:
   rpgkeeper-db:
-    name: rpgkeeper-db
 ```
 
 **3. Start it:**
@@ -99,12 +98,7 @@ Things to know:
 - **`DOMAIN` has to match what people type.** Sign-in is refused from any other address, so if you use `http://192.168.1.50:5678`, then `http://localhost:5678` won't work, even on the server itself.
 - **Forgotten passwords:** have your friend use "Forgot your password?" on the sign-in page, then find the link with `docker compose logs rpgkeeper | grep reset-password` and send it to them. Links work for one hour.
 - **Backups:** everything is in the `rpgkeeper-db` volume. Back up `rpgk.db` from it.
-- **Updating:** run `docker compose pull`, then `docker compose up -d`. The official game data (`static.db`) lives in the same volume, so it stays at the version you first started with. To bring it up to date as well, copy the new one in and restart:
-
-  ```bash
-  docker run --rm -v rpgkeeper-db:/dest morgul/rpgkeeper:latest cp /app/db/static.db /dest/
-  docker compose restart
-  ```
+- **Updating:** run `docker compose pull`, then `docker compose up -d`.
 - **Google sign-in won't work here.** Google only sends people back to `https://` addresses on a real domain name.
 - **The image is built for 64-bit Intel and AMD machines only.** It won't run as is on a Raspberry Pi or other ARM machine.
 
@@ -231,28 +225,19 @@ When enabled:
 
 Everything RPGKeeper stores is in `/app/db`. Mount that whole folder. Don't mount `rpgk.db` by itself: the database keeps recent changes in files next to it (`rpgk.db-wal` and `rpgk.db-shm`), and they have to be kept with it.
 
-The folder also holds `static.db`, the official game data (weapons, armor, talents, etc.) that comes with the image. Mounting over `/app/db` hides the image's copy, so the mounted folder needs one of its own.
-
-**A named volume (simplest).** Docker fills a new named volume with the image's files, `static.db` included:
+With a named volume:
 
 ```bash
 docker run -d -p 5678:5678 -v rpgkeeper-db:/app/db morgul/rpgkeeper:latest
 ```
 
-**A folder on the host.** Copy `static.db` into the folder first, then start the container:
+Or with a folder on the host:
 
 ```bash
-docker run --rm -v /path/to/data:/dest morgul/rpgkeeper:latest cp /app/db/static.db /dest/
 docker run -d -p 5678:5678 -v /path/to/data:/app/db morgul/rpgkeeper:latest
 ```
 
-Without `static.db` the server still runs, but the official game data is missing.
-
-**After updating the image,** run the same copy again to get the new game data, then restart the container. Use the volume's name in place of the folder for a named volume:
-
-```bash
-docker run --rm -v rpgkeeper-db:/dest morgul/rpgkeeper:latest cp /app/db/static.db /dest/
-```
+The official game data (weapons, armor, talents, etc.) is part of the image, in `/app/db-static`, so it updates with the image. An older setup may have a `static.db` in its mounted folder; it's no longer used and can be deleted.
 
 **Moving from a single mounted file:** the files that go with your `rpgk.db` are inside the old container, so copy the whole folder out of it before you remove it. Then start a new container with that folder mounted:
 

@@ -30,7 +30,7 @@ interface OldMotivationRow
 export async function up(knex : Knex) : Promise<void>
 {
     const dbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db', 'rpgk.db');
-    const staticDbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db', 'static.db');
+    const staticDbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db-static', 'static.db');
 
     // Check if static.db exists
     if(!fs.existsSync(staticDbPath))

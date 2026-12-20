@@ -6,6 +6,8 @@
 // If not found, we create a homebrew species/archetype supplement for the character's owner.
 //----------------------------------------------------------------------------------------------------------------------
 
+import path from 'node:path';
+
 import Database from 'better-sqlite3';
 import type { Knex } from 'knex';
 import { shortID } from '../../utils/misc.ts';
@@ -52,8 +54,7 @@ export async function up(knex : Knex) : Promise<void>
         .select('character_id', 'system', 'name', 'account_id', 'details') as CharacterRow[];
 
     // Load static species/archetypes for lookup using better-sqlite3 directly
-    const mainDbPath = knex.client.config.connection.filename as string;
-    const staticDbPath = mainDbPath.replace('rpgk.db', 'static.db');
+    const staticDbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db-static', 'static.db');
     const staticDb = new Database(staticDbPath, { readonly: true });
 
     let staticSpecies : StaticDefinition[] = [];
@@ -230,8 +231,7 @@ export async function up(knex : Knex) : Promise<void>
 export async function down(knex : Knex) : Promise<void>
 {
     // Load static species/archetypes for reverse lookup using better-sqlite3 directly
-    const mainDbPath = knex.client.config.connection.filename as string;
-    const staticDbPath = mainDbPath.replace('rpgk.db', 'static.db');
+    const staticDbPath = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..', 'db-static', 'static.db');
     const staticDb = new Database(staticDbPath, { readonly: true });
 
     let staticSpecies : StaticDefinition[] = [];
