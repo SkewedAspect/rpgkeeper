@@ -26,6 +26,10 @@ Well, are you a developer? RPGKeeper is written in [VueJS][vue], [TypeScript][ts
 
 You can! Simply copy the url from your browser, and send that link to someone else. They will see a read-only version of your character.
 
+### How do I sign in?
+
+With a Google account, a Discord account, or an email address and a password. The sign-in page lists whichever of those the server you're on has switched on. Once you're signed in, your account page lets you link the others to the same account. If you run your own server, see [Signing In](#signing-in).
+
 ---
 
 ## Docker
@@ -40,15 +44,81 @@ docker run -d -p 5678:5678 morgul/rpgkeeper:latest
 
 **Note:** Without a volume mount, any characters or data you create will be lost when the container stops. See Volume Mounts below for persistent data.
 
+For a server you and your friends can actually use, see [Running a Server at Home](#running-a-server-at-home).
+
+### Running a Server at Home
+
+This is the setup for a server on your home network that you and your friends reach from your own devices. It uses email and password accounts, plain HTTP, and no mail server. **Don't open it to the internet like this.** Anyone who can reach it can make an account.
+
+**1. Find the address your friends will use.** That's the IP address or name of the machine RPGKeeper runs on, plus the port: for example `http://192.168.1.50:5678`. Give the machine a fixed address in your router, or the address will change and sign-in will stop working.
+
+**2. Save this as `compose.yml`**, with your own address, secret and email address in it:
+
+```yaml
+services:
+  rpgkeeper:
+    image: morgul/rpgkeeper:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # The address from step 1, exactly as it's typed into a browser.
+      DOMAIN: "http://192.168.1.50:5678"
+      # Needed for plain HTTP. Without it the page won't load.
+      USE_SECURE_HEADERS: "false"
+      # Any long random string. `openssl rand -hex 32` makes one.
+      SESSION_SECRET: "change-me"
+      # The address you'll sign up with, so your account is an admin.
+      ADMIN_EMAILS: "you@example.com"
+    volumes:
+      - rpgkeeper-db:/app/db
+
+volumes:
+  rpgkeeper-db:
+    name: rpgkeeper-db
+```
+
+**3. Start it:**
+
+```bash
+docker compose up -d
+```
+
+**4. Make your account.** Open the address from step 1, choose "Create an account", and sign up with the address you put in `ADMIN_EMAILS`. The account works straight away, but it only becomes an admin once its address is verified. With no mail server, the verification link is written to the log instead of being sent:
+
+```bash
+docker compose logs rpgkeeper | grep verify-email
+```
+
+Open the link from that line, then sign in.
+
+**5. Invite your friends.** Send them the address from step 1. They make their own accounts the same way, and don't need to verify anything.
+
+Things to know:
+
+- **`DOMAIN` has to match what people type.** Sign-in is refused from any other address, so if you use `http://192.168.1.50:5678`, then `http://localhost:5678` won't work, even on the server itself.
+- **Forgotten passwords:** have your friend use "Forgot your password?" on the sign-in page, then find the link with `docker compose logs rpgkeeper | grep reset-password` and send it to them. Links work for one hour.
+- **Backups:** everything is in the `rpgkeeper-db` volume. Back up `rpgk.db` from it.
+- **Updating:** run `docker compose pull`, then `docker compose up -d`. The official game data (`static.db`) lives in the same volume, so it stays at the version you first started with. To bring it up to date as well, copy the new one in and restart:
+
+  ```bash
+  docker run --rm -v rpgkeeper-db:/dest morgul/rpgkeeper:latest cp /app/db/static.db /dest/
+  docker compose restart
+  ```
+- **Google sign-in won't work here.** Google only sends people back to `https://` addresses on a real domain name.
+- **The image is built for 64-bit Intel and AMD machines only.** It won't run as is on a Raspberry Pi or other ARM machine.
+
+If it's only ever you, [Single User Mode](#single-user-mode-no-authentication) skips sign-in altogether. To put a server on the internet, set up a mail server and HTTPS first: see [Signing In](#signing-in).
+
 ### Environment Variables
 
 **Authentication:**
-- `DOMAIN` - The public address RPGKeeper is reached at, with its protocol (e.g., `"https://rpgkeeper.example.com"`). Sign-in links, the Google callback and the session cookie are all built from it. Required unless you run in Single User Mode.
+- `DOMAIN` - The address people type into their browser to reach RPGKeeper, with its protocol and, if it isn't the default, its port. It doesn't have to be a domain name: `"https://rpgkeeper.example.com"` and `"http://192.168.1.50:5678"` both work. Sign-in is only accepted from this address, and sign-in links, the Google and Discord callbacks and the session cookie are all built from it. Without it, RPGKeeper assumes `http://localhost:5678`, so set it unless that's the only address you use or you run in Single User Mode.
 - `SESSION_SECRET` - A long random string used to sign session cookies. If it is not set, a random one is generated at startup and every restart signs everyone out.
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` - Google OAuth credentials. The authorized redirect URI in the Google console is `<DOMAIN>/auth/google/redirect`. The old names, `CLIENT_ID` and `CLIENT_SECRET`, still work but are deprecated.
 - `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` - Discord OAuth credentials. The redirect in the Discord developer portal is `<DOMAIN>/auth/callback/discord`.
 
-Each sign-in provider is switched on by setting both of its values, and the sign-in page lists whichever are on. A provider account whose email address is unverified cannot be used to sign in.
+Each sign-in provider is switched on by setting both of its values. See [Signing In](#signing-in) for how the sign-in options work.
 
 **Email and password accounts:**
 - `LOCAL_ACCOUNTS` - `true` (default) or `false`. Lets people sign up with an email address and a password.
@@ -59,9 +129,7 @@ Each sign-in provider is switched on by setting both of its values, and the sign
 
 To send from Gmail, use `smtp.gmail.com`, your address, and an [app password](https://support.google.com/accounts/answer/185833).
 
-With a mail server, a new account can't be used until its email address is verified. Without one:
-- New accounts work straight away, and nobody checks that the address is theirs. **Set up mail, or turn local accounts off, if your server is open to people you don't know.**
-- Verification and password reset links are written to the server log. If someone forgets their password, have them ask for a reset, then send them the link from the log.
+Local accounts behave differently with and without a mail server. See [Email and password](#email-and-password).
 
 **Admin/Mod Assignment:**
 - `ADMIN_EMAILS` - Comma-separated list of email addresses that should automatically get admin privileges when they create an account with a verified address (e.g., `"user@example.com,admin@example.com"`)
@@ -79,7 +147,7 @@ Example:
 docker run -d -p 5678:5678 \
   -e DOMAIN="https://beta.rpgkeeper.com" \
   -e ADMIN_EMAILS="your.email@example.com" \
-  -v /path/to/rpgk.db:/app/db/rpgk.db \
+  -v rpgkeeper-db:/app/db \
   morgul/rpgkeeper:latest
 ```
 
@@ -87,9 +155,46 @@ Example, serving over plain HTTP on a trusted network:
 ```bash
 docker run -d -p 5678:5678 \
   -e USE_SECURE_HEADERS="false" \
-  -v /path/to/rpgk.db:/app/db/rpgk.db \
+  -v rpgkeeper-db:/app/db \
   morgul/rpgkeeper:latest
 ```
+
+### Signing In
+
+RPGKeeper has three ways to sign in, and a server can offer any mix of them. The sign-in page at `/login` lists the ones that are switched on.
+
+| Sign-in option | Switched on by |
+|---|---|
+| Google | Setting `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
+| Discord | Setting `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` |
+| Email and password | On by default. Set `LOCAL_ACCOUNTS="false"` to switch it off |
+
+All of them need `DOMAIN` set to the address people reach the server at, which can be a home network address. The settings themselves are described under [Environment Variables](#environment-variables), and [Running a Server at Home](#running-a-server-at-home) has a complete example.
+
+#### Google and Discord
+
+Signing in with a provider for the first time creates the account. A provider account whose email address is unverified can't be used to sign in.
+
+#### Email and password
+
+People sign up at `/sign-up` with a display name, an email address and a password of at least 8 characters. A forgotten password is reset from the "Forgot your password?" link on the sign-in page. Verification and reset links work for one hour.
+
+Password attempts are limited to 10 every 15 minutes.
+
+What happens next depends on whether the server can send mail (`SMTP_HOST` is set):
+
+- **With a mail server:** a new account can't be used until its owner opens the verification link they're emailed. Reset links are emailed too.
+- **Without a mail server:** new accounts work straight away, and nobody checks that the address is theirs. **Set up mail, or switch local accounts off, if your server is open to people you don't know.** Verification and reset links are written to the server log instead. If someone forgets their password, have them ask for a reset, then send them the link from the log.
+
+#### Using more than one
+
+Each account can have several ways to sign in. The account page at `/account` lists them, and lets a signed-in user:
+
+- Link a Google or Discord account, even one with a different email address.
+- Set, change or remove a password.
+- Unlink any of them, as long as one way to sign in is left.
+
+Signing in with Google or Discord for the first time joins an existing account by itself when the email addresses match and both are verified. An account whose address was never verified is left alone: the sign-in is refused, and the page says to sign in the way you did before, or to reset the account's password. A reset proves the address, because the link only goes there.
 
 ### Single User Mode (No Authentication)
 
@@ -101,7 +206,7 @@ Enable Single User Mode:
 ```bash
 docker run -d -p 5678:5678 \
   -e SINGLE_USER_MODE="true" \
-  -v /path/to/rpgk.db:/app/db/rpgk.db \
+  -v rpgkeeper-db:/app/db \
   morgul/rpgkeeper:latest
 ```
 
@@ -124,25 +229,36 @@ When enabled:
 
 ### Volume Mounts
 
-The image includes a pre-built `static.db` file at `/app/db/static.db` containing official game supplement definitions (weapons, armor, talents, etc.).
+Everything RPGKeeper stores is in `/app/db`. Mount that whole folder. Don't mount `rpgk.db` by itself: the database keeps recent changes in files next to it (`rpgk.db-wal` and `rpgk.db-shm`), and they have to be kept with it.
 
-**Important:** If you mount a volume at `/app/db`, it will shadow the bundled `static.db` file. You have two options:
+The folder also holds `static.db`, the official game data (weapons, armor, talents, etc.) that comes with the image. Mounting over `/app/db` hides the image's copy, so the mounted folder needs one of its own.
 
-**Option 1: Mount only the database file (recommended)**
+**A named volume (simplest).** Docker fills a new named volume with the image's files, `static.db` included:
+
 ```bash
-docker run -d -p 5678:5678 -v /path/to/rpgk.db:/app/db/rpgk.db morgul/rpgkeeper:latest
+docker run -d -p 5678:5678 -v rpgkeeper-db:/app/db morgul/rpgkeeper:latest
 ```
 
-**Option 2: Mount the directory and copy static.db (one-time setup)**
+**A folder on the host.** Copy `static.db` into the folder first, then start the container:
+
 ```bash
-# Start container
-docker run -d --name rpgkeeper -p 5678:5678 -v /path/to/data:/app/db morgul/rpgkeeper:latest
+docker run --rm -v /path/to/data:/dest morgul/rpgkeeper:latest cp /app/db/static.db /dest/
+docker run -d -p 5678:5678 -v /path/to/data:/app/db morgul/rpgkeeper:latest
+```
 
-# Copy static.db to your volume
-docker cp rpgkeeper:/app/db/static.db /path/to/data/static.db
+Without `static.db` the server still runs, but the official game data is missing.
 
-# Restart container
-docker restart rpgkeeper
+**After updating the image,** run the same copy again to get the new game data, then restart the container. Use the volume's name in place of the folder for a named volume:
+
+```bash
+docker run --rm -v rpgkeeper-db:/dest morgul/rpgkeeper:latest cp /app/db/static.db /dest/
+```
+
+**Moving from a single mounted file:** the files that go with your `rpgk.db` are inside the old container, so copy the whole folder out of it before you remove it. Then start a new container with that folder mounted:
+
+```bash
+docker stop rpgkeeper
+docker cp rpgkeeper:/app/db/. /path/to/data/
 ```
 
 ---
