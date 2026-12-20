@@ -58,8 +58,16 @@ export class MailResourceAccess
         }
         else
         {
-            logger.info(`No mail server is set up, so this was not sent.\nTo: ${ message.to }\n`
-                + `Subject: ${ message.subject }\n\n${ message.text }`);
+            // One entry per line. Some log formats escape line breaks, which leaves a link stuck to the text after it,
+            // and whoever runs the server has to be able to copy that link.
+            const lines = [
+                'No mail server is set up, so this was not sent:',
+                `To: ${ message.to }`,
+                `Subject: ${ message.subject }`,
+                ...message.text.split('\n'),
+            ];
+
+            for(const line of lines.filter((text) => text.trim() !== '')) { logger.info(line); }
         }
     }
 }
