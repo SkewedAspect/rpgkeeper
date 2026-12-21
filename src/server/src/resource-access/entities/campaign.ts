@@ -82,18 +82,18 @@ export class CampaignResourceAccess
         await this.db('campaign_note')
             .insert({
                 campaign_id: campaignID,
-                notebook_id: notebookID,
+                note_id: notebookID,
                 public_view: publicView,
                 public_edit: publicEdit,
             })
-            .onConflict([ 'campaign_id', 'notebook_id' ])
+            .onConflict([ 'campaign_id', 'note_id' ])
             .merge();
     }
 
     private async deleteCampaignNote(campaignID : string, notebookID : string) : Promise<void>
     {
         await this.db('campaign_note')
-            .where({ campaign_id: campaignID, notebook_id: notebookID })
+            .where({ campaign_id: campaignID, note_id: notebookID })
             .delete();
     }
 

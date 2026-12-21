@@ -33,7 +33,7 @@ export interface CampaignCharacterDBSchema
 export interface CampaignNoteDBSchema
 {
     campaign_id : string;
-    notebook_id : string;
+    note_id : string;
     public_view : boolean;
     public_edit : boolean;
     created : string;
@@ -87,7 +87,7 @@ export function noteFromDB(noteDB : CampaignNoteDBSchema) : CampaignNote
 
     return {
         campaignID: noteDB.campaign_id,
-        notebookID: noteDB.notebook_id,
+        notebookID: noteDB.note_id,
         viewers,
         editors,
         created: fromDBTimestamp(noteDB.created),

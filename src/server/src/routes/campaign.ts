@@ -352,12 +352,32 @@ router.post(
     }),
     async (req, resp) =>
     {
+        if(!req.user)
+        {
+            throw new Error('User not authenticated');
+        }
+
         const managers = await getManagers();
         const campID = getParam(req, 'campID');
-        const viewers = req.body.viewers;
-        const editors = req.body.editors;
+        const camp = await managers.campaign.get(campID);
 
-        resp.json(await managers.campaign.addNote(campID, viewers, editors));
+        // Allow either the owners, or moderators/admins to modify the campaign
+        const user = req.user;
+        const owners = camp.participants.filter((part) => part.role === 'owner');
+        if(owners.some((part) => part.userID === user.id)
+            || permsUtil.hasPerm(user, 'campaign/canModifyCamp'))
+        {
+            const { viewers, editors } = req.body;
+            resp.json(await managers.campaign.addNote(campID, viewers, editors));
+        }
+        else
+        {
+            resp.status(403)
+                .json({
+                    type: 'NotAuthorized',
+                    message: `You are not authorized to update campaign '${ campID }'.`,
+                });
+        }
     }
 );
 
@@ -379,6 +399,19 @@ router.patch(
 
         // Get the campaign
         const camp = await managers.campaign.get(getParam(req, 'campID'));
+
+        // The note has to be one of this campaign's: its ID alone would reach any notebook on the site
+        const noteID = getParam(req, 'noteID');
+        if(!camp.notes.some((note) => note.notebookID === noteID))
+        {
+            resp.status(404)
+                .json({
+                    type: 'NoteNotFound',
+                    message: `Note '${ noteID }' not found in campaign '${ getParam(req, 'campID') }'.`,
+                });
+
+            return;
+        }
 
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
@@ -420,6 +453,19 @@ router.delete(
 
         // Get the campaign
         const camp = await managers.campaign.get(getParam(req, 'campID'));
+
+        // The note has to be one of this campaign's: its ID alone would reach any notebook on the site
+        const noteID = getParam(req, 'noteID');
+        if(!camp.notes.some((note) => note.notebookID === noteID))
+        {
+            resp.status(404)
+                .json({
+                    type: 'NoteNotFound',
+                    message: `Note '${ noteID }' not found in campaign '${ getParam(req, 'campID') }'.`,
+                });
+
+            return;
+        }
 
         // Allow either the owners, or moderators/admins to modify the campaign
         const user = req.user;
