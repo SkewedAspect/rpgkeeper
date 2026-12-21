@@ -135,10 +135,19 @@ export class CampaignManager
         campID : string,
         viewers : CampaignRole[],
         editors : CampaignRole[]
-    ) : Promise<void>
+    ) : Promise<CampaignNote>
     {
         const notebook = await this.notebookEngine.add();
         await this.entities.campaign.addNote(campID, notebook.id, viewers, editors);
+
+        const notes = await this.entities.campaign.getNotes(campID);
+        const added = notes.find((note) => note.notebookID === notebook.id);
+        if(!added)
+        {
+            throw new Error(`Note '${ notebook.id }' was not added to campaign '${ campID }'.`);
+        }
+
+        return added;
     }
 
     async updateNote(
