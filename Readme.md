@@ -86,10 +86,12 @@ docker compose up -d
 **4. Make your account.** Open the address from step 1, choose "Create an account", and sign up with the address you put in `ADMIN_EMAILS`. The account works straight away, but it only becomes an admin once its address is verified. With no mail server, the verification link is written to the log instead of being sent:
 
 ```bash
-docker compose logs rpgkeeper | grep verify-email
+docker compose logs rpgkeeper | grep -B3 verify-email
 ```
 
-Open the link from that line, then sign in.
+Check that the `To:` line above the link is your address, open the link, then sign in.
+
+If signing up says the address already has an account, someone else got there first. Don't open the verification link: it would make their account the admin. Reset the password instead, as described under "Forgotten passwords" below. That makes the account yours and verifies it.
 
 **5. Invite your friends.** Send them the address from step 1. They make their own accounts the same way, and don't need to verify anything.
 
